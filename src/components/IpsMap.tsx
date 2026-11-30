@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { MapPinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
-const CHANNEL = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID as string | undefined;
+const KEY = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+const CHANNEL = import.meta.env.VITE_GOOGLE_MAPS_CHANNEL as string | undefined;
 
 const ORIGIN = "#e11d48";
 
