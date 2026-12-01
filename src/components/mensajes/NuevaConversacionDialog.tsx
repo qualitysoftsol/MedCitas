@@ -2,15 +2,35 @@ import { useState } from "react";
 import { Loader2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EnlaceSelector, EnlaceTarjeta } from "./Enlaces";
-import { useIniciarConversacion, useIpsParaChat, type Enlace, type LadoChat } from "@/lib/hooks/useMensajes";
+import {
+  useIniciarConversacion,
+  useIpsParaChat,
+  type Enlace,
+  type LadoChat,
+} from "@/lib/hooks/useMensajes";
 
-export const AVISO_DATOS = "No escribas diagnósticos ni datos clínicos: los mensajes no se pueden editar ni borrar.";
+export const AVISO_DATOS =
+  "No escribas diagnósticos ni datos clínicos: los mensajes no se pueden editar ni borrar.";
 
 /** Botón y formulario para abrir un tema nuevo. El administrador elige la IPS. */
 export function NuevaConversacionDialog({
@@ -58,16 +78,26 @@ export function NuevaConversacionDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reiniciar(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) reiniciar();
+      }}
+    >
       <DialogTrigger asChild>
-        <Button><SquarePen /> Nueva conversación</Button>
+        <Button>
+          <SquarePen /> Nueva conversación
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <form onSubmit={enviar} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Nueva conversación</DialogTitle>
             <DialogDescription>
-              {lado === "admin" ? "Escribe a una IPS sobre un tema." : "Escribe al administrador de MedCitas sobre un tema."}
+              {lado === "admin"
+                ? "Escribe a una IPS sobre un tema."
+                : "Escribe al administrador de MedCitas sobre un tema."}
             </DialogDescription>
           </DialogHeader>
 
@@ -76,12 +106,20 @@ export function NuevaConversacionDialog({
               <Label htmlFor="nueva-ips">IPS</Label>
               <Select
                 value={ipsElegida}
-                onValueChange={(v) => { setIpsElegida(v); setEnlace(null); }}
+                onValueChange={(v) => {
+                  setIpsElegida(v);
+                  setEnlace(null);
+                }}
               >
-                <SelectTrigger id="nueva-ips"><SelectValue placeholder="Elige la IPS" /></SelectTrigger>
+                <SelectTrigger id="nueva-ips">
+                  <SelectValue placeholder="Elige la IPS" />
+                </SelectTrigger>
                 <SelectContent>
                   {listaIps.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>{i.nombre}{i.ciudad ? ` · ${i.ciudad}` : ""}</SelectItem>
+                    <SelectItem key={i.id} value={i.id}>
+                      {i.nombre}
+                      {i.ciudad ? ` · ${i.ciudad}` : ""}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -110,7 +148,9 @@ export function NuevaConversacionDialog({
               rows={5}
               aria-describedby="nueva-aviso"
             />
-            <p id="nueva-aviso" className="text-xs text-muted-foreground">{AVISO_DATOS}</p>
+            <p id="nueva-aviso" className="text-xs text-muted-foreground">
+              {AVISO_DATOS}
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -126,7 +166,9 @@ export function NuevaConversacionDialog({
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
             <Button type="submit" disabled={!listo || iniciar.isPending}>
               {iniciar.isPending && <Loader2 className="animate-spin" />} Enviar
             </Button>

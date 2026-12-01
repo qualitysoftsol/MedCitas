@@ -7,7 +7,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
-import WhatsAppButton from '../components/WhatsAppButton'
+import WhatsAppButton from "../components/WhatsAppButton";
 import appCss from "../styles.css?url";
 import { StoreProvider } from "@/lib/store";
 import { AuthProvider } from "@/lib/auth-context";
@@ -20,7 +20,10 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <p className="mt-2 text-sm text-muted-foreground">Página no encontrada.</p>
         <div className="mt-6">
-          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
             Ir al inicio
           </Link>
         </div>
@@ -48,16 +51,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0f7a74" },
       { title: "MedCitas — Gestión de exámenes médicos ocupacionales" },
-      { name: "description", content: "Plataforma móvil para gestionar citas de exámenes médicos ocupacionales entre IPS y empresas en Colombia." },
+      {
+        name: "description",
+        content:
+          "Plataforma móvil para gestionar citas de exámenes médicos ocupacionales entre IPS y empresas en Colombia.",
+      },
       { property: "og:title", content: "MedCitas — Gestión de exámenes médicos" },
-      { property: "og:description", content: "Agenda, gestiona y consulta resultados de exámenes médicos ocupacionales." },
+      {
+        property: "og:description",
+        content: "Agenda, gestiona y consulta resultados de exámenes médicos ocupacionales.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+      },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],

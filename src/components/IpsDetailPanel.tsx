@@ -13,7 +13,12 @@ interface Props {
   confirmLabel?: string;
 }
 
-export function IpsDetailPanel({ ips, distancia, onConfirm, confirmLabel = "Confirmar selección y ver horarios" }: Props) {
+export function IpsDetailPanel({
+  ips,
+  distancia,
+  onConfirm,
+  confirmLabel = "Confirmar selección y ver horarios",
+}: Props) {
   const { data: fotos = [] } = useIpsFotos(ips.id);
   const { data: catalogoServicios = [] } = useServicios();
   const [current, setCurrent] = useState(0);
@@ -27,7 +32,11 @@ export function IpsDetailPanel({ ips, distancia, onConfirm, confirmLabel = "Conf
     <div className="space-y-3">
       {fotos.length > 0 ? (
         <div className="relative rounded-md overflow-hidden border aspect-video">
-          <img src={fotos[current].url} alt={`Instalaciones de ${ips.nombre}, foto ${current + 1} de ${fotos.length}`} className="w-full h-full object-cover" />
+          <img
+            src={fotos[current].url}
+            alt={`Instalaciones de ${ips.nombre}, foto ${current + 1} de ${fotos.length}`}
+            className="w-full h-full object-cover"
+          />
           {fotos.length > 1 && (
             <>
               <button
@@ -52,7 +61,7 @@ export function IpsDetailPanel({ ips, distancia, onConfirm, confirmLabel = "Conf
                     key={i}
                     onClick={() => setCurrent(i)}
                     aria-label={`Ver foto ${i + 1}`}
-                    className={`w-1.5 h-1.5 rounded-full transition-colors ${i === current ? 'bg-white' : 'bg-white/50'}`}
+                    className={`w-1.5 h-1.5 rounded-full transition-colors ${i === current ? "bg-white" : "bg-white/50"}`}
                   />
                 ))}
               </div>
@@ -67,13 +76,18 @@ export function IpsDetailPanel({ ips, distancia, onConfirm, confirmLabel = "Conf
 
       <div>
         <div className="font-semibold text-base">{ips.nombre}</div>
-        <div className="text-sm text-muted-foreground">{ips.direccion}{distancia < 999 ? ` · ${distancia.toFixed(1)} km` : ""}</div>
+        <div className="text-sm text-muted-foreground">
+          {ips.direccion}
+          {distancia < 999 ? ` · ${distancia.toFixed(1)} km` : ""}
+        </div>
       </div>
 
       {(ips.servicios ?? []).length > 0 && (
         <div className="flex flex-wrap gap-1">
           {ips.servicios!.map((s) => (
-            <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
+            <Badge key={s} variant="secondary" className="text-xs">
+              {s}
+            </Badge>
           ))}
         </div>
       )}
@@ -81,12 +95,16 @@ export function IpsDetailPanel({ ips, distancia, onConfirm, confirmLabel = "Conf
       {lineas.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {lineas.map((c) => (
-            <Badge key={c} variant="outline" className="text-xs">{c}</Badge>
+            <Badge key={c} variant="outline" className="text-xs">
+              {c}
+            </Badge>
           ))}
         </div>
       )}
 
-      <Button className="w-full" size="lg" onClick={onConfirm}>{confirmLabel}</Button>
+      <Button className="w-full" size="lg" onClick={onConfirm}>
+        {confirmLabel}
+      </Button>
     </div>
   );
 }

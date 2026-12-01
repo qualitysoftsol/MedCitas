@@ -12,7 +12,10 @@ import { useGuardarCargo } from "@/lib/hooks/useEmpresa";
 
 /** Crear o editar un cargo y sus énfasis. Va dentro de un DialogContent. */
 export function CargoForm({
-  cargo, nombreInicial, onClose, onSaved,
+  cargo,
+  nombreInicial,
+  onClose,
+  onSaved,
 }: {
   cargo: Cargo | null;
   /** Para "Crear cargo «X»" desde el archivo de empleados. */
@@ -39,8 +42,17 @@ export function CargoForm({
     guardar.mutate(
       { id: cargo?.id, nombre: nombre.trim(), enfasis_ids: enfasisIds },
       {
-        onSuccess: (id) => { toast.success(cargo ? "Cargo actualizado" : "Cargo creado"); onSaved?.(id); onClose(); },
-        onError: (err) => toast.error((err as { code?: string }).code === "23505" ? "Ya tienes un cargo con ese nombre." : "No se pudo guardar el cargo"),
+        onSuccess: (id) => {
+          toast.success(cargo ? "Cargo actualizado" : "Cargo creado");
+          onSaved?.(id);
+          onClose();
+        },
+        onError: (err) =>
+          toast.error(
+            (err as { code?: string }).code === "23505"
+              ? "Ya tienes un cargo con ese nombre."
+              : "No se pudo guardar el cargo",
+          ),
       },
     );
   };
@@ -49,10 +61,22 @@ export function CargoForm({
     <form onSubmit={enviar} noValidate className="space-y-4">
       <DialogHeader>
         <DialogTitle>{cargo ? "Editar cargo" : "Nuevo cargo"}</DialogTitle>
-        <DialogDescription>Los énfasis del cargo definen las pruebas de la evaluación de quienes lo ocupan.</DialogDescription>
+        <DialogDescription>
+          Los énfasis del cargo definen las pruebas de la evaluación de quienes lo ocupan.
+        </DialogDescription>
       </DialogHeader>
-      <FormField id="cargo-nombre" label="Nombre del cargo" required error={submitted ? errores.nombre : null}>
-        <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Operario de montacargas" autoFocus />
+      <FormField
+        id="cargo-nombre"
+        label="Nombre del cargo"
+        required
+        error={submitted ? errores.nombre : null}
+      >
+        <Input
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          placeholder="Ej.: Operario de montacargas"
+          autoFocus
+        />
       </FormField>
       <EnfasisChips
         enfasis={enfasis}
@@ -65,13 +89,24 @@ export function CargoForm({
       />
       {pruebas.length > 0 && (
         <p className="rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">
-          Pruebas: <span className="text-foreground">{pruebas.map((p) => p.nombre).join(", ")}</span>
+          Pruebas:{" "}
+          <span className="text-foreground">{pruebas.map((p) => p.nombre).join(", ")}</span>
         </p>
       )}
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose} disabled={guardar.isPending}>Cancelar</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={guardar.isPending}>
+          Cancelar
+        </Button>
         <Button type="submit" disabled={guardar.isPending}>
-          {guardar.isPending ? <><Loader2 className="animate-spin" /> Guardando…</> : <><Save /> Guardar</>}
+          {guardar.isPending ? (
+            <>
+              <Loader2 className="animate-spin" /> Guardando…
+            </>
+          ) : (
+            <>
+              <Save /> Guardar
+            </>
+          )}
         </Button>
       </DialogFooter>
     </form>

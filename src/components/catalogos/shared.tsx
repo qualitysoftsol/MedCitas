@@ -3,13 +3,29 @@ import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 
 /** Tarjeta de cada pestaña: título, descripción, acción principal y tabla sin márgenes. */
-export function CatalogoCard({ title, description, action, children }: { title: string; description: ReactNode; action?: ReactNode; children: ReactNode }) {
+export function CatalogoCard({
+  title,
+  description,
+  action,
+  children,
+}: {
+  title: string;
+  description: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:space-y-0">
@@ -25,7 +41,12 @@ export function CatalogoCard({ title, description, action, children }: { title: 
 }
 
 export function ConfirmarEliminar({
-  abierto, titulo, children, pendiente, onConfirmar, onCerrar,
+  abierto,
+  titulo,
+  children,
+  pendiente,
+  onConfirmar,
+  onCerrar,
 }: {
   abierto: boolean;
   titulo: string;
@@ -35,7 +56,12 @@ export function ConfirmarEliminar({
   onCerrar: () => void;
 }) {
   return (
-    <AlertDialog open={abierto} onOpenChange={(o) => { if (!o && !pendiente) onCerrar(); }}>
+    <AlertDialog
+      open={abierto}
+      onOpenChange={(o) => {
+        if (!o && !pendiente) onCerrar();
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{titulo}</AlertDialogTitle>
@@ -46,11 +72,20 @@ export function ConfirmarEliminar({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pendiente}>Volver</AlertDialogCancel>
           <AlertDialogAction
-            onClick={(e) => { e.preventDefault(); onConfirmar(); }}
+            onClick={(e) => {
+              e.preventDefault();
+              onConfirmar();
+            }}
             disabled={pendiente}
             className={cn(buttonVariants({ variant: "destructive" }))}
           >
-            {pendiente ? <><Loader2 className="animate-spin" /> Eliminando…</> : "Sí, eliminar"}
+            {pendiente ? (
+              <>
+                <Loader2 className="animate-spin" /> Eliminando…
+              </>
+            ) : (
+              "Sí, eliminar"
+            )}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -66,12 +101,22 @@ const COLORES_LINEA = [
   "bg-success-soft text-success-foreground",
 ];
 
-export function LineaTag({ nombre, indice, activa }: { nombre: string; indice: number; activa: boolean }) {
+export function LineaTag({
+  nombre,
+  indice,
+  activa,
+}: {
+  nombre: string;
+  indice: number;
+  activa: boolean;
+}) {
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        activa ? COLORES_LINEA[indice % COLORES_LINEA.length] : "bg-muted text-muted-foreground line-through",
+        activa
+          ? COLORES_LINEA[indice % COLORES_LINEA.length]
+          : "bg-muted text-muted-foreground line-through",
       )}
       title={activa ? undefined : "Línea inactiva"}
     >

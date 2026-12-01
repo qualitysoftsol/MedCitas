@@ -14,7 +14,10 @@ export interface WizardStep {
 
 /** Progreso del asistente: barra en móvil, pasos con conectores en tablet y escritorio. */
 export function Stepper({
-  steps, step, maxStep, onGo,
+  steps,
+  step,
+  maxStep,
+  onGo,
 }: {
   steps: readonly WizardStep[];
   step: number;
@@ -27,10 +30,22 @@ export function Stepper({
       <div className="md:hidden">
         <div className="flex items-center justify-between text-sm">
           <span className="font-semibold">{steps[step - 1].title}</span>
-          <span className="text-muted-foreground">Paso {step} de {total}</span>
+          <span className="text-muted-foreground">
+            Paso {step} de {total}
+          </span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-label="Progreso">
-          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${(step / total) * 100}%` }} />
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={step}
+          aria-label="Progreso"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${(step / total) * 100}%` }}
+          />
         </div>
       </div>
       <ol className="hidden items-center rounded-xl border bg-card p-3 shadow-sm md:flex">
@@ -61,14 +76,29 @@ export function Stepper({
                 >
                   {complete ? <Check className="size-4" strokeWidth={3} aria-hidden /> : s.id}
                 </span>
-                <span className={cn("hidden text-sm lg:inline", current ? "font-semibold" : complete ? "font-medium" : "text-muted-foreground")}>
+                <span
+                  className={cn(
+                    "hidden text-sm lg:inline",
+                    current ? "font-semibold" : complete ? "font-medium" : "text-muted-foreground",
+                  )}
+                >
                   {s.title}
                 </span>
-                <span className={cn("text-sm lg:hidden", current ? "font-semibold" : "sr-only")}>{s.short}</span>
-                <span className="sr-only">{complete ? " (completado)" : current ? " (paso actual)" : ""}</span>
+                <span className={cn("text-sm lg:hidden", current ? "font-semibold" : "sr-only")}>
+                  {s.short}
+                </span>
+                <span className="sr-only">
+                  {complete ? " (completado)" : current ? " (paso actual)" : ""}
+                </span>
               </button>
               {i < steps.length - 1 && (
-                <span className={cn("mx-2 h-0.5 flex-1 rounded-full", complete ? "bg-success" : "bg-border")} aria-hidden />
+                <span
+                  className={cn(
+                    "mx-2 h-0.5 flex-1 rounded-full",
+                    complete ? "bg-success" : "bg-border",
+                  )}
+                  aria-hidden
+                />
               )}
             </li>
           );
@@ -80,7 +110,11 @@ export function Stepper({
 
 /** Título de cada paso; recibe el foco al cambiar de paso. */
 export function StepHeading({
-  refEl, step, total, description, actions,
+  refEl,
+  step,
+  total,
+  description,
+  actions,
 }: {
   refEl: RefObject<HTMLHeadingElement | null>;
   step: WizardStep;
@@ -96,8 +130,12 @@ export function StepHeading({
             <step.icon className="size-5" aria-hidden />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Paso {step.id} de {total}</p>
-            <h2 ref={refEl} tabIndex={-1} className="text-lg font-semibold focus:outline-none">{step.title}</h2>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Paso {step.id} de {total}
+            </p>
+            <h2 ref={refEl} tabIndex={-1} className="text-lg font-semibold focus:outline-none">
+              {step.title}
+            </h2>
           </div>
         </div>
         {actions}
@@ -114,21 +152,45 @@ export interface ResumenRow {
 }
 
 /** Resumen lateral de lo elegido hasta el momento. */
-export function Resumen({ className, rows, title = "Resumen de tu cita" }: { className?: string; rows: ResumenRow[]; title?: string }) {
+export function Resumen({
+  className,
+  rows,
+  title = "Resumen de tu cita",
+}: {
+  className?: string;
+  rows: ResumenRow[];
+  title?: string;
+}) {
   return (
     <aside className={className} aria-label={title}>
       <Card className="lg:sticky lg:top-24">
-        <CardHeader className="pb-3"><CardTitle>{title}</CardTitle></CardHeader>
+        <CardHeader className="pb-3">
+          <CardTitle>{title}</CardTitle>
+        </CardHeader>
         <CardContent>
           <ul className="space-y-3">
             {rows.map((r) => (
               <li key={r.label} className="flex gap-3">
-                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", r.value ? "bg-primary-soft text-accent-foreground" : "bg-muted text-muted-foreground")}>
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                    r.value
+                      ? "bg-primary-soft text-accent-foreground"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
                   <r.icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs text-muted-foreground">{r.label}</span>
-                  <span className={cn("block text-sm", r.value ? "font-medium" : "text-muted-foreground")}>{r.value ?? "Pendiente"}</span>
+                  <span
+                    className={cn(
+                      "block text-sm",
+                      r.value ? "font-medium" : "text-muted-foreground",
+                    )}
+                  >
+                    {r.value ?? "Pendiente"}
+                  </span>
                 </span>
               </li>
             ))}
@@ -140,7 +202,11 @@ export function Resumen({ className, rows, title = "Resumen de tu cita" }: { cla
 }
 
 export function ConfirmRow({
-  icon: Icon, label, value, sub, onEdit,
+  icon: Icon,
+  label,
+  value,
+  sub,
+  onEdit,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -157,7 +223,12 @@ export function ConfirmRow({
         {sub && <dd className="text-[13px] text-muted-foreground">{sub}</dd>}
       </div>
       {onEdit && (
-        <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`Editar ${label.toLowerCase()}`}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onEdit}
+          aria-label={`Editar ${label.toLowerCase()}`}
+        >
           <Pencil /> <span className="hidden sm:inline">Editar</span>
         </Button>
       )}
@@ -167,7 +238,12 @@ export function ConfirmRow({
 
 /** Barra Atrás / Continuar: fija abajo en móvil. */
 export function WizardNav({
-  step, total, onBack, onNext, nextDisabled, finalAction,
+  step,
+  total,
+  onBack,
+  onNext,
+  nextDisabled,
+  finalAction,
 }: {
   step: number;
   total: number;
@@ -179,10 +255,17 @@ export function WizardNav({
   return (
     <div className="sticky bottom-0 z-10 -mx-4 border-t bg-card/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:rounded-xl md:border md:shadow-sm">
       <div className="flex items-center justify-between gap-3">
-        <Button variant="ghost" onClick={onBack} disabled={step === 1} className={cn(step === 1 && "invisible")}>
+        <Button
+          variant="ghost"
+          onClick={onBack}
+          disabled={step === 1}
+          className={cn(step === 1 && "invisible")}
+        >
           <ChevronLeft /> Atrás
         </Button>
-        <span className="text-sm text-muted-foreground md:hidden">Paso {step} de {total}</span>
+        <span className="text-sm text-muted-foreground md:hidden">
+          Paso {step} de {total}
+        </span>
         {step < total ? (
           <Button onClick={onNext} size="lg" disabled={nextDisabled}>
             Continuar <ChevronRight />
@@ -197,7 +280,10 @@ export function WizardNav({
 
 /** Tarjeta de éxito al terminar la solicitud. */
 export function SuccessCard({
-  headingRef, title, subtitle, children,
+  headingRef,
+  title,
+  subtitle,
+  children,
 }: {
   headingRef: RefObject<HTMLHeadingElement | null>;
   title: string;
@@ -211,7 +297,9 @@ export function SuccessCard({
           <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-success text-white shadow-md animate-in zoom-in-50 duration-300">
             <Check className="size-8" strokeWidth={3} aria-hidden />
           </div>
-          <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-bold focus:outline-none">{title}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-bold focus:outline-none">
+            {title}
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
         <CardContent className="space-y-4 pt-6 text-left">{children}</CardContent>
@@ -221,7 +309,15 @@ export function SuccessCard({
 }
 
 /** Valor a pagar, destacado en la confirmación. */
-export function TotalRow({ label = "Valor total", valor, detalle }: { label?: string; valor: number; detalle?: string }) {
+export function TotalRow({
+  label = "Valor total",
+  valor,
+  detalle,
+}: {
+  label?: string;
+  valor: number;
+  detalle?: string;
+}) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border-2 border-primary/30 bg-primary-soft px-4 py-3">
       <div>

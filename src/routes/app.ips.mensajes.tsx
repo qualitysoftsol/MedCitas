@@ -11,5 +11,11 @@ export const Route = createFileRoute("/app/ips/mensajes")({
 function IpsMensajes() {
   const { c } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  return <PaginaMensajes lado="ips" conversacionId={c} onSeleccionar={(id) => navigate({ search: { c: id } })} />;
+  return (
+    <PaginaMensajes
+      lado="ips"
+      conversacionId={c}
+      onSeleccionar={(id) => navigate({ search: { c: id } })}
+    />
+  );
 }

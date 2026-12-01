@@ -12,7 +12,8 @@ export interface ParamsReparto {
 }
 
 const hhmm = (hora: string) => hora.slice(0, 5);
-const orden = (a: Pick<Slot, "fecha" | "hora">, b: Pick<Slot, "fecha" | "hora">) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora);
+const orden = (a: Pick<Slot, "fecha" | "hora">, b: Pick<Slot, "fecha" | "hora">) =>
+  a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora);
 
 /**
  * Asigna a cada empleado (en el orden dado) el siguiente cupo libre desde el
@@ -20,7 +21,12 @@ const orden = (a: Pick<Slot, "fecha" | "hora">, b: Pick<Slot, "fecha" | "hora">)
  * que el usuario movió a mano: se respetan y cuentan en el máximo de su día.
  * Devuelve el cupo de cada empleado, o null si no alcanzaron.
  */
-export function repartir(claves: string[], libres: Slot[], p: ParamsReparto, manual: Record<string, string>): Map<string, Slot | null> {
+export function repartir(
+  claves: string[],
+  libres: Slot[],
+  p: ParamsReparto,
+  manual: Record<string, string>,
+): Map<string, Slot | null> {
   const resultado = new Map<string, Slot | null>();
   const porId = new Map(libres.map((s) => [s.id, s]));
   const usados = new Set<string>();
@@ -29,11 +35,19 @@ export function repartir(claves: string[], libres: Slot[], p: ParamsReparto, man
 
   claves.forEach((k) => {
     const s = manual[k] ? porId.get(manual[k]) : undefined;
-    if (s) { resultado.set(k, s); usados.add(s.id); sumar(s.fecha); }
+    if (s) {
+      resultado.set(k, s);
+      usados.add(s.id);
+      sumar(s.fecha);
+    }
   });
 
   const candidatos = libres
-    .filter((s) => !usados.has(s.id) && (s.fecha > p.desde || (s.fecha === p.desde && hhmm(s.hora) >= p.primerTurno)))
+    .filter(
+      (s) =>
+        !usados.has(s.id) &&
+        (s.fecha > p.desde || (s.fecha === p.desde && hhmm(s.hora) >= p.primerTurno)),
+    )
     .sort(orden);
   let i = 0;
   claves.forEach((k) => {
@@ -64,6 +78,8 @@ export function intervaloHabitual(slots: Pick<Slot, "fecha" | "hora">[]): number
     }
   });
   let mejor: number | null = null;
-  conteo.forEach((n, d) => { if (mejor == null || n > (conteo.get(mejor) ?? 0)) mejor = d; });
+  conteo.forEach((n, d) => {
+    if (mejor == null || n > (conteo.get(mejor) ?? 0)) mejor = d;
+  });
   return mejor;
 }

@@ -1,20 +1,41 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Bell, CalendarCheck, CalendarX, FileCheck2, CheckCheck, Trash2, BellOff, ChevronRight, MessageSquare } from "lucide-react";
+import {
+  Bell,
+  CalendarCheck,
+  CalendarX,
+  FileCheck2,
+  CheckCheck,
+  Trash2,
+  BellOff,
+  ChevronRight,
+  MessageSquare,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
 import {
-  useNotifications, useNotificationsRealtime, useMarkNotificationsRead, useMarkNotificationRead, useClearNotifications,
+  useNotifications,
+  useNotificationsRealtime,
+  useMarkNotificationsRead,
+  useMarkNotificationRead,
+  useClearNotifications,
 } from "@/lib/hooks/useNotifications";
 import type { Notification, Profile } from "@/lib/database.types";
 import { formatTimestamp } from "@/lib/format";
 import { toneClasses } from "@/components/app/StatCard";
 import { cn } from "@/lib/utils";
 
-const TIPO_META: Record<Notification["tipo"], { icon: React.ComponentType<{ className?: string }>; tone: keyof typeof toneClasses; accion: string }> = {
+const TIPO_META: Record<
+  Notification["tipo"],
+  {
+    icon: React.ComponentType<{ className?: string }>;
+    tone: keyof typeof toneClasses;
+    accion: string;
+  }
+> = {
   cita_agendada: { icon: CalendarCheck, tone: "success", accion: "Ver cita" },
   cita_cancelada: { icon: CalendarX, tone: "danger", accion: "Ver citas" },
   resultado_cargado: { icon: FileCheck2, tone: "info", accion: "Ver resultado" },
@@ -26,10 +47,14 @@ function destino(role: Profile["role"], n: Notification): string | null {
   if (n.enlace) return n.enlace;
   const esResultado = n.tipo === "resultado_cargado";
   switch (role) {
-    case "particular": return esResultado ? "/app/particular/resultados" : "/app/particular/citas";
-    case "empresa": return esResultado ? "/app/empresa/resultados" : "/app/empresa/citas";
-    case "ips": return esResultado ? "/app/ips/resultados" : "/app/ips/citas";
-    default: return null;
+    case "particular":
+      return esResultado ? "/app/particular/resultados" : "/app/particular/citas";
+    case "empresa":
+      return esResultado ? "/app/empresa/resultados" : "/app/empresa/citas";
+    case "ips":
+      return esResultado ? "/app/ips/resultados" : "/app/ips/citas";
+    default:
+      return null;
   }
 }
 
@@ -116,7 +141,9 @@ export function NotificationBell() {
           ) : isError ? (
             <div className="p-6 text-center text-sm">
               <p className="text-muted-foreground">No pudimos cargar tus notificaciones.</p>
-              <Button variant="link" onClick={() => refetch()}>Reintentar</Button>
+              <Button variant="link" onClick={() => refetch()}>
+                Reintentar
+              </Button>
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
@@ -124,7 +151,9 @@ export function NotificationBell() {
                 <BellOff className="size-6" aria-hidden />
               </div>
               <p className="text-sm font-medium">No tienes notificaciones</p>
-              <p className="text-xs text-muted-foreground">Aquí verás confirmaciones de citas, resultados y mensajes nuevos.</p>
+              <p className="text-xs text-muted-foreground">
+                Aquí verás confirmaciones de citas, resultados y mensajes nuevos.
+              </p>
             </div>
           ) : (
             <ul className="divide-y">
@@ -142,21 +171,32 @@ export function NotificationBell() {
                         !n.read && "bg-primary-soft/50",
                       )}
                     >
-                      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", toneClasses[meta.tone])}>
+                      <span
+                        className={cn(
+                          "flex size-9 shrink-0 items-center justify-center rounded-full",
+                          toneClasses[meta.tone],
+                        )}
+                      >
                         <Icon className="size-4" aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-start justify-between gap-2">
-                          <span className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>{n.titulo}</span>
+                          <span className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>
+                            {n.titulo}
+                          </span>
                           {!n.read && (
                             <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary">
                               <span className="sr-only">Sin leer</span>
                             </span>
                           )}
                         </span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{n.mensaje}</span>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">
+                          {n.mensaje}
+                        </span>
                         <span className="mt-1.5 flex items-center justify-between gap-2 text-xs">
-                          <span className="text-muted-foreground">{formatTimestamp(n.created_at)}</span>
+                          <span className="text-muted-foreground">
+                            {formatTimestamp(n.created_at)}
+                          </span>
                           {hasLink && (
                             <span className="inline-flex items-center font-semibold text-accent-foreground group-hover:underline">
                               {meta.accion} <ChevronRight className="size-3.5" aria-hidden />

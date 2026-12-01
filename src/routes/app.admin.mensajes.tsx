@@ -11,5 +11,11 @@ export const Route = createFileRoute("/app/admin/mensajes")({
 function AdminMensajes() {
   const { c } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  return <PaginaMensajes lado="admin" conversacionId={c} onSeleccionar={(id) => navigate({ search: { c: id } })} />;
+  return (
+    <PaginaMensajes
+      lado="admin"
+      conversacionId={c}
+      onSeleccionar={(id) => navigate({ search: { c: id } })}
+    />
+  );
 }

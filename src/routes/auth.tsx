@@ -6,8 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 
@@ -67,7 +80,9 @@ function AuthPage() {
       await requestPasswordReset(fEmail.trim());
       // Mismo mensaje exista o no la cuenta, para que el formulario no sirva para
       // averiguar qué correos están registrados.
-      toast.success("Si el correo está registrado, te enviamos un enlace para cambiar la contraseña.");
+      toast.success(
+        "Si el correo está registrado, te enviamos un enlace para cambiar la contraseña.",
+      );
       setForgotOpen(false);
       setFEmail("");
     } catch (err) {
@@ -82,9 +97,13 @@ function AuthPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rEmail.trim() || !rPass || !nombre.trim()) return toast.error("Completa los campos requeridos");
-    if (role === "ips" && (!depto || !ciudad)) return toast.error("La IPS debe seleccionar departamento y ciudad");
-    const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find((c) => c.nombre === ciudad);
+    if (!rEmail.trim() || !rPass || !nombre.trim())
+      return toast.error("Completa los campos requeridos");
+    if (role === "ips" && (!depto || !ciudad))
+      return toast.error("La IPS debe seleccionar departamento y ciudad");
+    const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find(
+      (c) => c.nombre === ciudad,
+    );
     try {
       await register({
         email: rEmail.trim(),
@@ -94,13 +113,18 @@ function AuthPage() {
         telefono: telefono || undefined,
         ...(role === "empresa" ? { nit } : {}),
         ...(role === "particular" ? { cedula } : {}),
-        ...(role === "ips" ? {
-          departamento: depto,
-          ciudad,
-          lat: ciudadObj?.lat,
-          lng: ciudadObj?.lng,
-          servicios: serviciosStr.split(",").map((s) => s.trim()).filter(Boolean),
-        } : {}),
+        ...(role === "ips"
+          ? {
+              departamento: depto,
+              ciudad,
+              lat: ciudadObj?.lat,
+              lng: ciudadObj?.lng,
+              servicios: serviciosStr
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean),
+            }
+          : {}),
       });
       toast.success("Cuenta creada. Revisa tu email para confirmar.");
     } catch (err: any) {
@@ -121,7 +145,9 @@ function AuthPage() {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader>
           <CardTitle>Acceso a la plataforma</CardTitle>
-          <CardDescription>Ingresa o crea una cuenta como IPS, Empresa o Particular.</CardDescription>
+          <CardDescription>
+            Ingresa o crea una cuenta como IPS, Empresa o Particular.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs value={tab} onValueChange={setTab}>
@@ -133,16 +159,33 @@ function AuthPage() {
               <form onSubmit={handleLogin} className="space-y-3 mt-4">
                 <div>
                   <Label>Correo electrónico</Label>
-                  <Input type="email" name="email" value={lEmail} onChange={(e) => setLEmail(e.target.value)} autoComplete="email" />
+                  <Input
+                    type="email"
+                    name="email"
+                    value={lEmail}
+                    onChange={(e) => setLEmail(e.target.value)}
+                    autoComplete="email"
+                  />
                 </div>
                 <div>
                   <Label>Contraseña</Label>
-                  <Input type="password" name="password" value={lPass} onChange={(e) => setLPass(e.target.value)} autoComplete="current-password" />
+                  <Input
+                    type="password"
+                    name="password"
+                    value={lPass}
+                    onChange={(e) => setLPass(e.target.value)}
+                    autoComplete="current-password"
+                  />
                 </div>
-                <Button type="submit" className="w-full">Entrar</Button>
+                <Button type="submit" className="w-full">
+                  Entrar
+                </Button>
                 <button
                   type="button"
-                  onClick={() => { setFEmail(lEmail.trim()); setForgotOpen(true); }}
+                  onClick={() => {
+                    setFEmail(lEmail.trim());
+                    setForgotOpen(true);
+                  }}
                   className="w-full text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
                 >
                   ¿Olvidaste tu contraseña?
@@ -154,7 +197,9 @@ function AuthPage() {
                 <div>
                   <Label>Tipo de cuenta</Label>
                   <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="empresa">Empresa</SelectItem>
                       <SelectItem value="ips">IPS</SelectItem>
@@ -164,52 +209,126 @@ function AuthPage() {
                 </div>
                 <div>
                   <Label>Correo electrónico</Label>
-                  <Input type="email" name="registro-email" value={rEmail} onChange={(e) => setREmail(e.target.value)} autoComplete="off" data-1p-ignore data-lpignore="true" />
+                  <Input
+                    type="email"
+                    name="registro-email"
+                    value={rEmail}
+                    onChange={(e) => setREmail(e.target.value)}
+                    autoComplete="off"
+                    data-1p-ignore
+                    data-lpignore="true"
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label>Contraseña</Label>
-                    <Input type="password" name="registro-password" value={rPass} onChange={(e) => setRPass(e.target.value)} autoComplete="new-password" data-1p-ignore data-lpignore="true" />
+                    <Input
+                      type="password"
+                      name="registro-password"
+                      value={rPass}
+                      onChange={(e) => setRPass(e.target.value)}
+                      autoComplete="new-password"
+                      data-1p-ignore
+                      data-lpignore="true"
+                    />
                   </div>
                   <div>
-                    <Label>{role === "ips" ? "Nombre IPS" : role === "particular" ? "Nombre completo" : "Razón social"}</Label>
-                    <Input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="off" />
+                    <Label>
+                      {role === "ips"
+                        ? "Nombre IPS"
+                        : role === "particular"
+                          ? "Nombre completo"
+                          : "Razón social"}
+                    </Label>
+                    <Input
+                      value={nombre}
+                      onChange={(e) => setNombre(e.target.value)}
+                      autoComplete="off"
+                    />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><Label>Teléfono</Label><Input value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="off" /></div>
-                  {role === "empresa" && <div><Label>NIT</Label><Input value={nit} onChange={(e) => setNit(e.target.value)} autoComplete="off" /></div>}
-                  {role === "particular" && <div><Label>Cédula</Label><Input value={cedula} onChange={(e) => setCedula(e.target.value)} autoComplete="off" /></div>}
+                  <div>
+                    <Label>Teléfono</Label>
+                    <Input
+                      value={telefono}
+                      onChange={(e) => setTelefono(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </div>
+                  {role === "empresa" && (
+                    <div>
+                      <Label>NIT</Label>
+                      <Input
+                        value={nit}
+                        onChange={(e) => setNit(e.target.value)}
+                        autoComplete="off"
+                      />
+                    </div>
+                  )}
+                  {role === "particular" && (
+                    <div>
+                      <Label>Cédula</Label>
+                      <Input
+                        value={cedula}
+                        onChange={(e) => setCedula(e.target.value)}
+                        autoComplete="off"
+                      />
+                    </div>
+                  )}
                 </div>
                 {role === "ips" && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label>Departamento</Label>
-                        <Select value={depto} onValueChange={(v) => { setDepto(v); setCiudad(""); }}>
-                          <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                        <Select
+                          value={depto}
+                          onValueChange={(v) => {
+                            setDepto(v);
+                            setCiudad("");
+                          }}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccione" />
+                          </SelectTrigger>
                           <SelectContent>
-                            {DEPARTAMENTOS.map((d) => <SelectItem key={d.nombre} value={d.nombre}>{d.nombre}</SelectItem>)}
+                            {DEPARTAMENTOS.map((d) => (
+                              <SelectItem key={d.nombre} value={d.nombre}>
+                                {d.nombre}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
                         <Label>Ciudad</Label>
                         <Select value={ciudad} onValueChange={setCiudad} disabled={!depto}>
-                          <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccione" />
+                          </SelectTrigger>
                           <SelectContent>
-                            {ciudades.map((c) => <SelectItem key={c.nombre} value={c.nombre}>{c.nombre}</SelectItem>)}
+                            {ciudades.map((c) => (
+                              <SelectItem key={c.nombre} value={c.nombre}>
+                                {c.nombre}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
                     <div>
                       <Label>Servicios (separados por coma)</Label>
-                      <Input value={serviciosStr} onChange={(e) => setServiciosStr(e.target.value)} />
+                      <Input
+                        value={serviciosStr}
+                        onChange={(e) => setServiciosStr(e.target.value)}
+                      />
                     </div>
                   </>
                 )}
-                <Button type="submit" className="w-full">Crear cuenta</Button>
+                <Button type="submit" className="w-full">
+                  Crear cuenta
+                </Button>
               </form>
             </TabsContent>
           </Tabs>
@@ -225,7 +344,12 @@ function AuthPage() {
               <form onSubmit={handleForgot} className="space-y-3">
                 <div>
                   <Label>Correo electrónico</Label>
-                  <Input type="email" value={fEmail} onChange={(e) => setFEmail(e.target.value)} autoComplete="email" />
+                  <Input
+                    type="email"
+                    value={fEmail}
+                    onChange={(e) => setFEmail(e.target.value)}
+                    autoComplete="email"
+                  />
                 </div>
                 <DialogFooter>
                   <Button type="submit" className="w-full" disabled={fSending}>

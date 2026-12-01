@@ -114,7 +114,9 @@ export function IpsMap({
         setReady(true);
       })
       .catch((e) => setError(e.message));
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Marcadores: se recrean cuando cambia el conjunto; la selección solo actualiza el icono.
@@ -125,21 +127,35 @@ export function IpsMap({
     const ids = new Set(markers.map((m) => m.id));
 
     current.forEach((mk, id) => {
-      if (!ids.has(id)) { mk.setMap(null); current.delete(id); }
+      if (!ids.has(id)) {
+        mk.setMap(null);
+        current.delete(id);
+      }
     });
     markers.forEach((m) => {
       let mk = current.get(m.id);
       if (!mk) {
-        mk = new window.google.maps.Marker({ position: { lat: m.lat, lng: m.lng }, map, title: m.title });
+        mk = new window.google.maps.Marker({
+          position: { lat: m.lat, lng: m.lng },
+          map,
+          title: m.title,
+        });
         mk.addListener("click", () => onSelectRef.current?.(m.id));
         current.set(m.id, mk);
       }
       mk.setIcon(markerIcon(!!m.selected));
-      mk.setLabel(m.numero ? { text: String(m.numero), color: "#fff", fontSize: "12px", fontWeight: "700" } : null);
+      mk.setLabel(
+        m.numero
+          ? { text: String(m.numero), color: "#fff", fontSize: "12px", fontWeight: "700" }
+          : null,
+      );
       mk.setZIndex(m.selected ? 1000 : 1);
     });
 
-    if (originRef.current) { originRef.current.setMap(null); originRef.current = null; }
+    if (originRef.current) {
+      originRef.current.setMap(null);
+      originRef.current = null;
+    }
     if (origin) {
       originRef.current = new window.google.maps.Marker({
         position: origin,
@@ -179,13 +195,18 @@ export function IpsMap({
   if (error) {
     return (
       <div
-        className={cn("flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-surface p-6 text-center", className)}
+        className={cn(
+          "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-surface p-6 text-center",
+          className,
+        )}
         style={{ height }}
         role="note"
       >
         <MapPinOff className="size-8 text-muted-foreground" aria-hidden />
         <p className="text-sm font-medium">El mapa no está disponible en este momento</p>
-        <p className="text-xs text-muted-foreground">Puedes seguir eligiendo tu IPS desde la lista.</p>
+        <p className="text-xs text-muted-foreground">
+          Puedes seguir eligiendo tu IPS desde la lista.
+        </p>
       </div>
     );
   }

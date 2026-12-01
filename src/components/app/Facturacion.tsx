@@ -2,8 +2,22 @@ import { CheckCircle2, Clock, FileDown, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { StatusPill } from "./StatusBadge";
 import { abrirPdfFactura, type ItemCita } from "@/lib/hooks/useFacturacion";
 import { capitalizar, formatFechaCorta, formatHora, formatPesos } from "@/lib/format";
@@ -28,7 +42,13 @@ export function DescargarPdfButton({ ruta, label = "PDF" }: { ruta: string; labe
       disabled={abriendo}
       onClick={async () => {
         setAbriendo(true);
-        try { await abrirPdfFactura(ruta); } catch { toast.error("No se pudo abrir el PDF"); } finally { setAbriendo(false); }
+        try {
+          await abrirPdfFactura(ruta);
+        } catch {
+          toast.error("No se pudo abrir el PDF");
+        } finally {
+          setAbriendo(false);
+        }
       }}
     >
       {abriendo ? <Loader2 className="animate-spin" /> : <FileDown />} {label}
@@ -38,7 +58,14 @@ export function DescargarPdfButton({ ruta, label = "PDF" }: { ruta: string; labe
 
 /** Detalle de las citas de una factura o de un pago a IPS. */
 export function DetalleCitasDialog({
-  open, onOpenChange, titulo, descripcion, items, loading, columnaIps = true, columnaEmpleado = true,
+  open,
+  onOpenChange,
+  titulo,
+  descripcion,
+  items,
+  loading,
+  columnaIps = true,
+  columnaEmpleado = true,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -58,7 +85,9 @@ export function DetalleCitasDialog({
           <DialogDescription>{descripcion}</DialogDescription>
         </DialogHeader>
         {loading ? (
-          <p className="py-6 text-center text-sm text-muted-foreground" role="status">Cargando citas…</p>
+          <p className="py-6 text-center text-sm text-muted-foreground" role="status">
+            Cargando citas…
+          </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border">
             <Table>
@@ -75,12 +104,16 @@ export function DetalleCitasDialog({
                 {(items ?? []).map((i) => (
                   <TableRow key={i.appointment_id}>
                     <TableCell className="whitespace-nowrap">
-                      {i.cita ? `${formatFechaCorta(i.cita.fecha)}, ${formatHora(i.cita.hora)}` : "—"}
+                      {i.cita
+                        ? `${formatFechaCorta(i.cita.fecha)}, ${formatHora(i.cita.hora)}`
+                        : "—"}
                     </TableCell>
                     {columnaEmpleado && (
                       <TableCell>
                         <div className="font-medium">{i.cita?.empleado_nombre}</div>
-                        <div className="text-xs tabular-nums text-muted-foreground">{i.cita?.empleado_cedula}</div>
+                        <div className="text-xs tabular-nums text-muted-foreground">
+                          {i.cita?.empleado_cedula}
+                        </div>
                       </TableCell>
                     )}
                     <TableCell>
@@ -88,16 +121,23 @@ export function DetalleCitasDialog({
                       <div className="text-xs text-muted-foreground">{i.cita?.servicio}</div>
                     </TableCell>
                     {columnaIps && <TableCell>{i.cita?.ips?.nombre ?? "—"}</TableCell>}
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">{formatPesos(i.valor)}</TableCell>
+                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                      {formatPesos(i.valor)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell colSpan={1 + (columnaEmpleado ? 1 : 0) + 1 + (columnaIps ? 1 : 0)} className="font-semibold">
+                  <TableCell
+                    colSpan={1 + (columnaEmpleado ? 1 : 0) + 1 + (columnaIps ? 1 : 0)}
+                    className="font-semibold"
+                  >
                     Total · {items?.length ?? 0} {items?.length === 1 ? "cita" : "citas"}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">{formatPesos(total)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">
+                    {formatPesos(total)}
+                  </TableCell>
                 </TableRow>
               </TableFooter>
             </Table>

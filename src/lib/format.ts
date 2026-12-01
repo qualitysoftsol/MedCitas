@@ -3,10 +3,33 @@
 // el desfase de un día que produce `new Date('2026-08-07')` (UTC) al oeste de Greenwich.
 
 const MESES = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
 ];
-const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES_CORTOS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
 const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 
 export function parseFecha(fecha: string): Date {
@@ -88,7 +111,9 @@ export function formatTimestamp(iso: string): string {
   if (diffMin < 1) return "Justo ahora";
   if (diffMin < 60) return `Hace ${diffMin} min`;
   if (diffMin < 60 * 12) return `Hace ${Math.round(diffMin / 60)} h`;
-  const dias = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86_400_000);
+  const dias = Math.floor(
+    (new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86_400_000,
+  );
   if (dias === 0) return `Hoy, ${hora}`;
   if (dias === 1) return `Ayer, ${hora}`;
   return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]}, ${hora}`;
@@ -111,7 +136,11 @@ export function capitalizar(s: string | null | undefined): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-const PESOS = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+const PESOS = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
 const MILES = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
 
 /** 85000 → "$ 85.000" */

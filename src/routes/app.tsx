@@ -1,16 +1,60 @@
-import { createFileRoute, Outlet, Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  Link,
+  Navigate,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import type { Profile } from "@/lib/database.types";
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
-  SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger, useSidebar,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  CalendarDays, ClipboardList, FileUp, Users, Building2, ShieldCheck, LogOut, LayoutDashboard, Stethoscope,
-  User, BookOpen, House, CalendarPlus, FileText, UserRound, ChevronDown, Lock, Percent, Receipt, Briefcase, MessagesSquare,
+  CalendarDays,
+  ClipboardList,
+  FileUp,
+  Users,
+  Building2,
+  ShieldCheck,
+  LogOut,
+  LayoutDashboard,
+  Stethoscope,
+  User,
+  BookOpen,
+  House,
+  CalendarPlus,
+  FileText,
+  UserRound,
+  ChevronDown,
+  Lock,
+  Percent,
+  Receipt,
+  Briefcase,
+  MessagesSquare,
 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ladoChat, totalNoLeidos, useMensajesRealtime, useNoLeidos } from "@/lib/hooks/useMensajes";
@@ -67,7 +111,10 @@ const NAV: Record<Role, NavItem[]> = {
 
 const CUENTA: NavItem[] = [{ to: "/app/perfil", title: "Mi perfil", icon: UserRound }];
 
-const ROLE_META: Record<Role, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
+const ROLE_META: Record<
+  Role,
+  { label: string; icon: React.ComponentType<{ className?: string }> }
+> = {
   particular: { label: "Particular", icon: User },
   empresa: { label: "Empresa", icon: Building2 },
   ips: { label: "IPS", icon: Stethoscope },
@@ -94,7 +141,11 @@ function AppLayout() {
         <AppSidebar items={NAV[profile.role]} role={profile.role} profileId={profile.id} />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader profile={profile} />
-          <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus:outline-none md:px-6 lg:px-8 lg:py-8">
+          <main
+            id="contenido"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus:outline-none md:px-6 lg:px-8 lg:py-8"
+          >
             <Outlet />
           </main>
         </div>
@@ -111,7 +162,11 @@ function MensajesRealtime({ profile }: { profile: Profile }) {
 
 function ShellSkeleton() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background" role="status" aria-live="polite">
+    <div
+      className="flex min-h-screen items-center justify-center bg-background"
+      role="status"
+      aria-live="polite"
+    >
       <div className="flex flex-col items-center gap-3 text-muted-foreground">
         <Logo />
         <span className="text-sm">Cargando tu cuenta…</span>
@@ -133,7 +188,11 @@ function AppHeader({ profile }: { profile: Profile }) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-card/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-card/75 md:px-6">
       <SidebarTrigger className="size-10 rounded-lg" aria-label="Abrir o cerrar menú" />
-      <Link to="/" className="rounded-lg md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="MedCitas, ir al inicio">
+      <Link
+        to="/"
+        className="rounded-lg md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label="MedCitas, ir al inicio"
+      >
         <Logo />
       </Link>
 
@@ -144,7 +203,10 @@ function AppHeader({ profile }: { profile: Profile }) {
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted"
             aria-label={`Menú de usuario: ${profile.nombre}`}
           >
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground" aria-hidden>
+            <span
+              className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+              aria-hidden
+            >
               {iniciales(profile.nombre)}
             </span>
             <span className="hidden max-w-[12rem] text-left leading-tight sm:block">
@@ -163,13 +225,22 @@ function AppHeader({ profile }: { profile: Profile }) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild className="cursor-pointer py-2">
-              <Link to="/app/perfil"><UserRound /> Mi perfil</Link>
+              <Link to="/app/perfil">
+                <UserRound /> Mi perfil
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className="cursor-pointer py-2">
-              <Link to="/app/perfil" hash="seguridad"><Lock /> Seguridad de la cuenta</Link>
+              <Link to="/app/perfil" hash="seguridad">
+                <Lock /> Seguridad de la cuenta
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => { void signOut(); }} className="cursor-pointer py-2 text-danger-foreground focus:bg-danger-soft focus:text-danger-foreground">
+            <DropdownMenuItem
+              onSelect={() => {
+                void signOut();
+              }}
+              className="cursor-pointer py-2 text-danger-foreground focus:bg-danger-soft focus:text-danger-foreground"
+            >
               <LogOut /> Cerrar sesión
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -179,7 +250,15 @@ function AppHeader({ profile }: { profile: Profile }) {
   );
 }
 
-function AppSidebar({ items, role, profileId }: { items: NavItem[]; role: Role; profileId: string }) {
+function AppSidebar({
+  items,
+  role,
+  profileId,
+}: {
+  items: NavItem[];
+  role: Role;
+  profileId: string;
+}) {
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const currentPath = normalize(useRouterState({ select: (r) => r.location.pathname }));
@@ -204,14 +283,21 @@ function AppSidebar({ items, role, profileId }: { items: NavItem[]; role: Role; 
               "[&>svg]:size-[18px]",
             )}
           >
-            <Link to={it.to} aria-current={active ? "page" : undefined} onClick={() => isMobile && setOpenMobile(false)}>
+            <Link
+              to={it.to}
+              aria-current={active ? "page" : undefined}
+              onClick={() => isMobile && setOpenMobile(false)}
+            >
               <it.icon />
               <span>{it.title}</span>
               {badge > 0 && <span className="sr-only">, {badge} sin leer</span>}
             </Link>
           </SidebarMenuButton>
           {badge > 0 && (
-            <SidebarMenuBadge aria-hidden className="peer-data-[size=default]/menu-button:top-2.5 rounded-full bg-danger text-[11px] font-bold text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white">
+            <SidebarMenuBadge
+              aria-hidden
+              className="peer-data-[size=default]/menu-button:top-2.5 rounded-full bg-danger text-[11px] font-bold text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white"
+            >
               {badge > 99 ? "99+" : badge}
             </SidebarMenuBadge>
           )}
@@ -222,7 +308,11 @@ function AppSidebar({ items, role, profileId }: { items: NavItem[]; role: Role; 
   return (
     <Sidebar collapsible="icon" className="border-r">
       <SidebarHeader className="h-16 justify-center border-b px-3 group-data-[collapsible=icon]:px-2">
-        <Link to="/" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="MedCitas, ir al inicio">
+        <Link
+          to="/"
+          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="MedCitas, ir al inicio"
+        >
           <Logo collapsed={collapsed} />
         </Link>
       </SidebarHeader>
@@ -231,17 +321,23 @@ function AppSidebar({ items, role, profileId }: { items: NavItem[]; role: Role; 
         {!collapsed && (
           <div className="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
             <meta.icon className="size-4 text-accent-foreground" aria-hidden />
-            <span>Cuenta <strong className="font-semibold text-foreground">{meta.label}</strong></span>
+            <span>
+              Cuenta <strong className="font-semibold text-foreground">{meta.label}</strong>
+            </span>
           </div>
         )}
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Principal</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Principal
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(items)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Cuenta</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Cuenta
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(CUENTA)}</SidebarMenu>
           </SidebarGroupContent>
@@ -254,7 +350,9 @@ function AppSidebar({ items, role, profileId }: { items: NavItem[]; role: Role; 
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-accent-foreground" aria-hidden />
             <div className="text-xs">
               <p className="font-semibold text-accent-foreground">Tu información está protegida</p>
-              <p className="mt-0.5 text-muted-foreground">Solo las personas autorizadas pueden ver tus datos médicos.</p>
+              <p className="mt-0.5 text-muted-foreground">
+                Solo las personas autorizadas pueden ver tus datos médicos.
+              </p>
             </div>
           </div>
         </SidebarFooter>

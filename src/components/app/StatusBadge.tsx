@@ -1,11 +1,24 @@
 import {
-  CalendarCheck, CheckCircle2, XCircle, FileCheck2, Hourglass, ShieldCheck, ShieldAlert, ShieldX, CreditCard, TimerOff,
+  CalendarCheck,
+  CheckCircle2,
+  XCircle,
+  FileCheck2,
+  Hourglass,
+  ShieldCheck,
+  ShieldAlert,
+  ShieldX,
+  CreditCard,
+  TimerOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Appointment, Resultado } from "@/lib/database.types";
 import { toneClasses, type Tone } from "./StatCard";
 
-interface StatusDef { label: string; tone: Tone; icon: React.ComponentType<{ className?: string }> }
+interface StatusDef {
+  label: string;
+  tone: Tone;
+  icon: React.ComponentType<{ className?: string }>;
+}
 
 // Cada estado combina color + icono + texto: nunca se comunica solo con color.
 export const APPOINTMENT_STATUS: Record<Appointment["estado"], StatusDef> = {
@@ -45,11 +58,23 @@ export function StatusPill({ def, className }: { def: StatusDef; className?: str
   );
 }
 
-export function AppointmentStatusBadge({ estado, className }: { estado: Appointment["estado"]; className?: string }) {
+export function AppointmentStatusBadge({
+  estado,
+  className,
+}: {
+  estado: Appointment["estado"];
+  className?: string;
+}) {
   return <StatusPill def={APPOINTMENT_STATUS[estado]} className={className} />;
 }
 
-export function ResultadoStatusBadge({ estado, className }: { estado: ResultadoEstado; className?: string }) {
+export function ResultadoStatusBadge({
+  estado,
+  className,
+}: {
+  estado: ResultadoEstado;
+  className?: string;
+}) {
   return <StatusPill def={RESULTADO_STATUS[estado]} className={className} />;
 }
 

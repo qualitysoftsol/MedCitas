@@ -13,7 +13,14 @@ interface EmptyStateProps {
 }
 
 /** Estado vacío intencional: icono, mensaje claro y la siguiente acción sugerida. */
-export function EmptyState({ icon: Icon, title, description, action, className, compact }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+  compact,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -52,7 +59,10 @@ export function ErrorState({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cn("flex flex-col items-center gap-3 px-6 py-12 text-center", className)}>
+    <div
+      role="alert"
+      className={cn("flex flex-col items-center gap-3 px-6 py-12 text-center", className)}
+    >
       <div className="flex size-14 items-center justify-center rounded-full bg-danger-soft text-danger-foreground">
         <AlertTriangle className="size-7" aria-hidden />
       </div>

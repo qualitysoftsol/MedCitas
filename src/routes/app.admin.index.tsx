@@ -23,37 +23,37 @@ function AdminDashboard() {
   useAuth();
 
   const { data: users = [] } = useQuery({
-    queryKey: ['admin', 'users'],
+    queryKey: ["admin", "users"],
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*')
-      if (error) throw error
-      return data as Profile[]
+      const { data, error } = await supabase.from("profiles").select("*");
+      if (error) throw error;
+      return data as Profile[];
     },
   });
 
   const { data: appointments = [] } = useQuery({
-    queryKey: ['admin', 'appointments'],
+    queryKey: ["admin", "appointments"],
     queryFn: async () => {
-      const { data, error } = await supabase.from('appointments').select('id')
-      if (error) throw error
-      return data
+      const { data, error } = await supabase.from("appointments").select("id");
+      if (error) throw error;
+      return data;
     },
   });
 
   const { data: resultados = [] } = useQuery({
-    queryKey: ['admin', 'resultados'],
+    queryKey: ["admin", "resultados"],
     queryFn: async () => {
-      const { data, error } = await supabase.from('resultados').select('id')
-      if (error) throw error
-      return data
+      const { data, error } = await supabase.from("resultados").select("id");
+      if (error) throw error;
+      return data;
     },
   });
 
   const { data: catalogoServicios = [] } = useServicios();
 
-  const ips = users.filter((u) => u.role === 'ips');
-  const emps = users.filter((u) => u.role === 'empresa');
-  const parts = users.filter((u) => u.role === 'particular');
+  const ips = users.filter((u) => u.role === "ips");
+  const emps = users.filter((u) => u.role === "empresa");
+  const parts = users.filter((u) => u.role === "particular");
 
   const stats = [
     { label: "IPS registradas", value: ips.length, icon: Stethoscope },
@@ -83,9 +83,13 @@ function AdminDashboard() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle>IPS</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>IPS</CardTitle>
+          </CardHeader>
           <CardContent>
-            {ips.length === 0 ? <p className="text-sm text-muted-foreground">Sin IPS.</p> : (
+            {ips.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin IPS.</p>
+            ) : (
               <ul className="divide-y">
                 {ips.map((u) => {
                   const lineas = derivarLineas(u.servicios ?? [], catalogoServicios);
@@ -96,11 +100,19 @@ function AdminDashboard() {
                         {u.ciudad}, {u.departamento}
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {(u.servicios ?? []).map((s) => <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>)}
+                        {(u.servicios ?? []).map((s) => (
+                          <Badge key={s} variant="secondary" className="text-xs">
+                            {s}
+                          </Badge>
+                        ))}
                       </div>
                       {lineas.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
-                          {lineas.map((c) => <Badge key={c} variant="outline" className="text-xs">{c}</Badge>)}
+                          {lineas.map((c) => (
+                            <Badge key={c} variant="outline" className="text-xs">
+                              {c}
+                            </Badge>
+                          ))}
                         </div>
                       )}
                       <div className="mt-3">
@@ -114,9 +126,13 @@ function AdminDashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Empresas</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Empresas</CardTitle>
+          </CardHeader>
           <CardContent>
-            {emps.length === 0 ? <p className="text-sm text-muted-foreground">Sin empresas.</p> : (
+            {emps.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin empresas.</p>
+            ) : (
               <ul className="divide-y">
                 {emps.map((u) => (
                   <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
@@ -134,9 +150,13 @@ function AdminDashboard() {
           </CardContent>
         </Card>
         <Card className="md:col-span-2">
-          <CardHeader><CardTitle>Particulares</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Particulares</CardTitle>
+          </CardHeader>
           <CardContent>
-            {parts.length === 0 ? <p className="text-sm text-muted-foreground">Sin particulares.</p> : (
+            {parts.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin particulares.</p>
+            ) : (
               <ul className="divide-y">
                 {parts.map((u) => (
                   <li key={u.id} className="py-2">
@@ -177,7 +197,9 @@ function DiasCredito({ empresa }: { empresa: Profile }) {
 
   return (
     <form onSubmit={guardar} className="flex items-center gap-2">
-      <label htmlFor={`credito-${empresa.id}`} className="text-xs text-muted-foreground">Días de crédito</label>
+      <label htmlFor={`credito-${empresa.id}`} className="text-xs text-muted-foreground">
+        Días de crédito
+      </label>
       <Input
         id={`credito-${empresa.id}`}
         inputMode="numeric"
@@ -187,7 +209,12 @@ function DiasCredito({ empresa }: { empresa: Profile }) {
         className="h-8 w-16 text-right tabular-nums"
       />
       {cambiado && (
-        <Button type="submit" size="sm" disabled={actualizar.isPending} aria-label={`Guardar días de crédito de ${empresa.nombre}`}>
+        <Button
+          type="submit"
+          size="sm"
+          disabled={actualizar.isPending}
+          aria-label={`Guardar días de crédito de ${empresa.nombre}`}
+        >
           {actualizar.isPending ? <Loader2 className="animate-spin" /> : <Save />}
         </Button>
       )}

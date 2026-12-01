@@ -8,8 +8,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import type { Resultado } from "@/lib/database.types";
 
@@ -35,8 +48,8 @@ function ResultadoPdfLink({ path }: { path: string }) {
 
 function IpsResultados() {
   const { profile } = useAuth();
-  const { data: appointments = [] } = useAppointments(profile?.id, 'ips');
-  const { data: atendidas = [] } = useResultados(profile?.id, 'ips');
+  const { data: appointments = [] } = useAppointments(profile?.id, "ips");
+  const { data: atendidas = [] } = useResultados(profile?.id, "ips");
   const { data: solicitantes, isLoading: solLoading } = useSolicitantes(!!profile);
   // Nombre de quien solicitó la cita: la empresa, o "Particular".
   const nombreSolicitante = (id: string) => {
@@ -45,7 +58,7 @@ function IpsResultados() {
   };
   const addResultado = useAddResultado();
 
-  const pendientes = appointments.filter((a) => a.estado === 'agendada');
+  const pendientes = appointments.filter((a) => a.estado === "agendada");
 
   const [open, setOpen] = useState(false);
   const [apptId, setApptId] = useState<string>("");
@@ -56,7 +69,10 @@ function IpsResultados() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const resetForm = () => {
-    setApptId(""); setDiagnostico(""); setObs(""); setApto("apto");
+    setApptId("");
+    setDiagnostico("");
+    setObs("");
+    setApto("apto");
     setPdfFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -67,25 +83,28 @@ function IpsResultados() {
     if (!diagnostico.trim()) return toast.error("Diagnóstico requerido");
     if (!pdfFile) return toast.error("El PDF del resultado es obligatorio");
 
-    addResultado.mutate({
-      appointment_id: appt.id,
-      solicitante_id: appt.solicitante_id,
-      ips_id: appt.ips_id,
-      empleado_nombre: appt.empleado_nombre,
-      empleado_cedula: appt.empleado_cedula,
-      fecha: new Date().toISOString().slice(0, 10),
-      diagnostico,
-      apto,
-      observaciones: obs,
-      pdfFile,
-    }, {
-      onSuccess: () => {
-        toast.success("Resultado cargado");
-        setOpen(false);
-        resetForm();
+    addResultado.mutate(
+      {
+        appointment_id: appt.id,
+        solicitante_id: appt.solicitante_id,
+        ips_id: appt.ips_id,
+        empleado_nombre: appt.empleado_nombre,
+        empleado_cedula: appt.empleado_cedula,
+        fecha: new Date().toISOString().slice(0, 10),
+        diagnostico,
+        apto,
+        observaciones: obs,
+        pdfFile,
       },
-      onError: (err: any) => toast.error(err.message),
-    });
+      {
+        onSuccess: () => {
+          toast.success("Resultado cargado");
+          setOpen(false);
+          resetForm();
+        },
+        onError: (err: any) => toast.error(err.message),
+      },
+    );
   };
 
   return (
@@ -94,19 +113,33 @@ function IpsResultados() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle>Citas pendientes de resultado</CardTitle>
-            <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-              <DialogTrigger asChild><Button>Cargar resultado</Button></DialogTrigger>
+            <Dialog
+              open={open}
+              onOpenChange={(v) => {
+                setOpen(v);
+                if (!v) resetForm();
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button>Cargar resultado</Button>
+              </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Nuevo resultado</DialogTitle></DialogHeader>
+                <DialogHeader>
+                  <DialogTitle>Nuevo resultado</DialogTitle>
+                </DialogHeader>
                 <div className="space-y-3">
                   <div>
                     <Label>Cita</Label>
                     <Select value={apptId} onValueChange={setApptId}>
-                      <SelectTrigger><SelectValue placeholder="Selecciona una cita" /></SelectTrigger>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona una cita" />
+                      </SelectTrigger>
                       <SelectContent>
                         {pendientes.map((a) => (
                           <SelectItem key={a.id} value={a.id}>
-                            {a.fecha} {a.hora} · {a.empleado_nombre} ({a.empleado_cedula}){nombreSolicitante(a.solicitante_id) && ` · ${nombreSolicitante(a.solicitante_id)}`}
+                            {a.fecha} {a.hora} · {a.empleado_nombre} ({a.empleado_cedula})
+                            {nombreSolicitante(a.solicitante_id) &&
+                              ` · ${nombreSolicitante(a.solicitante_id)}`}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -114,12 +147,17 @@ function IpsResultados() {
                   </div>
                   <div>
                     <Label>Diagnóstico</Label>
-                    <Textarea value={diagnostico} onChange={(e) => setDiagnostico(e.target.value)} />
+                    <Textarea
+                      value={diagnostico}
+                      onChange={(e) => setDiagnostico(e.target.value)}
+                    />
                   </div>
                   <div>
                     <Label>Aptitud</Label>
                     <Select value={apto} onValueChange={(v) => setApto(v as typeof apto)}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="apto">Apto</SelectItem>
                         <SelectItem value="apto_restricciones">Apto con restricciones</SelectItem>
@@ -132,7 +170,9 @@ function IpsResultados() {
                     <Textarea value={obs} onChange={(e) => setObs(e.target.value)} />
                   </div>
                   <div>
-                    <Label>Resultado PDF <span className="text-destructive">*</span></Label>
+                    <Label>
+                      Resultado PDF <span className="text-destructive">*</span>
+                    </Label>
                     <div className="mt-1">
                       <input
                         ref={fileInputRef}
@@ -164,8 +204,14 @@ function IpsResultados() {
               {pendientes.map((a) => (
                 <li key={a.id} className="py-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span><b>{a.empleado_nombre}</b> · {a.fecha} {a.hora} · {a.servicio}</span>
-                    <SolicitanteTag solicitante={solicitantes?.get(a.solicitante_id)} loading={solLoading} className="text-sm" />
+                    <span>
+                      <b>{a.empleado_nombre}</b> · {a.fecha} {a.hora} · {a.servicio}
+                    </span>
+                    <SolicitanteTag
+                      solicitante={solicitantes?.get(a.solicitante_id)}
+                      loading={solLoading}
+                      className="text-sm"
+                    />
                   </div>
                 </li>
               ))}
@@ -175,7 +221,9 @@ function IpsResultados() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Resultados cargados</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Resultados cargados</CardTitle>
+        </CardHeader>
         <CardContent>
           {atendidas.length === 0 ? (
             <p className="text-sm text-muted-foreground">Sin resultados aún.</p>
@@ -184,12 +232,22 @@ function IpsResultados() {
               {atendidas.map((r: Resultado) => (
                 <li key={r.id} className="py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{r.empleado_nombre} · {r.empleado_cedula}</span>
-                    <SolicitanteTag solicitante={solicitantes?.get(r.solicitante_id)} loading={solLoading} className="text-sm" />
+                    <span className="font-medium">
+                      {r.empleado_nombre} · {r.empleado_cedula}
+                    </span>
+                    <SolicitanteTag
+                      solicitante={solicitantes?.get(r.solicitante_id)}
+                      loading={solLoading}
+                      className="text-sm"
+                    />
                   </div>
-                  <div className="text-xs text-muted-foreground">{r.fecha} — Aptitud: {r.apto.replace("_", " ")}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {r.fecha} — Aptitud: {r.apto.replace("_", " ")}
+                  </div>
                   <div className="text-sm mt-1">{r.diagnostico}</div>
-                  {r.observaciones && <div className="text-xs text-muted-foreground mt-1">Obs: {r.observaciones}</div>}
+                  {r.observaciones && (
+                    <div className="text-xs text-muted-foreground mt-1">Obs: {r.observaciones}</div>
+                  )}
                   {r.pdf_url && (
                     <div className="mt-1">
                       <ResultadoPdfLink path={r.pdf_url} />

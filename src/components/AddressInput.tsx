@@ -24,12 +24,18 @@ export function AddressInput({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
   }, []);
 
   const search = (input: string) => {
     if (timer.current) clearTimeout(timer.current);
-    if (input.trim().length < 4) { setSuggestions([]); setOpen(false); return; }
+    if (input.trim().length < 4) {
+      setSuggestions([]);
+      setOpen(false);
+      return;
+    }
     timer.current = setTimeout(async () => {
       try {
         setLoading(true);
@@ -42,10 +48,13 @@ export function AddressInput({
           sessionToken: tokenRef.current,
           region: "co",
         });
-        const list = (res ?? []).slice(0, 5).map((s: any) => ({
-          text: s.placePrediction?.text?.toString() ?? "",
-          placeId: s.placePrediction?.placeId ?? "",
-        })).filter((s: any) => s.placeId);
+        const list = (res ?? [])
+          .slice(0, 5)
+          .map((s: any) => ({
+            text: s.placePrediction?.text?.toString() ?? "",
+            placeId: s.placePrediction?.placeId ?? "",
+          }))
+          .filter((s: any) => s.placeId);
         setSuggestions(list);
         setOpen(list.length > 0);
       } catch {
@@ -82,13 +91,24 @@ export function AddressInput({
         autoComplete="off"
         value={value}
         placeholder={placeholder}
-        onChange={(e) => { onChange(e.target.value); search(e.target.value); }}
+        onChange={(e) => {
+          onChange(e.target.value);
+          search(e.target.value);
+        }}
         onFocus={() => suggestions.length > 0 && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
-      {loading && <Loader2 className="w-4 h-4 animate-spin absolute right-3 top-3 text-muted-foreground" aria-label="Buscando direcciones" />}
+      {loading && (
+        <Loader2
+          className="w-4 h-4 animate-spin absolute right-3 top-3 text-muted-foreground"
+          aria-label="Buscando direcciones"
+        />
+      )}
       {open && (
-        <ul className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border bg-popover shadow-md" aria-label="Sugerencias de dirección">
+        <ul
+          className="absolute z-50 mt-1 w-full overflow-hidden rounded-lg border bg-popover shadow-md"
+          aria-label="Sugerencias de dirección"
+        >
           {suggestions.map((s) => (
             <li key={s.placeId}>
               <button

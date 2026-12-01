@@ -1,17 +1,37 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  FileText, Download, Eye, CalendarDays, Building2, Hourglass, FileCheck2, Loader2, UserRound, SearchX, FileWarning, Stethoscope,
+  FileText,
+  Download,
+  Eye,
+  CalendarDays,
+  Building2,
+  Hourglass,
+  FileCheck2,
+  Loader2,
+  UserRound,
+  SearchX,
+  FileWarning,
+  Stethoscope,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments } from "@/lib/hooks/useAppointments";
-import { useResultados, getResultadoPdfUrl, type ResultadoConDetalle } from "@/lib/hooks/useResultados";
+import {
+  useResultados,
+  getResultadoPdfUrl,
+  type ResultadoConDetalle,
+} from "@/lib/hooks/useResultados";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { PageHeader } from "./PageHeader";
 import { AptoBadge, ResultadoStatusBadge } from "./StatusBadge";
@@ -31,7 +51,10 @@ interface Props {
 }
 
 function nombreArchivo(item: ResultadoItem) {
-  const base = `resultado-${item.servicio}-${item.fecha}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const base = `resultado-${item.servicio}-${item.fecha}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
   return `${base.replace(/[^a-z0-9-]+/g, "-")}.pdf`;
 }
 
@@ -46,10 +69,13 @@ function usePdfActions() {
     setBusy(`ver-${item.id}`);
     try {
       const url = await getResultadoPdfUrl(path);
-      if (win) win.location.href = url; else window.location.href = url;
+      if (win) win.location.href = url;
+      else window.location.href = url;
     } catch {
       win?.close();
-      toast.error("No pudimos abrir el resultado", { description: "Inténtalo de nuevo. Si el problema continúa, contacta a la IPS." });
+      toast.error("No pudimos abrir el resultado", {
+        description: "Inténtalo de nuevo. Si el problema continúa, contacta a la IPS.",
+      });
     } finally {
       setBusy(null);
     }
@@ -69,7 +95,9 @@ function usePdfActions() {
       a.remove();
       toast.success("Descarga iniciada");
     } catch {
-      toast.error("No pudimos descargar el resultado", { description: "Revisa tu conexión e inténtalo de nuevo." });
+      toast.error("No pudimos descargar el resultado", {
+        description: "Revisa tu conexión e inténtalo de nuevo.",
+      });
     } finally {
       setBusy(null);
     }
@@ -92,9 +120,14 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
     [resultadosQ.data, citasQ.data],
   );
   // Filtros por servicio generados a partir de los datos reales del usuario.
-  const servicios = useMemo(() => ["Todos", ...Array.from(new Set(items.map((i) => i.servicio))).sort()], [items]);
+  const servicios = useMemo(
+    () => ["Todos", ...Array.from(new Set(items.map((i) => i.servicio))).sort()],
+    [items],
+  );
   const filtrados = items.filter(
-    (i) => (servicio === "Todos" || i.servicio === servicio) && (estado === "todos" || i.estado === estado),
+    (i) =>
+      (servicio === "Todos" || i.servicio === servicio) &&
+      (estado === "todos" || i.estado === estado),
   );
   const disponibles = items.filter((i) => i.estado === "disponible").length;
   const enProceso = items.length - disponibles;
@@ -109,7 +142,8 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
       {!loading && !error && items.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1.5 font-medium text-success-foreground">
-            <FileCheck2 className="size-4" aria-hidden /> {disponibles} {disponibles === 1 ? "disponible" : "disponibles"}
+            <FileCheck2 className="size-4" aria-hidden /> {disponibles}{" "}
+            {disponibles === 1 ? "disponible" : "disponibles"}
           </span>
           {enProceso > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1.5 font-medium text-warning-foreground">
@@ -120,11 +154,23 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
       )}
 
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Cargando resultados">
+        <div
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          role="status"
+          aria-label="Cargando resultados"
+        >
           {[0, 1, 2].map((i) => (
             <Card key={i} className="space-y-3 p-5">
-              <div className="flex gap-3"><Skeleton className="size-11 rounded-xl" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-3 w-1/3" /></div></div>
-              <Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /><Skeleton className="h-9 w-full" />
+              <div className="flex gap-3">
+                <Skeleton className="size-11 rounded-xl" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </div>
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-4/5" />
+              <Skeleton className="h-9 w-full" />
             </Card>
           ))}
         </div>
@@ -132,7 +178,10 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
         <Card>
           <ErrorState
             title="No pudimos cargar tus resultados"
-            onRetry={() => { void resultadosQ.refetch(); void citasQ.refetch(); }}
+            onRetry={() => {
+              void resultadosQ.refetch();
+              void citasQ.refetch();
+            }}
           />
         </Card>
       ) : items.length === 0 ? (
@@ -141,13 +190,21 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
             icon={FileText}
             title="Aún no tienes resultados disponibles"
             description="Cuando la IPS cargue el resultado de un examen lo verás aquí y te enviaremos una notificación."
-            action={<Link to={citasHref} className={buttonVariants({ variant: "outline" })}><CalendarDays /> Ver mis citas</Link>}
+            action={
+              <Link to={citasHref} className={buttonVariants({ variant: "outline" })}>
+                <CalendarDays /> Ver mis citas
+              </Link>
+            }
           />
         </Card>
       ) : (
         <>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div role="group" aria-label="Filtrar por servicio" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            <div
+              role="group"
+              aria-label="Filtrar por servicio"
+              className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+            >
               {servicios.map((s) => (
                 <button
                   key={s}
@@ -164,15 +221,27 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
                 </button>
               ))}
             </div>
-            <div role="group" aria-label="Filtrar por estado" className="inline-flex shrink-0 rounded-lg border bg-card p-1">
-              {([["todos", "Todos"], ["disponible", "Disponibles"], ["procesamiento", "En proceso"]] as const).map(([id, label]) => (
+            <div
+              role="group"
+              aria-label="Filtrar por estado"
+              className="inline-flex shrink-0 rounded-lg border bg-card p-1"
+            >
+              {(
+                [
+                  ["todos", "Todos"],
+                  ["disponible", "Disponibles"],
+                  ["procesamiento", "En proceso"],
+                ] as const
+              ).map(([id, label]) => (
                 <button
                   key={id}
                   aria-pressed={estado === id}
                   onClick={() => setEstado(id)}
                   className={cn(
                     "h-8 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    estado === id ? "bg-primary-soft text-accent-foreground" : "text-muted-foreground hover:text-foreground",
+                    estado === id
+                      ? "bg-primary-soft text-accent-foreground"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {label}
@@ -187,7 +256,17 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
                 compact
                 icon={SearchX}
                 title="No hay resultados con estos filtros"
-                action={<Button variant="outline" onClick={() => { setServicio("Todos"); setEstado("todos"); }}>Ver todos</Button>}
+                action={
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setServicio("Todos");
+                      setEstado("todos");
+                    }}
+                  >
+                    Ver todos
+                  </Button>
+                }
               />
             </Card>
           ) : (
@@ -221,7 +300,11 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
 }
 
 function ResultadoCard({
-  item, mostrarEmpleado, busy, onVer, onDescargar,
+  item,
+  mostrarEmpleado,
+  busy,
+  onVer,
+  onDescargar,
 }: {
   item: ResultadoItem;
   mostrarEmpleado?: boolean;
@@ -232,25 +315,53 @@ function ResultadoCard({
   const disponible = item.estado === "disponible";
   const tienePdf = !!item.resultado?.pdf_url;
   return (
-    <Card className={cn("flex h-full flex-col p-5 transition-shadow", disponible && "hover:shadow-md")}>
+    <Card
+      className={cn("flex h-full flex-col p-5 transition-shadow", disponible && "hover:shadow-md")}
+    >
       <div className="flex items-start gap-3">
-        <div className={cn(
-          "flex size-11 shrink-0 items-center justify-center rounded-xl",
-          disponible ? "bg-success-soft text-success-foreground" : "bg-warning-soft text-warning-foreground",
-        )}>
-          {disponible ? <FileCheck2 className="size-5" aria-hidden /> : <Hourglass className="size-5" aria-hidden />}
+        <div
+          className={cn(
+            "flex size-11 shrink-0 items-center justify-center rounded-xl",
+            disponible
+              ? "bg-success-soft text-success-foreground"
+              : "bg-warning-soft text-warning-foreground",
+          )}
+        >
+          {disponible ? (
+            <FileCheck2 className="size-5" aria-hidden />
+          ) : (
+            <Hourglass className="size-5" aria-hidden />
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold leading-snug">{item.servicio}</h3>
-          {item.tipoExamen && <p className="text-sm text-muted-foreground">Examen de {item.tipoExamen.toLowerCase()}</p>}
+          {item.tipoExamen && (
+            <p className="text-sm text-muted-foreground">
+              Examen de {item.tipoExamen.toLowerCase()}
+            </p>
+          )}
         </div>
       </div>
 
       <dl className="mt-4 space-y-1.5 text-sm">
-        <div className="flex items-center gap-2"><CalendarDays className="size-4 text-muted-foreground" aria-hidden /><dt className="sr-only">Fecha</dt><dd>{formatFecha(item.fecha)}</dd></div>
-        <div className="flex items-start gap-2"><Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden /><dt className="sr-only">IPS</dt><dd className="min-w-0">{item.ipsNombre}</dd></div>
+        <div className="flex items-center gap-2">
+          <CalendarDays className="size-4 text-muted-foreground" aria-hidden />
+          <dt className="sr-only">Fecha</dt>
+          <dd>{formatFecha(item.fecha)}</dd>
+        </div>
+        <div className="flex items-start gap-2">
+          <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="sr-only">IPS</dt>
+          <dd className="min-w-0">{item.ipsNombre}</dd>
+        </div>
         {mostrarEmpleado && (
-          <div className="flex items-center gap-2"><UserRound className="size-4 text-muted-foreground" aria-hidden /><dt className="sr-only">Empleado</dt><dd>{item.empleadoNombre} · {item.empleadoCedula}</dd></div>
+          <div className="flex items-center gap-2">
+            <UserRound className="size-4 text-muted-foreground" aria-hidden />
+            <dt className="sr-only">Empleado</dt>
+            <dd>
+              {item.empleadoNombre} · {item.empleadoCedula}
+            </dd>
+          </div>
         )}
       </dl>
 
@@ -262,9 +373,16 @@ function ResultadoCard({
       <div className="mt-auto pt-4">
         {disponible ? (
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={onVer}><Eye /> Ver resultado</Button>
-            <Button onClick={onDescargar} disabled={!tienePdf || busy === `dl-${item.id}`} title={tienePdf ? undefined : "Este resultado no tiene PDF adjunto"}>
-              {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />} Descargar
+            <Button variant="outline" onClick={onVer}>
+              <Eye /> Ver resultado
+            </Button>
+            <Button
+              onClick={onDescargar}
+              disabled={!tienePdf || busy === `dl-${item.id}`}
+              title={tienePdf ? undefined : "Este resultado no tiene PDF adjunto"}
+            >
+              {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+              Descargar
             </Button>
           </div>
         ) : (
@@ -278,7 +396,12 @@ function ResultadoCard({
 }
 
 function ResultadoDialog({
-  item, mostrarEmpleado, busy, onOpenChange, onVerPdf, onDescargar,
+  item,
+  mostrarEmpleado,
+  busy,
+  onOpenChange,
+  onVerPdf,
+  onDescargar,
 }: {
   item: ResultadoItem | null;
   mostrarEmpleado?: boolean;
@@ -294,38 +417,63 @@ function ResultadoDialog({
         {item && r && (
           <>
             <DialogHeader className="text-left">
-              <div className="flex flex-wrap gap-2"><ResultadoStatusBadge estado="disponible" /><AptoBadge apto={r.apto} /></div>
+              <div className="flex flex-wrap gap-2">
+                <ResultadoStatusBadge estado="disponible" />
+                <AptoBadge apto={r.apto} />
+              </div>
               <DialogTitle className="pt-1 text-xl">{item.servicio}</DialogTitle>
               <DialogDescription>
-                {item.tipoExamen ? `Examen de ${item.tipoExamen.toLowerCase()} · ` : ""}{capitalizar(formatFecha(item.fecha))}
+                {item.tipoExamen ? `Examen de ${item.tipoExamen.toLowerCase()} · ` : ""}
+                {capitalizar(formatFecha(item.fecha))}
               </DialogDescription>
             </DialogHeader>
 
             <dl className="space-y-4 rounded-xl border bg-surface p-4 text-sm">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">IPS</dt>
-                  <dd className="mt-0.5 flex items-start gap-1.5 font-medium"><Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />{item.ipsNombre}</dd>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    IPS
+                  </dt>
+                  <dd className="mt-0.5 flex items-start gap-1.5 font-medium">
+                    <Building2
+                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      aria-hidden
+                    />
+                    {item.ipsNombre}
+                  </dd>
                 </div>
                 {mostrarEmpleado ? (
                   <div>
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Empleado</dt>
-                    <dd className="mt-0.5 font-medium">{item.empleadoNombre} · {item.empleadoCedula}</dd>
+                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Empleado
+                    </dt>
+                    <dd className="mt-0.5 font-medium">
+                      {item.empleadoNombre} · {item.empleadoCedula}
+                    </dd>
                   </div>
                 ) : (
                   <div>
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Pruebas</dt>
-                    <dd className="mt-0.5 flex items-center gap-1.5 font-medium"><Stethoscope className="size-4 text-muted-foreground" aria-hidden />{item.servicio}</dd>
+                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Pruebas
+                    </dt>
+                    <dd className="mt-0.5 flex items-center gap-1.5 font-medium">
+                      <Stethoscope className="size-4 text-muted-foreground" aria-hidden />
+                      {item.servicio}
+                    </dd>
                   </div>
                 )}
               </div>
               <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Diagnóstico</dt>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Diagnóstico
+                </dt>
                 <dd className="mt-1 whitespace-pre-line leading-relaxed">{r.diagnostico || "—"}</dd>
               </div>
               {r.observaciones && (
                 <div>
-                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Observaciones</dt>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Observaciones
+                  </dt>
                   <dd className="mt-1 whitespace-pre-line leading-relaxed">{r.observaciones}</dd>
                 </div>
               )}
@@ -333,16 +481,26 @@ function ResultadoDialog({
 
             {!r.pdf_url && (
               <p className="flex items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
-                <FileWarning className="size-4 shrink-0" aria-hidden /> La IPS no adjuntó un documento PDF a este resultado.
+                <FileWarning className="size-4 shrink-0" aria-hidden /> La IPS no adjuntó un
+                documento PDF a este resultado.
               </p>
             )}
 
             <DialogFooter className="gap-2">
-              <Button variant="outline" disabled={!r.pdf_url || busy === `ver-${item.id}`} onClick={() => onVerPdf(item)}>
-                {busy === `ver-${item.id}` ? <Loader2 className="animate-spin" /> : <Eye />} Abrir PDF
+              <Button
+                variant="outline"
+                disabled={!r.pdf_url || busy === `ver-${item.id}`}
+                onClick={() => onVerPdf(item)}
+              >
+                {busy === `ver-${item.id}` ? <Loader2 className="animate-spin" /> : <Eye />} Abrir
+                PDF
               </Button>
-              <Button disabled={!r.pdf_url || busy === `dl-${item.id}`} onClick={() => onDescargar(item)}>
-                {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />} Descargar
+              <Button
+                disabled={!r.pdf_url || busy === `dl-${item.id}`}
+                onClick={() => onDescargar(item)}
+              >
+                {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+                Descargar
               </Button>
             </DialogFooter>
           </>

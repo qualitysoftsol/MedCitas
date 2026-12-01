@@ -143,7 +143,11 @@ const seedUsers: User[] = [
     usuario: "ips_cali",
     password: "ips123",
     role: "ips",
-    profile: { nombre: "Centro Médico Pacífico", telefono: "6025557777", direccion: "Av 6N #23-10" },
+    profile: {
+      nombre: "Centro Médico Pacífico",
+      telefono: "6025557777",
+      direccion: "Av 6N #23-10",
+    },
     departamento: "Valle del Cauca",
     ciudad: "Cali",
     lat: 3.463,
@@ -242,7 +246,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateProfile: (patch) => {
         setState((s) => {
           if (!s.currentUser) return s;
-          const updated = { ...s.currentUser, ...patch, profile: { ...s.currentUser.profile, ...(patch.profile ?? {}) } };
+          const updated = {
+            ...s.currentUser,
+            ...patch,
+            profile: { ...s.currentUser.profile, ...(patch.profile ?? {}) },
+          };
           return {
             ...s,
             currentUser: updated,
@@ -252,20 +260,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       changePassword: (oldP, newP) => {
         if (!state.currentUser) return { ok: false, error: "No autenticado" };
-        if (state.currentUser.password !== oldP) return { ok: false, error: "Contraseña actual incorrecta" };
+        if (state.currentUser.password !== oldP)
+          return { ok: false, error: "Contraseña actual incorrecta" };
         setState((s) => {
           const updated = { ...s.currentUser!, password: newP };
-          return { ...s, currentUser: updated, users: s.users.map((u) => (u.id === updated.id ? updated : u)) };
+          return {
+            ...s,
+            currentUser: updated,
+            users: s.users.map((u) => (u.id === updated.id ? updated : u)),
+          };
         });
         return { ok: true };
       },
       addSlots: (newSlots) => {
         setState((s) => ({
           ...s,
-          slots: [
-            ...s.slots,
-            ...newSlots.map((n) => ({ ...n, id: uid(), taken: false }) as Slot),
-          ],
+          slots: [...s.slots, ...newSlots.map((n) => ({ ...n, id: uid(), taken: false }) as Slot)],
         }));
       },
       bookAppointment: (a) => {
@@ -274,7 +284,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const empresa = s.users.find((u) => u.id === a.empresaId);
           const ips = s.users.find((u) => u.id === a.ipsId);
           const nowIso = new Date().toISOString();
-          const mkNotif = (userId: string, target: User | undefined, titulo: string, mensaje: string, tipo: Notification["tipo"]): Notification => ({
+          const mkNotif = (
+            userId: string,
+            target: User | undefined,
+            titulo: string,
+            mensaje: string,
+            tipo: Notification["tipo"],
+          ): Notification => ({
             id: uid(),
             userId,
             tipo,
@@ -346,7 +362,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
           return {
             ...s,
-            appointments: s.appointments.map((a) => (a.id === id ? { ...a, estado: "cancelada" } : a)),
+            appointments: s.appointments.map((a) =>
+              a.id === id ? { ...a, estado: "cancelada" } : a,
+            ),
             slots: s.slots.map((sl) => (sl.id === appt.slotId ? { ...sl, taken: false } : sl)),
             notifications: [...notifs, ...s.notifications],
           };
@@ -393,7 +411,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearNotifications: () => {
         setState((s) => {
           if (!s.currentUser) return s;
-          return { ...s, notifications: s.notifications.filter((n) => n.userId !== s.currentUser!.id) };
+          return {
+            ...s,
+            notifications: s.notifications.filter((n) => n.userId !== s.currentUser!.id),
+          };
         });
       },
     };

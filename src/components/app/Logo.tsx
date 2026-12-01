@@ -12,7 +12,9 @@ export function Logo({ collapsed, className }: { collapsed?: boolean; className?
       >
         <Stethoscope className="size-5" />
       </div>
-      {!collapsed && <span className="text-lg font-bold tracking-tight text-foreground">MedCitas</span>}
+      {!collapsed && (
+        <span className="text-lg font-bold tracking-tight text-foreground">MedCitas</span>
+      )}
     </div>
   );
 }

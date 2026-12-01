@@ -1,13 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Check, CheckCheck, Loader2, Lock, LockOpen, MessagesSquare, Search, SendHorizontal,
+  ArrowLeft,
+  Check,
+  CheckCheck,
+  Loader2,
+  Lock,
+  LockOpen,
+  MessagesSquare,
+  Search,
+  SendHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PageHeader } from "@/components/app/PageHeader";
 import { EmptyState, ErrorState } from "@/components/app/EmptyState";
 import { IconInput } from "@/components/app/FormField";
@@ -16,8 +30,16 @@ import { EnlaceSelector, EnlaceTarjeta } from "./Enlaces";
 import { AVISO_DATOS, NuevaConversacionDialog } from "./NuevaConversacionDialog";
 import { useAuth } from "@/lib/auth-context";
 import {
-  useCambiarEstadoConversacion, useConversaciones, useEnviarMensaje, useMarcarConversacionLeida, useMensajes, useNoLeidos,
-  type ConversacionConIps, type Enlace, type LadoChat, type MensajeConEnlace,
+  useCambiarEstadoConversacion,
+  useConversaciones,
+  useEnviarMensaje,
+  useMarcarConversacionLeida,
+  useMensajes,
+  useNoLeidos,
+  type ConversacionConIps,
+  type Enlace,
+  type LadoChat,
+  type MensajeConEnlace,
 } from "@/lib/hooks/useMensajes";
 import { formatFecha, formatHora, formatTimestamp, hoyISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -62,8 +84,18 @@ export function PaginaMensajes({
       <PageHeader
         icon={MessagesSquare}
         title="Mensajes"
-        description={lado === "admin" ? "Conversaciones con las IPS, organizadas por tema." : "Conversaciones con el administrador de MedCitas, organizadas por tema."}
-        actions={<NuevaConversacionDialog lado={lado} ipsId={lado === "ips" ? profile?.id : undefined} onCreada={onSeleccionar} />}
+        description={
+          lado === "admin"
+            ? "Conversaciones con las IPS, organizadas por tema."
+            : "Conversaciones con el administrador de MedCitas, organizadas por tema."
+        }
+        actions={
+          <NuevaConversacionDialog
+            lado={lado}
+            ipsId={lado === "ips" ? profile?.id : undefined}
+            onCreada={onSeleccionar}
+          />
+        }
       />
       <Mensajes lado={lado} conversacionId={conversacionId} onSeleccionar={onSeleccionar} />
     </div>
@@ -101,7 +133,10 @@ function Mensajes({
     <Card className="overflow-hidden p-0">
       <div className="grid h-[calc(100dvh-15rem)] min-h-[28rem] md:grid-cols-[minmax(17rem,22rem)_1fr]">
         {/* Lista: en móvil se oculta mientras hay una conversación abierta. */}
-        <aside className={cn("min-h-0 flex-col border-r", conversacionId ? "hidden md:flex" : "flex")} aria-label="Conversaciones">
+        <aside
+          className={cn("min-h-0 flex-col border-r", conversacionId ? "hidden md:flex" : "flex")}
+          aria-label="Conversaciones"
+        >
           <div className="space-y-2 border-b p-3">
             <IconInput
               icon={Search}
@@ -111,7 +146,9 @@ function Mensajes({
               aria-label="Buscar conversaciones"
             />
             <Select value={filtro} onValueChange={(v) => setFiltro(v as Filtro)}>
-              <SelectTrigger aria-label="Filtrar conversaciones"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Filtrar conversaciones">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="abiertas">Abiertas</SelectItem>
                 <SelectItem value="cerradas">Cerradas</SelectItem>
@@ -122,7 +159,9 @@ function Mensajes({
           <div className="min-h-0 flex-1 overflow-y-auto">
             {isLoading ? (
               <div className="space-y-3 p-4">
-                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full" />)}
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-14 w-full" />
+                ))}
               </div>
             ) : isError ? (
               <ErrorState onRetry={() => refetch()} />
@@ -130,8 +169,16 @@ function Mensajes({
               <EmptyState
                 compact
                 icon={MessagesSquare}
-                title={conversaciones.length === 0 ? "Aún no hay conversaciones" : "No hay conversaciones con este filtro"}
-                description={conversaciones.length === 0 ? "Usa «Nueva conversación» para escribir sobre un tema." : undefined}
+                title={
+                  conversaciones.length === 0
+                    ? "Aún no hay conversaciones"
+                    : "No hay conversaciones con este filtro"
+                }
+                description={
+                  conversaciones.length === 0
+                    ? "Usa «Nueva conversación» para escribir sobre un tema."
+                    : undefined
+                }
               />
             ) : (
               <ul className="divide-y">
@@ -150,17 +197,31 @@ function Mensajes({
           </div>
         </aside>
 
-        <section className={cn("min-h-0 min-w-0 flex-col", conversacionId ? "flex" : "hidden md:flex")}>
+        <section
+          className={cn("min-h-0 min-w-0 flex-col", conversacionId ? "flex" : "hidden md:flex")}
+        >
           {actual ? (
-            <Hilo key={actual.id} conv={actual} lado={lado} onVolver={() => onSeleccionar(undefined)} />
+            <Hilo
+              key={actual.id}
+              conv={actual}
+              lado={lado}
+              onVolver={() => onSeleccionar(undefined)}
+            />
           ) : conversacionId && isLoading ? (
-            <div className="space-y-3 p-6"><Skeleton className="h-6 w-1/2" /><Skeleton className="h-24 w-full" /></div>
+            <div className="space-y-3 p-6">
+              <Skeleton className="h-6 w-1/2" />
+              <Skeleton className="h-24 w-full" />
+            </div>
           ) : (
             <EmptyState
               className="flex-1"
               icon={MessagesSquare}
               title={conversacionId ? "No encontramos esta conversación" : "Elige una conversación"}
-              description={conversacionId ? undefined : "O empieza una nueva con el botón «Nueva conversación»."}
+              description={
+                conversacionId
+                  ? undefined
+                  : "O empieza una nueva con el botón «Nueva conversación»."
+              }
             />
           )}
         </section>
@@ -170,7 +231,11 @@ function Mensajes({
 }
 
 function ItemConversacion({
-  conv, lado, sinLeer, activa, onClick,
+  conv,
+  lado,
+  sinLeer,
+  activa,
+  onClick,
 }: {
   conv: ConversacionConIps;
   lado: LadoChat;
@@ -190,8 +255,14 @@ function ItemConversacion({
         )}
       >
         <span className="flex items-start justify-between gap-2">
-          <span className={cn("line-clamp-2 text-sm", sinLeer > 0 ? "font-semibold" : "font-medium")}>{conv.asunto}</span>
-          <span className="shrink-0 text-xs text-muted-foreground">{formatTimestamp(conv.ultimo_mensaje_at)}</span>
+          <span
+            className={cn("line-clamp-2 text-sm", sinLeer > 0 ? "font-semibold" : "font-medium")}
+          >
+            {conv.asunto}
+          </span>
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {formatTimestamp(conv.ultimo_mensaje_at)}
+          </span>
         </span>
         <span className="flex items-center justify-between gap-2">
           <span className="truncate text-xs text-muted-foreground">
@@ -212,7 +283,15 @@ function ItemConversacion({
   );
 }
 
-function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoChat; onVolver: () => void }) {
+function Hilo({
+  conv,
+  lado,
+  onVolver,
+}: {
+  conv: ConversacionConIps;
+  lado: LadoChat;
+  onVolver: () => void;
+}) {
   const { data: mensajes = [], isLoading, isError, refetch } = useMensajes(conv.id);
   const { mutate: marcarLeida } = useMarcarConversacionLeida();
   const cambiarEstado = useCambiarEstadoConversacion();
@@ -247,7 +326,10 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
     enviar.mutate(
       { conversacionId: conv.id, cuerpo: texto, enlace },
       {
-        onSuccess: () => { setTexto(""); setEnlace(null); },
+        onSuccess: () => {
+          setTexto("");
+          setEnlace(null);
+        },
         onError: (err) => toast.error(err.message),
       },
     );
@@ -267,7 +349,13 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
   return (
     <>
       <header className="flex items-center gap-2 border-b px-3 py-3 md:px-5">
-        <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={onVolver} aria-label="Volver a las conversaciones">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="md:hidden"
+          onClick={onVolver}
+          aria-label="Volver a las conversaciones"
+        >
           <ArrowLeft />
         </Button>
         <div className="min-w-0 flex-1">
@@ -277,12 +365,29 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
             {!abierta && " · Cerrada"}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={alternarEstado} disabled={cambiarEstado.isPending}>
-          {abierta ? <><Lock /> Cerrar tema</> : <><LockOpen /> Reabrir</>}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={alternarEstado}
+          disabled={cambiarEstado.isPending}
+        >
+          {abierta ? (
+            <>
+              <Lock /> Cerrar tema
+            </>
+          ) : (
+            <>
+              <LockOpen /> Reabrir
+            </>
+          )}
         </Button>
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto bg-surface px-3 py-4 md:px-5" aria-live="polite">
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-y-auto bg-surface px-3 py-4 md:px-5"
+        aria-live="polite"
+      >
         {isLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-14 w-2/3" />
@@ -301,32 +406,55 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
                 <li key={m.id}>
                   {nuevoDia && (
                     <div className="my-3 flex justify-center">
-                      <span className="rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">{etiquetaDia(dia)}</span>
+                      <span className="rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
+                        {etiquetaDia(dia)}
+                      </span>
                     </div>
                   )}
                   <div className={cn("flex", mio ? "justify-end" : "justify-start")}>
                     <div
                       className={cn(
                         "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow-xs md:max-w-[70%]",
-                        mio ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border bg-card text-foreground",
+                        mio
+                          ? "rounded-br-md bg-primary text-primary-foreground"
+                          : "rounded-bl-md border bg-card text-foreground",
                       )}
                     >
-                      <span className="sr-only">{mio ? "Tú: " : lado === "admin" ? `${conv.ips?.nombre ?? "IPS"}: ` : "Administrador: "}</span>
-                      <EnlaceTarjeta cita={m.appointment} resultado={m.resultado} className="mb-2" />
+                      <span className="sr-only">
+                        {mio
+                          ? "Tú: "
+                          : lado === "admin"
+                            ? `${conv.ips?.nombre ?? "IPS"}: `
+                            : "Administrador: "}
+                      </span>
+                      <EnlaceTarjeta
+                        cita={m.appointment}
+                        resultado={m.resultado}
+                        className="mb-2"
+                      />
                       <p className="whitespace-pre-wrap break-words">{m.cuerpo}</p>
-                      <div className={cn("mt-1 flex items-center justify-end gap-1 text-[11px]", mio ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                      <div
+                        className={cn(
+                          "mt-1 flex items-center justify-end gap-1 text-[11px]",
+                          mio ? "text-primary-foreground/80" : "text-muted-foreground",
+                        )}
+                      >
                         <time dateTime={m.created_at}>{horaLocal(m.created_at)}</time>
-                        {mio && (m.leido_at ? (
-                          <span title={`Leído ${formatTimestamp(m.leido_at).toLowerCase()}`} className="inline-flex">
-                            <CheckCheck className="size-3.5" aria-hidden />
-                            <span className="sr-only">Leído</span>
-                          </span>
-                        ) : (
-                          <span title="Enviado" className="inline-flex">
-                            <Check className="size-3.5" aria-hidden />
-                            <span className="sr-only">Enviado, sin leer</span>
-                          </span>
-                        ))}
+                        {mio &&
+                          (m.leido_at ? (
+                            <span
+                              title={`Leído ${formatTimestamp(m.leido_at).toLowerCase()}`}
+                              className="inline-flex"
+                            >
+                              <CheckCheck className="size-3.5" aria-hidden />
+                              <span className="sr-only">Leído</span>
+                            </span>
+                          ) : (
+                            <span title="Enviado" className="inline-flex">
+                              <Check className="size-3.5" aria-hidden />
+                              <span className="sr-only">Enviado, sin leer</span>
+                            </span>
+                          ))}
                       </div>
                     </div>
                   </div>
@@ -340,7 +468,10 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
       {abierta ? (
         <form
           className="space-y-2 border-t p-3 md:px-5"
-          onSubmit={(e) => { e.preventDefault(); mandar(); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            mandar();
+          }}
         >
           {enlace && (
             <EnlaceTarjeta
@@ -369,7 +500,10 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <EnlaceSelector ipsId={conv.ips_id} onChange={setEnlace} disabled={!!enlace} />
-            <p id={`aviso-${conv.id}`} className="order-last w-full text-xs text-muted-foreground sm:order-none sm:w-auto sm:flex-1">
+            <p
+              id={`aviso-${conv.id}`}
+              className="order-last w-full text-xs text-muted-foreground sm:order-none sm:w-auto sm:flex-1"
+            >
               {AVISO_DATOS}
             </p>
             <Button type="submit" disabled={!texto.trim() || enviar.isPending}>
@@ -379,8 +513,15 @@ function Hilo({ conv, lado, onVolver }: { conv: ConversacionConIps; lado: LadoCh
         </form>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-muted/50 px-4 py-3 text-sm text-muted-foreground md:px-5">
-          <span className="inline-flex items-center gap-2"><Lock className="size-4" aria-hidden /> Esta conversación está cerrada.</span>
-          <Button variant="outline" size="sm" onClick={alternarEstado} disabled={cambiarEstado.isPending}>
+          <span className="inline-flex items-center gap-2">
+            <Lock className="size-4" aria-hidden /> Esta conversación está cerrada.
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={alternarEstado}
+            disabled={cambiarEstado.isPending}
+          >
             <LockOpen /> Reabrir para escribir
           </Button>
         </div>

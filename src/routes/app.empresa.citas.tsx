@@ -6,7 +6,14 @@ import { formatValor } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/empresa/citas")({
@@ -43,7 +50,9 @@ function EmpresaCitas() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Citas de mis empleados</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Citas de mis empleados</CardTitle>
+        </CardHeader>
         <CardContent>
           {mine.length === 0 ? (
             <p className="text-sm text-muted-foreground">Aún no has solicitado citas.</p>
@@ -72,9 +81,14 @@ function EmpresaCitas() {
                       <TableCell className="capitalize">{a.tipo_examen}</TableCell>
                       <TableCell>{a.ips?.nombre ?? "—"}</TableCell>
                       <TableCell>{a.ciudad}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValor(valores?.get(a.id))}</TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatValor(valores?.get(a.id))}
+                      </TableCell>
                       <TableCell>
-                        <Badge variant={a.estado === "atendida" ? "default" : "secondary"} className="capitalize">
+                        <Badge
+                          variant={a.estado === "atendida" ? "default" : "secondary"}
+                          className="capitalize"
+                        >
                           {a.estado}
                         </Badge>
                       </TableCell>
@@ -84,10 +98,13 @@ function EmpresaCitas() {
                             size="sm"
                             variant="outline"
                             onClick={() => {
-                              cancelAppointment.mutate({ id: a.id, slotId: a.slot_id }, {
-                                onSuccess: () => toast.success("Cita cancelada"),
-                                onError: (err: any) => toast.error(err.message),
-                              });
+                              cancelAppointment.mutate(
+                                { id: a.id, slotId: a.slot_id },
+                                {
+                                  onSuccess: () => toast.success("Cita cancelada"),
+                                  onError: (err: any) => toast.error(err.message),
+                                },
+                              );
                             }}
                           >
                             Cancelar

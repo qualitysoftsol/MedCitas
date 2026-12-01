@@ -1,8 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
 import {
-  UserRound, IdCard, Phone, Mail, MapPin, Lock, Save, Loader2, CheckCircle2, FileText, Upload, ExternalLink,
-  RefreshCw, Building2, Stethoscope, ShieldCheck, Users,
+  UserRound,
+  IdCard,
+  Phone,
+  Mail,
+  MapPin,
+  Lock,
+  Save,
+  Loader2,
+  CheckCircle2,
+  FileText,
+  Upload,
+  ExternalLink,
+  RefreshCw,
+  Building2,
+  Stethoscope,
+  ShieldCheck,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
@@ -17,7 +32,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { IpsFotosSection } from "@/components/IpsFotosSection";
 import { AddressInput } from "@/components/AddressInput";
 import { PageHeader } from "@/components/app/PageHeader";
-import { FormField, IconInput, PasswordInput, PasswordChecklist, PASSWORD_RULES } from "@/components/app/FormField";
+import {
+  FormField,
+  IconInput,
+  PasswordInput,
+  PasswordChecklist,
+  PASSWORD_RULES,
+} from "@/components/app/FormField";
 import { useServicios } from "@/lib/hooks/useCatalogos";
 import { useGuardarPrecios, useMisPrecios } from "@/lib/hooks/usePrecios";
 import { formatMiles, iniciales } from "@/lib/format";
@@ -35,7 +56,10 @@ const NOMBRE_LABEL: Record<Profile["role"], string> = {
   admin: "Nombre",
 };
 const ROLE_LABEL: Record<Profile["role"], string> = {
-  particular: "Particular", empresa: "Empresa", ips: "IPS", admin: "Administrador",
+  particular: "Particular",
+  empresa: "Empresa",
+  ips: "IPS",
+  admin: "Administrador",
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,7 +86,12 @@ function PdfField({
   };
   return (
     <div className="flex items-center gap-3 rounded-lg border bg-surface p-3">
-      <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", storedUrl ? "bg-success-soft text-success-foreground" : "bg-muted text-muted-foreground")}>
+      <div
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-lg",
+          storedUrl ? "bg-success-soft text-success-foreground" : "bg-muted text-muted-foreground",
+        )}
+      >
         <FileText className="size-5" aria-hidden />
       </div>
       <div className="min-w-0 flex-1">
@@ -73,8 +102,14 @@ function PdfField({
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {storedUrl && signedUrl && !uploading && (
-          <a href={signedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-accent-foreground hover:bg-muted">
-            <ExternalLink className="size-4" aria-hidden /> Ver<span className="sr-only"> {label} (pestaña nueva)</span>
+          <a
+            href={signedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-accent-foreground hover:bg-muted"
+          >
+            <ExternalLink className="size-4" aria-hidden /> Ver
+            <span className="sr-only"> {label} (pestaña nueva)</span>
           </a>
         )}
         <label
@@ -84,9 +119,22 @@ function PdfField({
             uploading && "pointer-events-none opacity-50",
           )}
         >
-          {uploading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : storedUrl ? <RefreshCw className="size-4" aria-hidden /> : <Upload className="size-4" aria-hidden />}
+          {uploading ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+          ) : storedUrl ? (
+            <RefreshCw className="size-4" aria-hidden />
+          ) : (
+            <Upload className="size-4" aria-hidden />
+          )}
           {storedUrl ? "Reemplazar" : "Cargar PDF"}
-          <input id={inputId} type="file" accept=".pdf,application/pdf" className="sr-only" onChange={pick} disabled={uploading} />
+          <input
+            id={inputId}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="sr-only"
+            onChange={pick}
+            disabled={uploading}
+          />
         </label>
       </div>
     </div>
@@ -146,7 +194,8 @@ function Perfil() {
   const guardarPrecios = useGuardarPrecios();
 
   useEffect(() => {
-    if (misPrecios) setPrecios(Object.fromEntries([...misPrecios].map(([id, precio]) => [id, String(precio)])));
+    if (misPrecios)
+      setPrecios(Object.fromEntries([...misPrecios].map(([id, precio]) => [id, String(precio)])));
   }, [misPrecios]);
 
   useEffect(() => {
@@ -157,7 +206,7 @@ function Perfil() {
     setDireccion(profile.direccion ?? "");
     setDescripcion(profile.descripcion ?? "");
     setSelectedServicios(profile.servicios ?? []);
-    if (profile.role === 'empresa') {
+    if (profile.role === "empresa") {
       setRutUrl(profile.rut_url ?? null);
       setCamaraUrl(profile.camara_comercio_url ?? null);
       setRrhhTelefono(profile.contacto_rrhh_telefono ?? "");
@@ -172,13 +221,17 @@ function Perfil() {
       supabase.storage
         .from("empresa-docs")
         .createSignedUrl(rutUrl, 3600)
-        .then(({ data }) => { if (data) setRutSignedUrl(data.signedUrl); });
+        .then(({ data }) => {
+          if (data) setRutSignedUrl(data.signedUrl);
+        });
     }
     if (camaraUrl) {
       supabase.storage
         .from("empresa-docs")
         .createSignedUrl(camaraUrl, 3600)
-        .then(({ data }) => { if (data) setCamaraSignedUrl(data.signedUrl); });
+        .then(({ data }) => {
+          if (data) setCamaraSignedUrl(data.signedUrl);
+        });
     }
   }, [rutUrl, camaraUrl]);
 
@@ -199,19 +252,23 @@ function Perfil() {
     if (!nombre.trim()) e.nombre = "Este campo es obligatorio.";
     if (profile?.role === "particular") {
       if (!cedula.trim()) e.cedula = "Ingresa tu número de documento.";
-      else if (!/^\d{5,12}$/.test(cedula.trim())) e.cedula = "Usa solo números, entre 5 y 12 dígitos.";
+      else if (!/^\d{5,12}$/.test(cedula.trim()))
+        e.cedula = "Usa solo números, entre 5 y 12 dígitos.";
     }
     const tel = soloDigitos(telefono);
-    if (telefono.trim() && (tel.length < 7 || tel.length > 10)) e.telefono = "Ingresa un teléfono de 7 a 10 dígitos.";
-    if (rrhhEmail.trim() && !EMAIL_RE.test(rrhhEmail.trim())) e.rrhhEmail = "Correo inválido. Ejemplo: rrhh@empresa.com";
-    if (contabilidadEmail.trim() && !EMAIL_RE.test(contabilidadEmail.trim())) e.contabilidadEmail = "Correo inválido. Ejemplo: pagos@empresa.com";
+    if (telefono.trim() && (tel.length < 7 || tel.length > 10))
+      e.telefono = "Ingresa un teléfono de 7 a 10 dígitos.";
+    if (rrhhEmail.trim() && !EMAIL_RE.test(rrhhEmail.trim()))
+      e.rrhhEmail = "Correo inválido. Ejemplo: rrhh@empresa.com";
+    if (contabilidadEmail.trim() && !EMAIL_RE.test(contabilidadEmail.trim()))
+      e.contabilidadEmail = "Correo inválido. Ejemplo: pagos@empresa.com";
     return e;
   }, [nombre, cedula, telefono, rrhhEmail, contabilidadEmail, profile?.role]);
 
   if (!profile) return null;
 
   const isParticular = profile.role === "particular";
-  const showErr = (k: string) => (submitted ? errors[k] ?? null : null);
+  const showErr = (k: string) => (submitted ? (errors[k] ?? null) : null);
 
   const toggleItem = (list: string[], setList: (v: string[]) => void, value: string) => {
     setList(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
@@ -246,9 +303,7 @@ function Perfil() {
       toast.error("No se pudo guardar el documento", { description: updateError.message });
     } else {
       setStoredUrl(path);
-      const { data } = await supabase.storage
-        .from("empresa-docs")
-        .createSignedUrl(path, 3600);
+      const { data } = await supabase.storage.from("empresa-docs").createSignedUrl(path, 3600);
       if (data) setSignedUrl(data.signedUrl);
       toast.success("Documento cargado");
     }
@@ -263,20 +318,22 @@ function Perfil() {
       toast.error("Revisa los campos marcados");
       return;
     }
-    const patch: Parameters<typeof updateProfile.mutate>[0]['patch'] = {
-      nombre: nombre.trim(), telefono: telefono.trim(), direccion: direccion.trim(),
+    const patch: Parameters<typeof updateProfile.mutate>[0]["patch"] = {
+      nombre: nombre.trim(),
+      telefono: telefono.trim(),
+      direccion: direccion.trim(),
     };
     // La descripción no aplica a particulares: no se muestra ni se sobrescribe.
     if (!isParticular) patch.descripcion = descripcion;
     if (isParticular) patch.cedula = cedula.trim();
-    if (profile.role === 'ips') {
+    if (profile.role === "ips") {
       patch.servicios = selectedServicios;
       if (resolvedLoc) {
         patch.lat = resolvedLoc.lat;
         patch.lng = resolvedLoc.lng;
       }
     }
-    if (profile.role === 'empresa') {
+    if (profile.role === "empresa") {
       patch.contacto_rrhh_telefono = rrhhTelefono;
       patch.contacto_rrhh_email = rrhhEmail.trim();
       patch.contacto_contabilidad_telefono = contabilidadTelefono;
@@ -284,13 +341,16 @@ function Perfil() {
     }
     try {
       await updateProfile.mutateAsync({ id: profile.id, patch });
-      if (profile.role === 'ips') {
+      if (profile.role === "ips") {
         // Solo se tocan los precios de los servicios marcados; un precio vacío se borra.
         await guardarPrecios.mutateAsync({
           ipsId: profile.id,
           precios: servicios
             .filter((s) => selectedServicios.includes(s.nombre))
-            .map((s) => ({ servicio_id: s.id, precio: precios[s.id] ? Number(precios[s.id]) : null })),
+            .map((s) => ({
+              servicio_id: s.id,
+              precio: precios[s.id] ? Number(precios[s.id]) : null,
+            })),
         });
       }
       toast.success("Información actualizada");
@@ -318,7 +378,9 @@ function Perfil() {
     changePassword.mutate(newP, {
       onSuccess: () => {
         toast.success("Contraseña actualizada");
-        setNewP(""); setConfirmP(""); setPassTouched(false);
+        setNewP("");
+        setConfirmP("");
+        setPassTouched(false);
         setPassSavedAt(Date.now());
       },
       onError: (err: any) => {
@@ -345,11 +407,21 @@ function Perfil() {
           <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-primary-soft text-accent-foreground">
-                {profile.role === "empresa" ? <Building2 className="size-5" aria-hidden /> : profile.role === "ips" ? <Stethoscope className="size-5" aria-hidden /> : <UserRound className="size-5" aria-hidden />}
+                {profile.role === "empresa" ? (
+                  <Building2 className="size-5" aria-hidden />
+                ) : profile.role === "ips" ? (
+                  <Stethoscope className="size-5" aria-hidden />
+                ) : (
+                  <UserRound className="size-5" aria-hidden />
+                )}
               </div>
               <div>
-                <CardTitle className="text-lg">{isParticular ? "Información personal" : "Información de la cuenta"}</CardTitle>
-                <CardDescription>Mantén tus datos al día para recibir recordatorios de tus citas.</CardDescription>
+                <CardTitle className="text-lg">
+                  {isParticular ? "Información personal" : "Información de la cuenta"}
+                </CardTitle>
+                <CardDescription>
+                  Mantén tus datos al día para recibir recordatorios de tus citas.
+                </CardDescription>
               </div>
             </div>
             <SuccessNote show={!!savedAt}>Información actualizada</SuccessNote>
@@ -357,26 +429,70 @@ function Perfil() {
           <CardContent>
             <form onSubmit={saveProfile} noValidate className="space-y-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField id="perfil-nombre" label={NOMBRE_LABEL[profile.role]} required error={showErr("nombre")} className="sm:col-span-2">
-                  <IconInput icon={profile.role === "empresa" ? Building2 : UserRound} value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="off" />
+                <FormField
+                  id="perfil-nombre"
+                  label={NOMBRE_LABEL[profile.role]}
+                  required
+                  error={showErr("nombre")}
+                  className="sm:col-span-2"
+                >
+                  <IconInput
+                    icon={profile.role === "empresa" ? Building2 : UserRound}
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    autoComplete="off"
+                  />
                 </FormField>
 
                 {isParticular && (
-                  <FormField id="perfil-cedula" label="Número de documento" required error={showErr("cedula")} hint="Cédula de ciudadanía, sin puntos.">
-                    <IconInput icon={IdCard} inputMode="numeric" value={cedula} onChange={(e) => setCedula(soloDigitos(e.target.value))} autoComplete="off" />
+                  <FormField
+                    id="perfil-cedula"
+                    label="Número de documento"
+                    required
+                    error={showErr("cedula")}
+                    hint="Cédula de ciudadanía, sin puntos."
+                  >
+                    <IconInput
+                      icon={IdCard}
+                      inputMode="numeric"
+                      value={cedula}
+                      onChange={(e) => setCedula(soloDigitos(e.target.value))}
+                      autoComplete="off"
+                    />
                   </FormField>
                 )}
                 {profile.role === "empresa" && profile.nit && (
-                  <FormField id="perfil-nit" label="NIT" hint="Para cambiar el NIT, contacta a soporte.">
+                  <FormField
+                    id="perfil-nit"
+                    label="NIT"
+                    hint="Para cambiar el NIT, contacta a soporte."
+                  >
                     <IconInput icon={IdCard} value={profile.nit} readOnly disabled />
                   </FormField>
                 )}
 
-                <FormField id="perfil-telefono" label="Teléfono" error={showErr("telefono")} hint="Celular o fijo, 7 a 10 dígitos.">
-                  <IconInput icon={Phone} type="tel" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="off" />
+                <FormField
+                  id="perfil-telefono"
+                  label="Teléfono"
+                  error={showErr("telefono")}
+                  hint="Celular o fijo, 7 a 10 dígitos."
+                >
+                  <IconInput
+                    icon={Phone}
+                    type="tel"
+                    inputMode="tel"
+                    value={telefono}
+                    onChange={(e) => setTelefono(e.target.value)}
+                    autoComplete="off"
+                  />
                 </FormField>
 
-                <FormField id="perfil-email" label="Correo electrónico" hint="Es tu usuario de acceso. Para cambiarlo, contacta a soporte." className={cn(isParticular ? "sm:col-span-2" : "")}>
+                <FormField
+                  id="perfil-email"
+                  label="Correo electrónico"
+                  hint="Es tu usuario de acceso. Para cambiarlo, contacta a soporte."
+                  className={cn(isParticular ? "sm:col-span-2" : "")}
+                >
                   <IconInput icon={Mail} value={email ?? ""} readOnly disabled />
                 </FormField>
 
@@ -384,50 +500,96 @@ function Perfil() {
                   id="perfil-direccion"
                   label="Dirección"
                   className="sm:col-span-2"
-                  hint={profile.role === "ips" ? "Selecciona una sugerencia para actualizar tu ubicación en el mapa." : undefined}
+                  hint={
+                    profile.role === "ips"
+                      ? "Selecciona una sugerencia para actualizar tu ubicación en el mapa."
+                      : undefined
+                  }
                 >
-                  {profile.role === 'ips' ? (
+                  {profile.role === "ips" ? (
                     <AddressInput
                       value={direccion}
                       city={profile.ciudad ?? undefined}
-                      onChange={(v) => { setDireccion(v); setResolvedLoc(null); }}
-                      onResolved={(loc, formatted) => { setDireccion(formatted); setResolvedLoc(loc); }}
+                      onChange={(v) => {
+                        setDireccion(v);
+                        setResolvedLoc(null);
+                      }}
+                      onResolved={(loc, formatted) => {
+                        setDireccion(formatted);
+                        setResolvedLoc(loc);
+                      }}
                       placeholder="Cra 49 #91-25, Barrios Unidos"
                     />
                   ) : (
-                    <IconInput icon={MapPin} value={direccion} onChange={(e) => setDireccion(e.target.value)} autoComplete="off" placeholder="Ej.: Carrera 69D # 4 Sur-28" />
+                    <IconInput
+                      icon={MapPin}
+                      value={direccion}
+                      onChange={(e) => setDireccion(e.target.value)}
+                      autoComplete="off"
+                      placeholder="Ej.: Carrera 69D # 4 Sur-28"
+                    />
                   )}
                 </FormField>
 
                 {!isParticular && (
-                  <FormField id="perfil-descripcion" label="Descripción" className="sm:col-span-2" hint={`${descripcion.length}/300 caracteres`}>
-                    <Textarea value={descripcion} maxLength={300} onChange={(e) => setDescripcion(e.target.value)} />
+                  <FormField
+                    id="perfil-descripcion"
+                    label="Descripción"
+                    className="sm:col-span-2"
+                    hint={`${descripcion.length}/300 caracteres`}
+                  >
+                    <Textarea
+                      value={descripcion}
+                      maxLength={300}
+                      onChange={(e) => setDescripcion(e.target.value)}
+                    />
                   </FormField>
                 )}
               </div>
 
-              {profile.role === 'ips' && (
+              {profile.role === "ips" && (
                 <fieldset className="space-y-3 border-t pt-5">
                   <legend className="text-sm font-semibold">Servicios y precios</legend>
                   <p className="text-[13px] text-muted-foreground">
-                    Marca los servicios que ofreces y escribe el precio de cada uno en pesos. Solo puedes crear horarios de servicios con precio.
+                    Marca los servicios que ofreces y escribe el precio de cada uno en pesos. Solo
+                    puedes crear horarios de servicios con precio.
                   </p>
                   <ul className="divide-y rounded-xl border">
                     {servicios.map((d) => {
                       const activo = selectedServicios.includes(d.nombre);
                       const sinPrecio = activo && !precios[d.id];
                       return (
-                        <li key={d.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap", activo && "bg-primary-soft/40")}>
+                        <li
+                          key={d.id}
+                          className={cn(
+                            "flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap",
+                            activo && "bg-primary-soft/40",
+                          )}
+                        >
                           <label className="flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2.5 text-sm">
-                            <Checkbox checked={activo} onCheckedChange={() => toggleItem(selectedServicios, setSelectedServicios, d.nombre)} />
+                            <Checkbox
+                              checked={activo}
+                              onCheckedChange={() =>
+                                toggleItem(selectedServicios, setSelectedServicios, d.nombre)
+                              }
+                            />
                             <span className="min-w-0">
                               <span className="block truncate">{d.nombre}</span>
-                              {sinPrecio && <span className="block text-xs text-warning-foreground">Sin precio: no podrás crear horarios</span>}
+                              {sinPrecio && (
+                                <span className="block text-xs text-warning-foreground">
+                                  Sin precio: no podrás crear horarios
+                                </span>
+                              )}
                             </span>
                           </label>
                           {activo && (
                             <div className="relative w-full sm:w-44">
-                              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground" aria-hidden>$</span>
+                              <span
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+                                aria-hidden
+                              >
+                                $
+                              </span>
                               <Input
                                 id={`precio-${d.id}`}
                                 aria-label={`Precio de ${d.nombre} en pesos`}
@@ -435,7 +597,14 @@ function Perfil() {
                                 autoComplete="off"
                                 placeholder="Precio"
                                 value={precios[d.id] ? formatMiles(Number(precios[d.id])) : ""}
-                                onChange={(e) => setPrecios((p) => ({ ...p, [d.id]: soloDigitos(e.target.value).replace(/^0+/, "").slice(0, 9) }))}
+                                onChange={(e) =>
+                                  setPrecios((p) => ({
+                                    ...p,
+                                    [d.id]: soloDigitos(e.target.value)
+                                      .replace(/^0+/, "")
+                                      .slice(0, 9),
+                                  }))
+                                }
                                 className="bg-card pl-7 text-right tabular-nums"
                               />
                             </div>
@@ -447,7 +616,7 @@ function Perfil() {
                 </fieldset>
               )}
 
-              {profile.role === 'empresa' && (
+              {profile.role === "empresa" && (
                 <>
                   <fieldset className="space-y-3 border-t pt-5">
                     <legend className="text-sm font-semibold">Documentos de la empresa</legend>
@@ -457,31 +626,83 @@ function Perfil() {
                         storedUrl={rutUrl}
                         signedUrl={rutSignedUrl}
                         uploading={uploadingRut}
-                        onUpload={(f) => uploadPdf(f, "rut", setUploadingRut, setRutUrl, setRutSignedUrl)}
+                        onUpload={(f) =>
+                          uploadPdf(f, "rut", setUploadingRut, setRutUrl, setRutSignedUrl)
+                        }
                       />
                       <PdfField
                         label="Cámara de Comercio"
                         storedUrl={camaraUrl}
                         signedUrl={camaraSignedUrl}
                         uploading={uploadingCamara}
-                        onUpload={(f) => uploadPdf(f, "camara_comercio", setUploadingCamara, setCamaraUrl, setCamaraSignedUrl)}
+                        onUpload={(f) =>
+                          uploadPdf(
+                            f,
+                            "camara_comercio",
+                            setUploadingCamara,
+                            setCamaraUrl,
+                            setCamaraSignedUrl,
+                          )
+                        }
                       />
                     </div>
                   </fieldset>
                   <fieldset className="space-y-4 border-t pt-5">
-                    <legend className="flex items-center gap-2 text-sm font-semibold"><Users className="size-4" aria-hidden /> Contactos</legend>
+                    <legend className="flex items-center gap-2 text-sm font-semibold">
+                      <Users className="size-4" aria-hidden /> Contactos
+                    </legend>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <FormField id="rrhh-tel" label="Recursos Humanos · Teléfono">
-                        <IconInput icon={Phone} name="contacto-rrhh-telefono" autoComplete="off" value={rrhhTelefono} onChange={(e) => setRrhhTelefono(e.target.value)} />
+                        <IconInput
+                          icon={Phone}
+                          name="contacto-rrhh-telefono"
+                          autoComplete="off"
+                          value={rrhhTelefono}
+                          onChange={(e) => setRrhhTelefono(e.target.value)}
+                        />
                       </FormField>
-                      <FormField id="rrhh-email" label="Recursos Humanos · Correo" error={showErr("rrhhEmail")}>
-                        <IconInput icon={Mail} type="text" inputMode="email" name="contacto-rrhh-email" autoComplete="off" data-1p-ignore data-lpignore="true" value={rrhhEmail} onChange={(e) => setRrhhEmail(e.target.value)} />
+                      <FormField
+                        id="rrhh-email"
+                        label="Recursos Humanos · Correo"
+                        error={showErr("rrhhEmail")}
+                      >
+                        <IconInput
+                          icon={Mail}
+                          type="text"
+                          inputMode="email"
+                          name="contacto-rrhh-email"
+                          autoComplete="off"
+                          data-1p-ignore
+                          data-lpignore="true"
+                          value={rrhhEmail}
+                          onChange={(e) => setRrhhEmail(e.target.value)}
+                        />
                       </FormField>
                       <FormField id="conta-tel" label="Contabilidad · Teléfono">
-                        <IconInput icon={Phone} name="contacto-contabilidad-telefono" autoComplete="off" value={contabilidadTelefono} onChange={(e) => setContabilidadTelefono(e.target.value)} />
+                        <IconInput
+                          icon={Phone}
+                          name="contacto-contabilidad-telefono"
+                          autoComplete="off"
+                          value={contabilidadTelefono}
+                          onChange={(e) => setContabilidadTelefono(e.target.value)}
+                        />
                       </FormField>
-                      <FormField id="conta-email" label="Contabilidad · Correo" error={showErr("contabilidadEmail")}>
-                        <IconInput icon={Mail} type="text" inputMode="email" name="contacto-contabilidad-email" autoComplete="off" data-1p-ignore data-lpignore="true" value={contabilidadEmail} onChange={(e) => setContabilidadEmail(e.target.value)} />
+                      <FormField
+                        id="conta-email"
+                        label="Contabilidad · Correo"
+                        error={showErr("contabilidadEmail")}
+                      >
+                        <IconInput
+                          icon={Mail}
+                          type="text"
+                          inputMode="email"
+                          name="contacto-contabilidad-email"
+                          autoComplete="off"
+                          data-1p-ignore
+                          data-lpignore="true"
+                          value={contabilidadEmail}
+                          onChange={(e) => setContabilidadEmail(e.target.value)}
+                        />
                       </FormField>
                     </div>
                   </fieldset>
@@ -489,13 +710,33 @@ function Perfil() {
               )}
 
               {saveError && (
-                <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-medium text-danger-foreground">{saveError}</p>
+                <p
+                  role="alert"
+                  className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-medium text-danger-foreground"
+                >
+                  {saveError}
+                </p>
               )}
 
               <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-muted-foreground"><span className="text-danger-foreground">*</span> Campos obligatorios</p>
-                <Button type="submit" size="lg" disabled={updateProfile.isPending || guardarPrecios.isPending} className="w-full sm:w-auto">
-                  {updateProfile.isPending || guardarPrecios.isPending ? <><Loader2 className="animate-spin" /> Guardando…</> : <><Save /> Guardar cambios</>}
+                <p className="text-xs text-muted-foreground">
+                  <span className="text-danger-foreground">*</span> Campos obligatorios
+                </p>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={updateProfile.isPending || guardarPrecios.isPending}
+                  className="w-full sm:w-auto"
+                >
+                  {updateProfile.isPending || guardarPrecios.isPending ? (
+                    <>
+                      <Loader2 className="animate-spin" /> Guardando…
+                    </>
+                  ) : (
+                    <>
+                      <Save /> Guardar cambios
+                    </>
+                  )}
                 </Button>
               </div>
             </form>
@@ -507,13 +748,17 @@ function Perfil() {
           <Card className="overflow-hidden">
             <div className="h-16" style={{ background: "var(--gradient-primary)" }} aria-hidden />
             <CardContent className="-mt-8 flex flex-col items-center pb-6 text-center">
-              <div className="flex size-16 items-center justify-center rounded-full border-4 border-card bg-primary text-xl font-bold text-primary-foreground" aria-hidden>
+              <div
+                className="flex size-16 items-center justify-center rounded-full border-4 border-card bg-primary text-xl font-bold text-primary-foreground"
+                aria-hidden
+              >
                 {iniciales(profile.nombre)}
               </div>
               <p className="mt-2 font-semibold">{profile.nombre}</p>
               {email && <p className="text-sm text-muted-foreground">{email}</p>}
               <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-accent-foreground">
-                <ShieldCheck className="size-3.5" aria-hidden /> Cuenta {ROLE_LABEL[profile.role].toLowerCase()}
+                <ShieldCheck className="size-3.5" aria-hidden /> Cuenta{" "}
+                {ROLE_LABEL[profile.role].toLowerCase()}
               </span>
             </CardContent>
           </Card>
@@ -535,30 +780,73 @@ function Perfil() {
             </CardHeader>
             <CardContent>
               <form onSubmit={savePass} noValidate className="space-y-4">
-                <FormField id="nueva-password" label="Nueva contraseña" error={passTouched && !passOk && newP ? "Aún no cumple todos los requisitos." : null}>
-                  <PasswordInput name="nueva-password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={newP} onChange={(e) => setNewP(e.target.value)} />
+                <FormField
+                  id="nueva-password"
+                  label="Nueva contraseña"
+                  error={
+                    passTouched && !passOk && newP ? "Aún no cumple todos los requisitos." : null
+                  }
+                >
+                  <PasswordInput
+                    name="nueva-password"
+                    autoComplete="new-password"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    value={newP}
+                    onChange={(e) => setNewP(e.target.value)}
+                  />
                 </FormField>
                 <PasswordChecklist password={newP} />
-                <FormField id="confirmar-password" label="Confirmar nueva contraseña" error={mismatch ? "Las contraseñas no coinciden." : null}>
-                  <PasswordInput name="confirmar-password" autoComplete="new-password" data-1p-ignore data-lpignore="true" value={confirmP} onChange={(e) => setConfirmP(e.target.value)} />
+                <FormField
+                  id="confirmar-password"
+                  label="Confirmar nueva contraseña"
+                  error={mismatch ? "Las contraseñas no coinciden." : null}
+                >
+                  <PasswordInput
+                    name="confirmar-password"
+                    autoComplete="new-password"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    value={confirmP}
+                    onChange={(e) => setConfirmP(e.target.value)}
+                  />
                 </FormField>
                 {confirmP && !mismatch && passOk && (
                   <p className="flex items-center gap-1.5 text-[13px] font-medium text-success-foreground">
                     <CheckCircle2 className="size-3.5" aria-hidden /> Las contraseñas coinciden
                   </p>
                 )}
-                {passError && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-medium text-danger-foreground">{passError}</p>}
-                <Button type="submit" className="w-full" size="lg" disabled={changePassword.isPending || !newP || !confirmP}>
-                  {changePassword.isPending ? <><Loader2 className="animate-spin" /> Actualizando…</> : <><Lock /> Actualizar contraseña</>}
+                {passError && (
+                  <p
+                    role="alert"
+                    className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-medium text-danger-foreground"
+                  >
+                    {passError}
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="lg"
+                  disabled={changePassword.isPending || !newP || !confirmP}
+                >
+                  {changePassword.isPending ? (
+                    <>
+                      <Loader2 className="animate-spin" /> Actualizando…
+                    </>
+                  ) : (
+                    <>
+                      <Lock /> Actualizar contraseña
+                    </>
+                  )}
                 </Button>
               </form>
             </CardContent>
           </Card>
         </div>
 
-        {profile.role === 'ips' && <IpsFotosSection ipsId={profile.id} />}
+        {profile.role === "ips" && <IpsFotosSection ipsId={profile.id} />}
       </div>
     </div>
   );
 }
-

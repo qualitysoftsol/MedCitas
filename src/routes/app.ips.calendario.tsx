@@ -1,11 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { es } from "date-fns/locale";
-import { CalendarDays, Pencil, Trash2, Lock, Loader2, Plus, Clock, CalendarX2, History, BadgeDollarSign } from "lucide-react";
+import {
+  CalendarDays,
+  Pencil,
+  Trash2,
+  Lock,
+  Loader2,
+  Plus,
+  Clock,
+  CalendarX2,
+  History,
+  BadgeDollarSign,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { DEPARTAMENTOS } from "@/lib/colombia";
-import { useSlots, useAddSlots, useUpdateSlot, useDeleteSlot, SlotTakenError } from "@/lib/hooks/useSlots";
+import {
+  useSlots,
+  useAddSlots,
+  useUpdateSlot,
+  useDeleteSlot,
+  SlotTakenError,
+} from "@/lib/hooks/useSlots";
 import { useAppointments } from "@/lib/hooks/useAppointments";
 import { useServicios } from "@/lib/hooks/useCatalogos";
 import { esErrorSinPrecio, useMisPrecios } from "@/lib/hooks/usePrecios";
@@ -13,15 +30,32 @@ import type { Slot } from "@/lib/database.types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { PageHeader } from "@/components/app/PageHeader";
 import { FormField } from "@/components/app/FormField";
@@ -69,7 +103,8 @@ function IpsCalendario() {
   });
   const sinPrecio = !preciosLoading && conPrecio.length === 0;
   const nCupos = Number(cupos);
-  const cuposError = !/^\d+$/.test(cupos) || nCupos < 1 || nCupos > 20 ? "Usa un número entre 1 y 20." : null;
+  const cuposError =
+    !/^\d+$/.test(cupos) || nCupos < 1 || nCupos > 20 ? "Usa un número entre 1 y 20." : null;
   const ciudades = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades ?? [];
   const selectedDate = date ? isoLocal(date) : undefined;
   const misSlots = slots
@@ -86,17 +121,39 @@ function IpsCalendario() {
 
   const handleAdd = () => {
     if (!date) return toast.error("Selecciona una fecha");
-    if (isoLocal(date) < hoyISO()) return toast.error("No puedes agregar horarios en fechas anteriores a hoy");
+    if (isoLocal(date) < hoyISO())
+      return toast.error("No puedes agregar horarios en fechas anteriores a hoy");
     if (!ciudad || !depto) return toast.error("Selecciona departamento y ciudad");
-    if (sinPrecio) return toast.error("Define el precio de al menos un servicio en tu perfil antes de crear horarios");
+    if (sinPrecio)
+      return toast.error(
+        "Define el precio de al menos un servicio en tu perfil antes de crear horarios",
+      );
     if (cuposError) return toast.error(cuposError);
     const fecha = isoLocal(date);
-    const lista = horas.split(",").map((h) => h.trim()).filter(Boolean);
-    const nuevos = lista.flatMap((h) => Array.from({ length: nCupos }, () => ({ ips_id: profile!.id, fecha, hora: h, servicio: null, ciudad })));
+    const lista = horas
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const nuevos = lista.flatMap((h) =>
+      Array.from({ length: nCupos }, () => ({
+        ips_id: profile!.id,
+        fecha,
+        hora: h,
+        servicio: null,
+        ciudad,
+      })),
+    );
     addSlots.mutate(nuevos, {
-      onSuccess: () => toast.success(`${nuevos.length} ${nuevos.length === 1 ? "cupo agregado" : "cupos agregados"}`),
+      onSuccess: () =>
+        toast.success(
+          `${nuevos.length} ${nuevos.length === 1 ? "cupo agregado" : "cupos agregados"}`,
+        ),
       onError: (err: unknown) =>
-        toast.error(esErrorSinPrecio(err) ? "Define el precio de al menos un servicio en tu perfil antes de crear horarios" : (err as Error).message),
+        toast.error(
+          esErrorSinPrecio(err)
+            ? "Define el precio de al menos un servicio en tu perfil antes de crear horarios"
+            : (err as Error).message,
+        ),
     });
   };
 
@@ -110,7 +167,10 @@ function IpsCalendario() {
       },
       onError: (err: any) => {
         if (err instanceof SlotTakenError) toast.error(err.message);
-        else if (err?.code === "23503") toast.error("No se puede eliminar", { description: "Este horario tiene citas canceladas en su historial. Puedes editarlo." });
+        else if (err?.code === "23503")
+          toast.error("No se puede eliminar", {
+            description: "Este horario tiene citas canceladas en su historial. Puedes editarlo.",
+          });
         else toast.error("No se pudo eliminar el horario", { description: "Inténtalo de nuevo." });
         setEliminando(null);
       },
@@ -144,51 +204,106 @@ function IpsCalendario() {
               />
             </div>
             {fechaPasada && (
-              <p role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
+              <p
+                role="status"
+                className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground"
+              >
                 <CalendarX2 className="mt-0.5 size-4 shrink-0" aria-hidden />
-                Esta fecha ya pasó: puedes consultar sus horarios, pero no agregar nuevos. Elige hoy o una fecha posterior.
+                Esta fecha ya pasó: puedes consultar sus horarios, pero no agregar nuevos. Elige hoy
+                o una fecha posterior.
               </p>
             )}
             <div className="grid grid-cols-2 gap-3">
               <FormField id="cal-depto" label="Departamento">
-                <Select value={depto} onValueChange={(v) => { setDepto(v); setCiudad(""); }}>
-                  <SelectTrigger><SelectValue placeholder="Selecciona" /></SelectTrigger>
+                <Select
+                  value={depto}
+                  onValueChange={(v) => {
+                    setDepto(v);
+                    setCiudad("");
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {DEPARTAMENTOS.map((d) => <SelectItem key={d.nombre} value={d.nombre}>{d.nombre}</SelectItem>)}
+                    {DEPARTAMENTOS.map((d) => (
+                      <SelectItem key={d.nombre} value={d.nombre}>
+                        {d.nombre}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </FormField>
               <FormField id="cal-ciudad" label="Ciudad">
                 <Select value={ciudad} onValueChange={setCiudad} disabled={!depto}>
-                  <SelectTrigger><SelectValue placeholder="Selecciona" /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona" />
+                  </SelectTrigger>
                   <SelectContent>
-                    {ciudades.map((c) => <SelectItem key={c.nombre} value={c.nombre}>{c.nombre}</SelectItem>)}
+                    {ciudades.map((c) => (
+                      <SelectItem key={c.nombre} value={c.nombre}>
+                        {c.nombre}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </FormField>
             </div>
             {sinPrecio ? (
-              <p role="status" className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
+              <p
+                role="status"
+                className="flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground"
+              >
                 <BadgeDollarSign className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
-                  Ningún servicio de tu perfil tiene precio. <Link to="/app/perfil" className="font-semibold underline underline-offset-2">Defínelos en tu perfil</Link> para crear horarios.
+                  Ningún servicio de tu perfil tiene precio.{" "}
+                  <Link to="/app/perfil" className="font-semibold underline underline-offset-2">
+                    Defínelos en tu perfil
+                  </Link>{" "}
+                  para crear horarios.
                 </span>
               </p>
-            ) : !preciosLoading && (
-              <p className="text-[13px] text-muted-foreground">
-                Cada cupo es para un paciente. En la cita se hacen las pruebas de su evaluación que tú prestas: {conPrecio.join(", ")}.
-              </p>
+            ) : (
+              !preciosLoading && (
+                <p className="text-[13px] text-muted-foreground">
+                  Cada cupo es para un paciente. En la cita se hacen las pruebas de su evaluación
+                  que tú prestas: {conPrecio.join(", ")}.
+                </p>
+              )
             )}
             <div className="grid grid-cols-[1fr_7rem] gap-3">
-              <FormField id="cal-horas" label="Horas" hint="Formato 24 h, separadas por coma. Ej.: 08:00, 09:30, 14:00">
+              <FormField
+                id="cal-horas"
+                label="Horas"
+                hint="Formato 24 h, separadas por coma. Ej.: 08:00, 09:30, 14:00"
+              >
                 <Input value={horas} onChange={(e) => setHoras(e.target.value)} />
               </FormField>
               <FormField id="cal-cupos" label="Cupos por hora" error={cuposError}>
-                <Input inputMode="numeric" value={cupos} onChange={(e) => setCupos(e.target.value.replace(/\D/g, "").slice(0, 2))} />
+                <Input
+                  inputMode="numeric"
+                  value={cupos}
+                  onChange={(e) => setCupos(e.target.value.replace(/\D/g, "").slice(0, 2))}
+                />
               </FormField>
             </div>
-            <Button onClick={handleAdd} disabled={addSlots.isPending || fechaPasada || preciosLoading || sinPrecio || !!cuposError} size="lg" className="w-full">
-              {addSlots.isPending ? <><Loader2 className="animate-spin" /> Guardando…</> : <><Plus /> Agregar horarios</>}
+            <Button
+              onClick={handleAdd}
+              disabled={
+                addSlots.isPending || fechaPasada || preciosLoading || sinPrecio || !!cuposError
+              }
+              size="lg"
+              className="w-full"
+            >
+              {addSlots.isPending ? (
+                <>
+                  <Loader2 className="animate-spin" /> Guardando…
+                </>
+              ) : (
+                <>
+                  <Plus /> Agregar horarios
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -225,15 +340,21 @@ function IpsCalendario() {
                     // Los horarios anteriores a la migración 020 conservan su servicio.
                     const etiqueta = s.servicio ?? "Cupo";
                     return (
-                      <li key={s.id} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
+                      <li
+                        key={s.id}
+                        className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap"
+                      >
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold tabular-nums">
-                            {formatHora(s.hora)} <span className="font-normal text-muted-foreground">·</span> {etiqueta}
+                            {formatHora(s.hora)}{" "}
+                            <span className="font-normal text-muted-foreground">·</span> {etiqueta}
                           </p>
                           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
                             {s.ciudad}
                             {historial && (
-                              <span className="inline-flex items-center gap-1"><History className="size-3" aria-hidden /> con citas canceladas</span>
+                              <span className="inline-flex items-center gap-1">
+                                <History className="size-3" aria-hidden /> con citas canceladas
+                              </span>
                             )}
                           </p>
                         </div>
@@ -242,27 +363,45 @@ function IpsCalendario() {
                           {bloqueado ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <span tabIndex={0} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                <span
+                                  tabIndex={0}
+                                  className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
                                   <Lock className="size-3.5" aria-hidden /> No editable
                                 </span>
                               </TooltipTrigger>
-                              <TooltipContent>Tiene una cita agendada. Para liberarlo, la cita debe cancelarse.</TooltipContent>
+                              <TooltipContent>
+                                Tiene una cita agendada. Para liberarlo, la cita debe cancelarse.
+                              </TooltipContent>
                             </Tooltip>
                           ) : (
                             <>
-                              <Button variant="ghost" size="sm" onClick={() => setEditando(s)} aria-label={`Editar ${etiqueta.toLowerCase()} de ${formatHora(s.hora)}`}>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setEditando(s)}
+                                aria-label={`Editar ${etiqueta.toLowerCase()} de ${formatHora(s.hora)}`}
+                              >
                                 <Pencil /> Editar
                               </Button>
                               {historial ? (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <span tabIndex={0} className="inline-flex">
-                                      <Button variant="ghost" size="sm" disabled aria-label="Eliminar (no disponible)">
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled
+                                        aria-label="Eliminar (no disponible)"
+                                      >
                                         <Trash2 /> Eliminar
                                       </Button>
                                     </span>
                                   </TooltipTrigger>
-                                  <TooltipContent>Tiene citas canceladas en su historial: puedes editarlo, pero no eliminarlo.</TooltipContent>
+                                  <TooltipContent>
+                                    Tiene citas canceladas en su historial: puedes editarlo, pero no
+                                    eliminarlo.
+                                  </TooltipContent>
                                 </Tooltip>
                               ) : (
                                 <Button
@@ -297,22 +436,45 @@ function IpsCalendario() {
         }}
       />
 
-      <AlertDialog open={!!eliminando} onOpenChange={(o) => { if (!o && !deleteSlot.isPending) setEliminando(null); }}>
+      <AlertDialog
+        open={!!eliminando}
+        onOpenChange={(o) => {
+          if (!o && !deleteSlot.isPending) setEliminando(null);
+        }}
+      >
         <AlertDialogContent>
           {eliminando && (
             <>
               <AlertDialogHeader>
                 <AlertDialogTitle>¿Eliminar este horario?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Se eliminará el {eliminando.servicio ? <>horario de <strong className="text-foreground">{eliminando.servicio}</strong></> : "cupo"} del{" "}
-                  <strong className="text-foreground">{formatFecha(eliminando.fecha)}</strong> a las{" "}
-                  <strong className="text-foreground">{formatHora(eliminando.hora)}</strong>. Los pacientes ya no podrán reservarlo.
+                  Se eliminará el{" "}
+                  {eliminando.servicio ? (
+                    <>
+                      horario de <strong className="text-foreground">{eliminando.servicio}</strong>
+                    </>
+                  ) : (
+                    "cupo"
+                  )}{" "}
+                  del <strong className="text-foreground">{formatFecha(eliminando.fecha)}</strong> a
+                  las <strong className="text-foreground">{formatHora(eliminando.hora)}</strong>.
+                  Los pacientes ya no podrán reservarlo.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={deleteSlot.isPending}>Volver</AlertDialogCancel>
-                <AlertDialogAction onClick={confirmarEliminar} disabled={deleteSlot.isPending} className={cn(buttonVariants({ variant: "destructive" }))}>
-                  {deleteSlot.isPending ? <><Loader2 className="animate-spin" /> Eliminando…</> : "Sí, eliminar"}
+                <AlertDialogAction
+                  onClick={confirmarEliminar}
+                  disabled={deleteSlot.isPending}
+                  className={cn(buttonVariants({ variant: "destructive" }))}
+                >
+                  {deleteSlot.isPending ? (
+                    <>
+                      <Loader2 className="animate-spin" /> Eliminando…
+                    </>
+                  ) : (
+                    "Sí, eliminar"
+                  )}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </>
@@ -324,7 +486,9 @@ function IpsCalendario() {
 }
 
 function EditarSlotDialog({
-  slot, onClose, onSaved,
+  slot,
+  onClose,
+  onSaved,
 }: {
   slot: Slot | null;
   onClose: () => void;
@@ -341,7 +505,9 @@ function EditarSlotDialog({
 }
 
 function EditarSlotForm({
-  slot, onClose, onSaved,
+  slot,
+  onClose,
+  onSaved,
 }: {
   slot: Slot;
   onClose: () => void;
@@ -353,7 +519,11 @@ function EditarSlotForm({
   const [submitted, setSubmitted] = useState(false);
 
   const hoy = hoyISO();
-  const errFecha = !fecha ? "Selecciona una fecha." : fecha < hoy ? "La fecha no puede ser anterior a hoy." : null;
+  const errFecha = !fecha
+    ? "Selecciona una fecha."
+    : fecha < hoy
+      ? "La fecha no puede ser anterior a hoy."
+      : null;
   const errHora = !/^\d{2}:\d{2}$/.test(hora) ? "Ingresa una hora válida." : null;
   const sinCambios = fecha === slot.fecha && hora === hhmm(slot.hora);
 
@@ -370,9 +540,12 @@ function EditarSlotForm({
           onClose();
         },
         onError: (err: unknown) => {
-          toast.error(err instanceof SlotTakenError ? err.message : "No se pudo actualizar el horario", {
-            description: err instanceof SlotTakenError ? undefined : "Inténtalo de nuevo.",
-          });
+          toast.error(
+            err instanceof SlotTakenError ? err.message : "No se pudo actualizar el horario",
+            {
+              description: err instanceof SlotTakenError ? undefined : "Inténtalo de nuevo.",
+            },
+          );
           if (err instanceof SlotTakenError) onClose();
         },
       },
@@ -384,7 +557,8 @@ function EditarSlotForm({
       <DialogHeader>
         <DialogTitle>Editar horario</DialogTitle>
         <DialogDescription>
-          Actual: {formatFecha(slot.fecha)}, {formatHora(slot.hora)}{slot.servicio ? ` · ${slot.servicio}` : ""}
+          Actual: {formatFecha(slot.fecha)}, {formatHora(slot.hora)}
+          {slot.servicio ? ` · ${slot.servicio}` : ""}
         </DialogDescription>
       </DialogHeader>
       <div className="my-5 space-y-4">
@@ -398,9 +572,17 @@ function EditarSlotForm({
         </div>
       </div>
       <DialogFooter className="gap-2">
-        <Button type="button" variant="outline" onClick={onClose} disabled={updateSlot.isPending}>Cancelar</Button>
+        <Button type="button" variant="outline" onClick={onClose} disabled={updateSlot.isPending}>
+          Cancelar
+        </Button>
         <Button type="submit" disabled={updateSlot.isPending || sinCambios}>
-          {updateSlot.isPending ? <><Loader2 className="animate-spin" /> Guardando…</> : "Guardar cambios"}
+          {updateSlot.isPending ? (
+            <>
+              <Loader2 className="animate-spin" /> Guardando…
+            </>
+          ) : (
+            "Guardar cambios"
+          )}
         </Button>
       </DialogFooter>
     </form>

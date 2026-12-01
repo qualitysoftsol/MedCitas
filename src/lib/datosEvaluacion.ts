@@ -50,14 +50,19 @@ export const diasAusencia = (d: DatosEvaluacion) => diasEntre(d.inicio, d.regres
 
 const vacio = (v?: string) => !v || !v.trim();
 
-export type ErroresDatos = Partial<Record<keyof DatosEvaluacion | "externa_fecha" | "externa_tipo" | "general", string>>;
+export type ErroresDatos = Partial<
+  Record<keyof DatosEvaluacion | "externa_fecha" | "externa_tipo" | "general", string>
+>;
 
 /** Errores por campo; `general` explica por qué la evaluación no aplica. Vacío = todo bien. */
 export function erroresDatos(codigo: string, d: DatosEvaluacion): ErroresDatos {
   const e: ErroresDatos = {};
-  if ((codigo === "PRE_INGRESO" || codigo === "EGRESO") && vacio(d.empresa)) e.empresa = "Indica la empresa.";
-  if ((codigo === "PRE_INGRESO" || codigo === "PERIODICA") && vacio(d.cargo)) e.cargo = "Indica el cargo.";
-  if (codigo === "PERIODICA" && !MOTIVOS_PERIODICA.some((m) => m.value === d.motivo)) e.motivo = "Elige el motivo.";
+  if ((codigo === "PRE_INGRESO" || codigo === "EGRESO") && vacio(d.empresa))
+    e.empresa = "Indica la empresa.";
+  if ((codigo === "PRE_INGRESO" || codigo === "PERIODICA") && vacio(d.cargo))
+    e.cargo = "Indica el cargo.";
+  if (codigo === "PERIODICA" && !MOTIVOS_PERIODICA.some((m) => m.value === d.motivo))
+    e.motivo = "Elige el motivo.";
   if (codigo === "EGRESO" && !d.fecha_retiro) e.fecha_retiro = "Indica la fecha de retiro.";
 
   if (codigo === "POST_INCAPACIDAD") {
@@ -94,26 +99,41 @@ export function erroresDatos(codigo: string, d: DatosEvaluacion): ErroresDatos {
 export function limpiarDatos(codigo: string, d: DatosEvaluacion): DatosEvaluacion {
   const t = (v?: string) => v?.trim() || undefined;
   switch (codigo) {
-    case "PRE_INGRESO": return { empresa: t(d.empresa), cargo: t(d.cargo) };
-    case "PERIODICA": return { motivo: d.motivo, cargo: t(d.cargo) };
-    case "EGRESO": return { fecha_retiro: d.fecha_retiro, empresa: t(d.empresa) };
-    case "POST_INCAPACIDAD": return { inicio: d.inicio, fin: d.fin };
-    case "RETORNO": return { motivo: d.motivo, inicio: d.inicio, regreso: d.regreso };
+    case "PRE_INGRESO":
+      return { empresa: t(d.empresa), cargo: t(d.cargo) };
+    case "PERIODICA":
+      return { motivo: d.motivo, cargo: t(d.cargo) };
+    case "EGRESO":
+      return { fecha_retiro: d.fecha_retiro, empresa: t(d.empresa) };
+    case "POST_INCAPACIDAD":
+      return { inicio: d.inicio, fin: d.fin };
+    case "RETORNO":
+      return { motivo: d.motivo, inicio: d.inicio, regreso: d.regreso };
     case "SEGUIMIENTO":
       return d.referencia_id
         ? { referencia_id: d.referencia_id, que_controlar: t(d.que_controlar) }
-        : { externa: { fecha: d.externa?.fecha, tipo: t(d.externa?.tipo) }, que_controlar: t(d.que_controlar) };
-    default: return {};
+        : {
+            externa: { fecha: d.externa?.fecha, tipo: t(d.externa?.tipo) },
+            que_controlar: t(d.que_controlar),
+          };
+    default:
+      return {};
   }
 }
 
-export interface Indicacion { texto: string; origen?: string }
+export interface Indicacion {
+  texto: string;
+  origen?: string;
+}
 
 /**
  * "Antes de tu cita": las indicaciones de cada prueba (con su nombre, para saber
  * de dónde sale) y luego las del tipo de evaluación. Se configuran en Catálogos.
  */
-export function indicacionesDe(pruebas: Pick<Servicio, "nombre" | "indicaciones">[], tipo: Pick<TipoEvaluacion, "indicaciones"> | null): Indicacion[] {
+export function indicacionesDe(
+  pruebas: Pick<Servicio, "nombre" | "indicaciones">[],
+  tipo: Pick<TipoEvaluacion, "indicaciones"> | null,
+): Indicacion[] {
   const lista: Indicacion[] = pruebas
     .filter((p) => p.indicaciones?.trim())
     .map((p) => ({ texto: p.indicaciones!.trim(), origen: p.nombre }));

@@ -7,9 +7,23 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { capitalizar, fechaPartes, formatHora, hoyISO, parseFecha } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Lunes de la semana de `fecha`. */
 function lunesDe(fecha: string) {
@@ -28,7 +42,8 @@ function sumarDias(fecha: string, n: number) {
 function rango(desde: string, hasta: string) {
   const a = parseFecha(desde);
   const b = parseFecha(hasta);
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()} – ${b.getDate()} de ${MESES[b.getMonth()]} de ${b.getFullYear()}`;
+  if (a.getMonth() === b.getMonth())
+    return `${a.getDate()} – ${b.getDate()} de ${MESES[b.getMonth()]} de ${b.getFullYear()}`;
   return `${a.getDate()} de ${MESES[a.getMonth()]} – ${b.getDate()} de ${MESES[b.getMonth()]} de ${b.getFullYear()}`;
 }
 
@@ -38,7 +53,11 @@ function rango(desde: string, hasta: string) {
  * se envía ya se tomó, crear_cita_interna usa otro libre de esa hora (022).
  */
 export function SemanaHorarios({
-  slots, loading, selectedSlot, onSelect, onOtraIps,
+  slots,
+  loading,
+  selectedSlot,
+  onSelect,
+  onOtraIps,
 }: {
   /** Cupos libres y futuros de la IPS. */
   slots: Slot[];
@@ -50,9 +69,11 @@ export function SemanaHorarios({
   const hoy = hoyISO();
   const porFecha = useMemo(() => {
     const map = new Map<string, Slot[]>();
-    [...slots].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora)).forEach((s) => {
-      map.set(s.fecha, [...(map.get(s.fecha) ?? []), s]);
-    });
+    [...slots]
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora))
+      .forEach((s) => {
+        map.set(s.fecha, [...(map.get(s.fecha) ?? []), s]);
+      });
     return map;
   }, [slots]);
 
@@ -66,15 +87,27 @@ export function SemanaHorarios({
   const [fecha, setFecha] = useState<string | null>(seleccionado?.fecha ?? null);
 
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
-  const fechaActiva = fecha && dias.includes(fecha) && porFecha.has(fecha) ? fecha : dias.find((d) => porFecha.has(d)) ?? null;
-  const delDia = fechaActiva ? porFecha.get(fechaActiva) ?? [] : [];
+  const fechaActiva =
+    fecha && dias.includes(fecha) && porFecha.has(fecha)
+      ? fecha
+      : (dias.find((d) => porFecha.has(d)) ?? null);
+  const delDia = fechaActiva ? (porFecha.get(fechaActiva) ?? []) : [];
   const horas = Array.from(new Map(delDia.map((s) => [s.hora.slice(0, 5), s])).values());
   const manana = horas.filter((s) => Number(s.hora.slice(0, 2)) < 12);
   const tarde = horas.filter((s) => Number(s.hora.slice(0, 2)) >= 12);
   const ultimaFecha = [...porFecha.keys()].pop();
 
   if (loading) {
-    return <div className="space-y-4"><div className="grid grid-cols-7 gap-2">{dias.map((d) => <Skeleton key={d} className="h-20" />)}</div><Skeleton className="h-24 w-full" /></div>;
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-7 gap-2">
+          {dias.map((d) => (
+            <Skeleton key={d} className="h-20" />
+          ))}
+        </div>
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
   }
   if (slots.length === 0) {
     return (
@@ -83,7 +116,11 @@ export function SemanaHorarios({
         icon={CalendarX2}
         title="No hay horarios disponibles"
         description="Esta IPS no tiene cupos libres por ahora. Elige otra IPS cercana."
-        action={<Button variant="outline" onClick={onOtraIps}><Building2 /> Elegir otra IPS</Button>}
+        action={
+          <Button variant="outline" onClick={onOtraIps}>
+            <Building2 /> Elegir otra IPS
+          </Button>
+        }
       />
     );
   }
@@ -92,9 +129,15 @@ export function SemanaHorarios({
     lista.length > 0 && (
       <div>
         <h3 className="mb-2 text-[13px] font-semibold">{titulo}</h3>
-        <div role="radiogroup" aria-label={`Horas de la ${titulo.toLowerCase()}`} className="flex flex-wrap gap-2">
+        <div
+          role="radiogroup"
+          aria-label={`Horas de la ${titulo.toLowerCase()}`}
+          className="flex flex-wrap gap-2"
+        >
           {lista.map((s) => {
-            const activa = seleccionado?.fecha === s.fecha && seleccionado.hora.slice(0, 5) === s.hora.slice(0, 5);
+            const activa =
+              seleccionado?.fecha === s.fecha &&
+              seleccionado.hora.slice(0, 5) === s.hora.slice(0, 5);
             return (
               <button
                 key={s.id}
@@ -104,7 +147,9 @@ export function SemanaHorarios({
                 onClick={() => onSelect(s.id)}
                 className={cn(
                   "min-w-24 rounded-lg border-2 px-4 py-2 text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  activa ? "border-primary bg-primary-soft" : "border-border hover:border-primary/40",
+                  activa
+                    ? "border-primary bg-primary-soft"
+                    : "border-border hover:border-primary/40",
                 )}
               >
                 {formatHora(s.hora)}
@@ -120,12 +165,32 @@ export function SemanaHorarios({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold">{rango(dias[0], dias[6])}</p>
         <div className="flex gap-1">
-          <Button size="icon" variant="outline" onClick={() => setLunes(sumarDias(lunes, -7))} disabled={lunes <= lunesDe(hoy)} aria-label="Semana anterior"><ChevronLeft /></Button>
-          <Button size="icon" variant="outline" onClick={() => setLunes(sumarDias(lunes, 7))} disabled={!ultimaFecha || dias[6] >= ultimaFecha} aria-label="Semana siguiente"><ChevronRight /></Button>
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => setLunes(sumarDias(lunes, -7))}
+            disabled={lunes <= lunesDe(hoy)}
+            aria-label="Semana anterior"
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            size="icon"
+            variant="outline"
+            onClick={() => setLunes(sumarDias(lunes, 7))}
+            disabled={!ultimaFecha || dias[6] >= ultimaFecha}
+            aria-label="Semana siguiente"
+          >
+            <ChevronRight />
+          </Button>
         </div>
       </div>
 
-      <div role="group" aria-label="Días de la semana" className="grid grid-cols-7 gap-1.5 sm:gap-2">
+      <div
+        role="group"
+        aria-label="Días de la semana"
+        className="grid grid-cols-7 gap-1.5 sm:gap-2"
+      >
         {dias.map((d) => {
           const n = porFecha.get(d)?.length ?? 0;
           const activa = d === fechaActiva;
@@ -140,13 +205,23 @@ export function SemanaHorarios({
               onClick={() => setFecha(d)}
               className={cn(
                 "flex flex-col items-center rounded-xl border-2 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                activa ? "border-primary bg-primary text-primary-foreground" : n > 0 ? "border-border bg-card hover:border-primary/40" : "border-transparent bg-muted text-muted-foreground",
+                activa
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : n > 0
+                    ? "border-border bg-card hover:border-primary/40"
+                    : "border-transparent bg-muted text-muted-foreground",
               )}
             >
               <span className="text-xs">{capitalizar(p.semana)}</span>
               <span className="text-lg font-bold leading-tight">{p.dia}</span>
               <span className={cn("text-[11px]", activa ? "opacity-90" : "text-muted-foreground")}>
-                {n > 0 ? `${n} ${n === 1 ? "cupo" : "cupos"}` : d === hoy ? "Hoy" : d < hoy ? "—" : "Sin cupos"}
+                {n > 0
+                  ? `${n} ${n === 1 ? "cupo" : "cupos"}`
+                  : d === hoy
+                    ? "Hoy"
+                    : d < hoy
+                      ? "—"
+                      : "Sin cupos"}
               </span>
             </button>
           );
@@ -159,7 +234,9 @@ export function SemanaHorarios({
           {grupo("Tarde", tarde)}
         </div>
       ) : (
-        <p className="rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">No hay cupos esta semana. Pasa a la semana siguiente.</p>
+        <p className="rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">
+          No hay cupos esta semana. Pasa a la semana siguiente.
+        </p>
       )}
     </div>
   );

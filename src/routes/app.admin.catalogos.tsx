@@ -26,10 +26,18 @@ function AdminCatalogos() {
           <TabsTrigger value="tipos">Tipos de evaluación</TabsTrigger>
           <TabsTrigger value="enfasis">Énfasis y pruebas</TabsTrigger>
         </TabsList>
-        <TabsContent value="lineas"><LineasTab /></TabsContent>
-        <TabsContent value="servicios"><ServiciosTab /></TabsContent>
-        <TabsContent value="tipos"><TiposEvaluacionTab /></TabsContent>
-        <TabsContent value="enfasis"><EnfasisTab /></TabsContent>
+        <TabsContent value="lineas">
+          <LineasTab />
+        </TabsContent>
+        <TabsContent value="servicios">
+          <ServiciosTab />
+        </TabsContent>
+        <TabsContent value="tipos">
+          <TiposEvaluacionTab />
+        </TabsContent>
+        <TabsContent value="enfasis">
+          <EnfasisTab />
+        </TabsContent>
       </Tabs>
     </div>
   );

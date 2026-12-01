@@ -1,6 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { CalendarClock, CalendarPlus, CreditCard, Loader2, Navigation, RotateCcw, TimerOff, XCircle, Clock, AlertTriangle } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  CreditCard,
+  Loader2,
+  Navigation,
+  RotateCcw,
+  TimerOff,
+  XCircle,
+  Clock,
+  AlertTriangle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -34,18 +45,36 @@ function ResultadoPago() {
   const pagarDeNuevo = (p: PagoConCita) =>
     reintentar.mutate(
       { appointment_id: p.appointment_id },
-      { onSuccess: ({ redirect_url }) => window.location.assign(redirect_url), onError: (err) => toast.error(err.message) },
+      {
+        onSuccess: ({ redirect_url }) => window.location.assign(redirect_url),
+        onError: (err) => toast.error(err.message),
+      },
     );
 
   if (!pagoId || isError || (!isLoading && !pago)) {
     return (
-      <Estado icon={AlertTriangle} tone="warning" titulo="No encontramos este pago" texto="Revisa el estado de tus citas o agenda una nueva.">
-        <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}><CalendarClock /> Ver mis citas</Link>
+      <Estado
+        icon={AlertTriangle}
+        tone="warning"
+        titulo="No encontramos este pago"
+        texto="Revisa el estado de tus citas o agenda una nueva."
+      >
+        <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
+          <CalendarClock /> Ver mis citas
+        </Link>
       </Estado>
     );
   }
   if (isLoading || !pago) {
-    return <Estado icon={Loader2} tone="info" girar titulo="Consultando tu pago…" texto="Esto toma unos segundos." />;
+    return (
+      <Estado
+        icon={Loader2}
+        tone="info"
+        girar
+        titulo="Consultando tu pago…"
+        texto="Esto toma unos segundos."
+      />
+    );
   }
 
   const cita = pago.cita;
@@ -53,20 +82,35 @@ function ResultadoPago() {
   if (cita?.estado === "agendada" || cita?.estado === "atendida") {
     const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${cita.ips?.nombre ?? ""}, ${cita.ips?.direccion ?? ""}, Colombia`)}`;
     return (
-      <SuccessCard headingRef={headingRef} title="¡Pago aprobado, tu cita quedó agendada!" subtitle="Te enviamos una notificación con los detalles.">
+      <SuccessCard
+        headingRef={headingRef}
+        title="¡Pago aprobado, tu cita quedó agendada!"
+        subtitle="Te enviamos una notificación con los detalles."
+      >
         <dl className="space-y-3 rounded-xl border p-4 text-sm">
-          <Fila label="Examen">Examen de {cita.tipo_examen.toLowerCase()} · {cita.servicio}</Fila>
+          <Fila label="Examen">
+            Examen de {cita.tipo_examen.toLowerCase()} · {cita.servicio}
+          </Fila>
           <Fila label="Fecha">{capitalizar(formatFecha(cita.fecha))}</Fila>
           <Fila label="Hora">{formatHora(cita.hora)}</Fila>
           <Fila label="IPS">{cita.ips?.nombre ?? "—"}</Fila>
           <div className="flex justify-between gap-4 border-t pt-3">
             <dt className="font-semibold">Valor pagado</dt>
-            <dd className="text-right text-base font-bold tabular-nums">{formatPesos(pago.monto)}</dd>
+            <dd className="text-right text-base font-bold tabular-nums">
+              {formatPesos(pago.monto)}
+            </dd>
           </div>
         </dl>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}><CalendarClock /> Ver mis citas</Link>
-          <a href={mapa} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
+            <CalendarClock /> Ver mis citas
+          </Link>
+          <a
+            href={mapa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline", size: "lg" })}
+          >
             <Navigation /> Ver ubicación<span className="sr-only"> (pestaña nueva)</span>
           </a>
         </div>
@@ -77,16 +121,30 @@ function ResultadoPago() {
   if (pago.estado === "aprobado") {
     // Pagó después de vencer la reserva y el horario ya lo había tomado otra persona.
     return (
-      <Estado icon={AlertTriangle} tone="warning" titulo="Recibimos tu pago, pero el horario ya no estaba disponible" texto={`Tu reserva venció antes de que se aprobara el pago. Te devolveremos ${formatPesos(pago.monto)} y puedes agendar otro horario.`}>
-        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}><CalendarPlus /> Elegir otro horario</Link>
+      <Estado
+        icon={AlertTriangle}
+        tone="warning"
+        titulo="Recibimos tu pago, pero el horario ya no estaba disponible"
+        texto={`Tu reserva venció antes de que se aprobara el pago. Te devolveremos ${formatPesos(pago.monto)} y puedes agendar otro horario.`}
+      >
+        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+          <CalendarPlus /> Elegir otro horario
+        </Link>
       </Estado>
     );
   }
 
   if (pago.estado === "expirado" || cita?.estado !== "pendiente_pago") {
     return (
-      <Estado icon={TimerOff} tone="neutral" titulo="La reserva venció" texto="Pasaron más de 30 minutos sin confirmar el pago y el horario quedó libre. No se hizo ningún cobro.">
-        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}><CalendarPlus /> Elegir otro horario</Link>
+      <Estado
+        icon={TimerOff}
+        tone="neutral"
+        titulo="La reserva venció"
+        texto="Pasaron más de 30 minutos sin confirmar el pago y el horario quedó libre. No se hizo ningún cobro."
+      >
+        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+          <CalendarPlus /> Elegir otro horario
+        </Link>
       </Estado>
     );
   }
@@ -95,13 +153,26 @@ function ResultadoPago() {
   const vence = `Tu horario sigue apartado hasta las ${horaVence(pago.expira_at)}.`;
   const accionReintentar = (
     <Button size="lg" onClick={() => pagarDeNuevo(pago)} disabled={reintentar.isPending}>
-      {reintentar.isPending ? <><Loader2 className="animate-spin" /> Conectando…</> : <><RotateCcw /> Intentar de nuevo · {formatPesos(pago.monto)}</>}
+      {reintentar.isPending ? (
+        <>
+          <Loader2 className="animate-spin" /> Conectando…
+        </>
+      ) : (
+        <>
+          <RotateCcw /> Intentar de nuevo · {formatPesos(pago.monto)}
+        </>
+      )}
     </Button>
   );
 
   if (pago.estado === "rechazado") {
     return (
-      <Estado icon={XCircle} tone="danger" titulo="El pago fue rechazado" texto={`${pago.detalle ? `${pago.detalle}. ` : ""}${vence}`}>
+      <Estado
+        icon={XCircle}
+        tone="danger"
+        titulo="El pago fue rechazado"
+        texto={`${pago.detalle ? `${pago.detalle}. ` : ""}${vence}`}
+      >
         {accionReintentar}
       </Estado>
     );
@@ -114,8 +185,18 @@ function ResultadoPago() {
     );
   }
   return (
-    <Estado icon={Clock} tone="info" titulo="Esperando la confirmación del pago" texto={`Algunos medios de pago tardan unos minutos en confirmarse. Esta página se actualiza sola. ${vence}`}>
-      <Link to="/app/particular/citas" className={buttonVariants({ variant: "outline", size: "lg" })}><CalendarClock /> Ver mis citas</Link>
+    <Estado
+      icon={Clock}
+      tone="info"
+      titulo="Esperando la confirmación del pago"
+      texto={`Algunos medios de pago tardan unos minutos en confirmarse. Esta página se actualiza sola. ${vence}`}
+    >
+      <Link
+        to="/app/particular/citas"
+        className={buttonVariants({ variant: "outline", size: "lg" })}
+      >
+        <CalendarClock /> Ver mis citas
+      </Link>
       {accionReintentar}
     </Estado>
   );
@@ -138,7 +219,12 @@ const TONOS = {
 } as const;
 
 function Estado({
-  icon: Icon, tone, titulo, texto, girar, children,
+  icon: Icon,
+  tone,
+  titulo,
+  texto,
+  girar,
+  children,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   tone: keyof typeof TONOS;
@@ -151,14 +237,21 @@ function Estado({
     <div className="mx-auto max-w-xl py-6">
       <Card className="text-center">
         <CardContent className="space-y-4 px-6 py-8">
-          <div className={cn("mx-auto flex size-16 items-center justify-center rounded-full", TONOS[tone])}>
+          <div
+            className={cn(
+              "mx-auto flex size-16 items-center justify-center rounded-full",
+              TONOS[tone],
+            )}
+          >
             <Icon className={cn("size-8", girar && "animate-spin")} aria-hidden />
           </div>
           <div role="status" aria-live="polite">
             <h1 className="text-2xl font-bold">{titulo}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{texto}</p>
           </div>
-          {children && <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">{children}</div>}
+          {children && (
+            <div className="flex flex-col justify-center gap-2 pt-2 sm:flex-row">{children}</div>
+          )}
         </CardContent>
       </Card>
     </div>

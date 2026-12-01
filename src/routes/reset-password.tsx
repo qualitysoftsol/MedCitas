@@ -46,7 +46,8 @@ function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pass.length < MIN_PASSWORD) return toast.error(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`);
+    if (pass.length < MIN_PASSWORD)
+      return toast.error(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`);
     if (pass !== confirm) return toast.error("Las contraseñas no coinciden");
     setSaving(true);
     try {
@@ -81,12 +82,15 @@ function ResetPasswordPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {status === "checking" && <p className="text-sm text-muted-foreground">Verificando enlace…</p>}
+          {status === "checking" && (
+            <p className="text-sm text-muted-foreground">Verificando enlace…</p>
+          )}
 
           {status === "invalid" && (
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                El enlace no es válido o ya venció. Los enlaces caducan en 1 hora y solo pueden usarse una vez.
+                El enlace no es válido o ya venció. Los enlaces caducan en 1 hora y solo pueden
+                usarse una vez.
               </p>
               <Button asChild className="w-full">
                 <Link to="/auth">Solicitar uno nuevo</Link>
@@ -98,11 +102,21 @@ function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
                 <Label>Nueva contraseña</Label>
-                <Input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="new-password" />
+                <Input
+                  type="password"
+                  value={pass}
+                  onChange={(e) => setPass(e.target.value)}
+                  autoComplete="new-password"
+                />
               </div>
               <div>
                 <Label>Confirmar contraseña</Label>
-                <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+                <Input
+                  type="password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  autoComplete="new-password"
+                />
               </div>
               <Button type="submit" className="w-full" disabled={saving}>
                 {saving ? "Guardando…" : "Guardar contraseña"}

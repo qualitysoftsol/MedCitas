@@ -26,10 +26,15 @@ export function esFuturo(s: Pick<Slot, "fecha" | "hora">, hoy = hoyISO()) {
 export const chipClass = (active: boolean) =>
   cn(
     "inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-    active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary/40 hover:bg-muted",
+    active
+      ? "border-primary bg-primary text-primary-foreground"
+      : "border-border bg-card hover:border-primary/40 hover:bg-muted",
   );
 
-export interface Disponibilidad { count: number; primero: Pick<Slot, "fecha" | "hora"> | null }
+export interface Disponibilidad {
+  count: number;
+  primero: Pick<Slot, "fecha" | "hora"> | null;
+}
 
 /** Qué pruebas de la evaluación hace una IPS y cuánto suman (precio + comisión). */
 export interface Cobertura {
@@ -45,17 +50,29 @@ export interface Cobertura {
  * desde hoy en las IPS que hacen al menos una).
  */
 export function useIpsSearch({
-  depto, ciudad, userLoc, pruebas,
+  depto,
+  ciudad,
+  userLoc,
+  pruebas,
 }: {
   depto: string;
   ciudad: string;
   userLoc: LatLng | null;
   pruebas: Pick<Servicio, "id" | "nombre">[];
 }) {
-  const { data: ipsEnCiudad = [], isLoading: ipsLoading, isError: ipsError, refetch: refetchIps } = useQuery({
+  const {
+    data: ipsEnCiudad = [],
+    isLoading: ipsLoading,
+    isError: ipsError,
+    refetch: refetchIps,
+  } = useQuery({
     queryKey: ["ips", ciudad],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("role", "ips").eq("ciudad", ciudad);
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("role", "ips")
+        .eq("ciudad", ciudad);
       if (error) throw error;
       return data as Profile[];
     },
@@ -90,43 +107,68 @@ export function useIpsSearch({
     ipsEnCiudad.forEach((ips) => {
       const c: Cobertura = { hechas: [], faltan: [], total: 0 };
       pruebas.forEach((p) => {
-        const total = (ips.servicios ?? []).includes(p.nombre) ? precios?.get(precioKey(ips.id, p.nombre)) : undefined;
-        if (total != null) { c.hechas.push({ id: p.id, nombre: p.nombre, total }); c.total += total; }
-        else c.faltan.push(p.nombre);
+        const total = (ips.servicios ?? []).includes(p.nombre)
+          ? precios?.get(precioKey(ips.id, p.nombre))
+          : undefined;
+        if (total != null) {
+          c.hechas.push({ id: p.id, nombre: p.nombre, total });
+          c.total += total;
+        } else c.faltan.push(p.nombre);
       });
       map.set(ips.id, c);
     });
     return map;
   }, [ipsEnCiudad, pruebas, precios]);
-  const coberturaDe = useCallback((ipsId: string | null) => (ipsId ? coberturas.get(ipsId) ?? null : null), [coberturas]);
+  const coberturaDe = useCallback(
+    (ipsId: string | null) => (ipsId ? (coberturas.get(ipsId) ?? null) : null),
+    [coberturas],
+  );
 
   const disponibilidad = useMemo(() => {
     const map = new Map<string, Disponibilidad>();
-    libres.filter((s) => esFuturo(s, hoy) && (coberturas.get(s.ips_id)?.hechas.length ?? 0) > 0).forEach((s) => {
-      const cur = map.get(s.ips_id) ?? { count: 0, primero: null };
-      cur.count += 1;
-      if (!cur.primero) cur.primero = s;
-      map.set(s.ips_id, cur);
-    });
+    libres
+      .filter((s) => esFuturo(s, hoy) && (coberturas.get(s.ips_id)?.hechas.length ?? 0) > 0)
+      .forEach((s) => {
+        const cur = map.get(s.ips_id) ?? { count: 0, primero: null };
+        cur.count += 1;
+        if (!cur.primero) cur.primero = s;
+        map.set(s.ips_id, cur);
+      });
     return map;
   }, [libres, hoy, coberturas]);
 
-  const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find((c) => c.nombre === ciudad);
+  const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find(
+    (c) => c.nombre === ciudad,
+  );
   const centro = useMemo(
-    () => userLoc ?? (ciudadObj ? { lat: ciudadObj.lat, lng: ciudadObj.lng } : { lat: 4.71, lng: -74.07 }),
+    () =>
+      userLoc ??
+      (ciudadObj ? { lat: ciudadObj.lat, lng: ciudadObj.lng } : { lat: 4.71, lng: -74.07 }),
     [userLoc, ciudadObj],
   );
 
   const ipsConDistancia = useMemo(
-    () => ipsEnCiudad
-      .map((ips) => ({ ips, distancia: ips.lat && ips.lng ? haversineKm(centro, { lat: ips.lat, lng: ips.lng }) : 999 }))
-      .sort((a, b) => a.distancia - b.distancia),
+    () =>
+      ipsEnCiudad
+        .map((ips) => ({
+          ips,
+          distancia: ips.lat && ips.lng ? haversineKm(centro, { lat: ips.lat, lng: ips.lng }) : 999,
+        }))
+        .sort((a, b) => a.distancia - b.distancia),
     [ipsEnCiudad, centro],
   );
 
   return {
-    ipsEnCiudad, ipsLoading, ipsError, refetchIps, disponibilidad, libresLoading: libresLoading || preciosLoading,
-    ipsConDistancia, centro, coberturaDe, preciosLoading,
+    ipsEnCiudad,
+    ipsLoading,
+    ipsError,
+    refetchIps,
+    disponibilidad,
+    libresLoading: libresLoading || preciosLoading,
+    ipsConDistancia,
+    centro,
+    coberturaDe,
+    preciosLoading,
   };
 }
 

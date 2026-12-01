@@ -2,12 +2,29 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { useAppointments, useCancelAppointment, useSolicitantes } from "@/lib/hooks/useAppointments";
+import {
+  useAppointments,
+  useCancelAppointment,
+  useSolicitantes,
+} from "@/lib/hooks/useAppointments";
 import { useValoresCitas } from "@/lib/hooks/usePrecios";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { PageHeader } from "@/components/app/PageHeader";
 import { EmptyState } from "@/components/app/EmptyState";
 import { AppointmentStatusBadge } from "@/components/app/StatusBadge";
@@ -33,7 +50,10 @@ function IpsCitas() {
 
   // Empresas con citas en esta IPS, para el filtro.
   const empresas = useMemo(
-    () => [...(solicitantes?.values() ?? [])].filter((s) => s.role === "empresa").sort((a, b) => a.nombre.localeCompare(b.nombre)),
+    () =>
+      [...(solicitantes?.values() ?? [])]
+        .filter((s) => s.role === "empresa")
+        .sort((a, b) => a.nombre.localeCompare(b.nombre)),
     [solicitantes],
   );
 
@@ -53,13 +73,21 @@ function IpsCitas() {
         description="Pacientes agendados en tu IPS y la empresa que solicitó cada cita."
         actions={
           <div className="w-64">
-            <label htmlFor="filtro-solicitante" className="sr-only">Filtrar por solicitante</label>
+            <label htmlFor="filtro-solicitante" className="sr-only">
+              Filtrar por solicitante
+            </label>
             <Select value={filtro} onValueChange={setFiltro}>
-              <SelectTrigger id="filtro-solicitante"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="filtro-solicitante">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value={TODOS}>Todos los solicitantes</SelectItem>
                 <SelectItem value={PARTICULARES}>Solo particulares</SelectItem>
-                {empresas.map((e) => <SelectItem key={e.id} value={e.id}>{e.nombre}</SelectItem>)}
+                {empresas.map((e) => (
+                  <SelectItem key={e.id} value={e.id}>
+                    {e.nombre}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -68,7 +96,14 @@ function IpsCitas() {
       <Card>
         <CardContent className="p-0 md:p-0">
           {visibles.length === 0 ? (
-            <EmptyState icon={ClipboardList} title={mine.length === 0 ? "Aún no hay citas agendadas" : "No hay citas para este solicitante"} />
+            <EmptyState
+              icon={ClipboardList}
+              title={
+                mine.length === 0
+                  ? "Aún no hay citas agendadas"
+                  : "No hay citas para este solicitante"
+              }
+            />
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -89,27 +124,41 @@ function IpsCitas() {
                 <TableBody>
                   {visibles.map((a) => (
                     <TableRow key={a.id}>
-                      <TableCell className="whitespace-nowrap pl-5">{formatFechaCorta(a.fecha)}</TableCell>
-                      <TableCell className="whitespace-nowrap tabular-nums">{formatHora(a.hora)}</TableCell>
+                      <TableCell className="whitespace-nowrap pl-5">
+                        {formatFechaCorta(a.fecha)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatHora(a.hora)}
+                      </TableCell>
                       <TableCell className="max-w-[14rem]">
-                        <SolicitanteTag solicitante={solicitantes?.get(a.solicitante_id)} loading={solLoading} />
+                        <SolicitanteTag
+                          solicitante={solicitantes?.get(a.solicitante_id)}
+                          loading={solLoading}
+                        />
                       </TableCell>
                       <TableCell className="font-medium">{a.empleado_nombre}</TableCell>
                       <TableCell className="tabular-nums">{a.empleado_cedula}</TableCell>
                       <TableCell>{capitalizar(a.tipo_examen)}</TableCell>
                       <TableCell>{a.servicio}</TableCell>
-                      <TableCell className="whitespace-nowrap text-right tabular-nums">{formatValor(valores?.get(a.id))}</TableCell>
-                      <TableCell><AppointmentStatusBadge estado={a.estado} /></TableCell>
+                      <TableCell className="whitespace-nowrap text-right tabular-nums">
+                        {formatValor(valores?.get(a.id))}
+                      </TableCell>
+                      <TableCell>
+                        <AppointmentStatusBadge estado={a.estado} />
+                      </TableCell>
                       <TableCell className="pr-5 text-right">
                         {a.estado === "agendada" && (
                           <Button
                             size="sm"
                             variant="destructive-outline"
                             onClick={() => {
-                              cancelAppointment.mutate({ id: a.id, slotId: a.slot_id }, {
-                                onSuccess: () => toast.success("Cita cancelada"),
-                                onError: (err: any) => toast.error(err.message),
-                              });
+                              cancelAppointment.mutate(
+                                { id: a.id, slotId: a.slot_id },
+                                {
+                                  onSuccess: () => toast.success("Cita cancelada"),
+                                  onError: (err: any) => toast.error(err.message),
+                                },
+                              );
                             }}
                           >
                             Cancelar
