@@ -34,83 +34,29 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  CalendarDays,
-  ClipboardList,
-  FileUp,
-  Users,
-  BookUser,
   Building2,
   ShieldCheck,
   LogOut,
-  LayoutDashboard,
   Stethoscope,
   User,
-  BookOpen,
-  House,
-  CalendarPlus,
-  FileText,
   UserRound,
   ChevronDown,
   Lock,
-  Percent,
-  Receipt,
-  Briefcase,
-  MessagesSquare,
 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ladoChat, totalNoLeidos, useMensajesRealtime, useNoLeidos } from "@/lib/hooks/useMensajes";
 import { Logo } from "@/components/app/Logo";
 import { iniciales } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { MENU_CUENTA, type NavItem } from "@/lib/menus";
+import { useMenu } from "@/lib/hooks/useMenus";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Role = Profile["role"];
 
 export const Route = createFileRoute("/app")({
   component: AppLayout,
 });
-
-interface NavItem {
-  to: string;
-  title: string;
-  icon: React.ComponentType<{ className?: string }>;
-  /** Muestra el número de mensajes sin leer. */
-  mensajes?: boolean;
-}
-
-// "Principal" agrupa las tareas del día a día; "Cuenta" lo relacionado con el usuario.
-const NAV: Record<Role, NavItem[]> = {
-  ips: [
-    { to: "/app/ips/calendario", title: "Calendario", icon: CalendarDays },
-    { to: "/app/ips/citas", title: "Citas agendadas", icon: ClipboardList },
-    { to: "/app/ips/resultados", title: "Cargar resultados", icon: FileUp },
-    { to: "/app/ips/mensajes", title: "Mensajes", icon: MessagesSquare, mensajes: true },
-  ],
-  empresa: [
-    { to: "/app/empresa/solicitar", title: "Solicitar cita", icon: CalendarPlus },
-    { to: "/app/empresa/citas", title: "Mis citas", icon: CalendarDays },
-    { to: "/app/empresa/resultados", title: "Resultados", icon: FileText },
-    { to: "/app/empresa/empleados", title: "Mis empleados", icon: Users },
-    { to: "/app/empresa/cargos", title: "Cargos", icon: Briefcase },
-    { to: "/app/empresa/facturas", title: "Facturas", icon: Receipt },
-  ],
-  particular: [
-    { to: "/app/particular", title: "Inicio", icon: House },
-    { to: "/app/particular/solicitar", title: "Solicitar cita", icon: CalendarPlus },
-    { to: "/app/particular/citas", title: "Mis citas", icon: CalendarDays },
-    { to: "/app/particular/resultados", title: "Mis resultados", icon: FileText },
-  ],
-  admin: [
-    { to: "/app/admin", title: "Panel", icon: LayoutDashboard },
-    { to: "/app/admin/directorio", title: "Directorio", icon: BookUser },
-    { to: "/app/admin/catalogos", title: "Catálogos", icon: BookOpen },
-    { to: "/app/admin/comisiones", title: "Comisiones", icon: Percent },
-    { to: "/app/admin/facturacion", title: "Facturación", icon: Receipt },
-    { to: "/app/admin/mensajes", title: "Mensajes", icon: MessagesSquare, mensajes: true },
-    { to: "/app/admin/menus", title: "Menús por rol", icon: ShieldCheck },
-  ],
-};
-
-const CUENTA: NavItem[] = [{ to: "/app/perfil", title: "Mi perfil", icon: UserRound }];
 
 const ROLE_META: Record<
   Role,
@@ -139,7 +85,7 @@ function AppLayout() {
       </a>
       <MensajesRealtime profile={profile} />
       <div className="flex min-h-screen w-full bg-background">
-        <AppSidebar items={NAV[profile.role]} role={profile.role} profileId={profile.id} />
+        <AppSidebar role={profile.role} profileId={profile.id} />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppHeader profile={profile} />
           <main
@@ -251,15 +197,10 @@ function AppHeader({ profile }: { profile: Profile }) {
   );
 }
 
-function AppSidebar({
-  items,
-  role,
-  profileId,
-}: {
-  items: NavItem[];
-  role: Role;
-  profileId: string;
-}) {
+function AppSidebar({ role, profileId }: { role: Role; profileId: string }) {
+  // "Principal" sale de Menús por rol (lo configura el admin); "Cuenta" es fijo.
+  const { opciones, cargando } = useMenu(role);
+  const items = opciones.filter((o) => o.visible);
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const currentPath = normalize(useRouterState({ select: (r) => r.location.pathname }));
@@ -332,7 +273,15 @@ function AppSidebar({
             Principal
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderItems(items)}</SidebarMenu>
+            <SidebarMenu>
+              {cargando
+                ? Array.from({ length: 4 }).map((_, i) => (
+                    <SidebarMenuItem key={i}>
+                      <Skeleton className="mx-3 my-2 h-6" />
+                    </SidebarMenuItem>
+                  ))
+                : renderItems(items)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
@@ -340,7 +289,7 @@ function AppSidebar({
             Cuenta
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderItems(CUENTA)}</SidebarMenu>
+            <SidebarMenu>{renderItems(MENU_CUENTA)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

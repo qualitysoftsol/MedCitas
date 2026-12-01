@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import {
   CalendarPlus,
   CalendarDays,
-  FileText,
   UserRound,
   CalendarClock,
   FileCheck2,
@@ -48,44 +47,32 @@ import {
   relativoDias,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useMenu } from "@/lib/hooks/useMenus";
 
 export const Route = createFileRoute("/app/particular/")({
   component: ParticularInicio,
 });
 
-const ACCESOS = [
-  {
-    to: "/app/particular/solicitar",
-    title: "Solicitar cita",
-    desc: "Agenda un examen en pocos pasos",
-    icon: CalendarPlus,
-    tone: "primary" as const,
-  },
-  {
-    to: "/app/particular/citas",
-    title: "Mis citas",
-    desc: "Consulta y gestiona tus citas",
-    icon: CalendarDays,
-    tone: "success" as const,
-  },
-  {
-    to: "/app/particular/resultados",
-    title: "Mis resultados",
-    desc: "Revisa y descarga tus exámenes",
-    icon: FileText,
-    tone: "info" as const,
-  },
-  {
-    to: "/app/perfil",
-    title: "Mi perfil",
-    desc: "Actualiza tus datos personales",
-    icon: UserRound,
-    tone: "neutral" as const,
-  },
-];
+// Accesos rápidos: siguen el menú del particular (nombre, descripción, orden y
+// visibilidad de "Menús por rol"), sin "Inicio", y terminan en Mi perfil.
+const TONOS = ["primary", "success", "info"] as const;
+const ACCESO_PERFIL = {
+  to: "/app/perfil",
+  title: "Mi perfil",
+  descripcion: "Actualiza tus datos personales",
+  icon: UserRound,
+  tone: "neutral" as const,
+};
 
 function ParticularInicio() {
   const { profile } = useAuth();
+  const { opciones } = useMenu("particular");
+  const accesos = [
+    ...opciones
+      .filter((o) => o.visible && o.to !== "/app/particular")
+      .map((o, i) => ({ ...o, tone: TONOS[i % TONOS.length] })),
+    ACCESO_PERFIL,
+  ];
   const citasQ = useAppointments(profile?.id, profile?.role);
   const resultadosQ = useResultados(profile?.id, profile?.role);
   const { data: notificaciones = [], isLoading: notifLoading } = useNotifications(profile?.id);
@@ -232,7 +219,7 @@ function ParticularInicio() {
               Accesos rápidos
             </h2>
             <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-              {ACCESOS.map((a) => (
+              {accesos.map((a) => (
                 <Link
                   key={a.to}
                   to={a.to}
@@ -255,7 +242,7 @@ function ParticularInicio() {
                       />
                     </span>
                     <span className="mt-0.5 hidden text-sm text-muted-foreground sm:block">
-                      {a.desc}
+                      {a.descripcion}
                     </span>
                   </span>
                 </Link>

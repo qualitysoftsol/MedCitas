@@ -209,6 +209,22 @@ export type Database = {
         Insert: { ips_id: string; servicio_id: string; precio: number; updated_at?: string };
         Update: Partial<{ precio: number; updated_at: string }>;
       };
+      menus_rol: {
+        // Migración 027: cambios del admin al menú lateral de cada rol.
+        Row: {
+          rol: "ips" | "empresa" | "particular";
+          clave: string;
+          titulo: string;
+          descripcion: string | null;
+          orden: number;
+          visible: boolean;
+          updated_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["menus_rol"]["Row"], "updated_at"> & {
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["menus_rol"]["Insert"]>;
+      };
       comisiones: {
         Row: {
           id: string;
