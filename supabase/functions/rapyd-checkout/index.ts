@@ -1,5 +1,5 @@
 // Crea la reserva de un particular (cita "pendiente_pago" que aparta el horario
-// 30 minutos) y la página de pago de Rapyd. También sirve para reintentar el
+// por defecto 30 minutos; lo define Configuración) y la página de pago de Rapyd. También sirve para reintentar el
 // pago de una reserva vigente.
 //
 // POST { slot_id, empleado_cedula, tipo_evaluacion, enfasis_ids, datos_evaluacion, acepta_politica } → reserva nueva
@@ -19,7 +19,9 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-const MINUTOS_RESERVA = 30;
+// Tiempo que se aparta el horario mientras se paga: lo define el admin en
+// Configuración (migración 028). 30 si la tabla aún no existe.
+const MINUTOS_RESERVA_POR_DEFECTO = 30;
 
 const responder = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
@@ -143,7 +145,12 @@ serve(async (req) => {
       .select("precio_total")
       .eq("appointment_id", citaNueva)
       .single();
-    const expira = new Date(Date.now() + MINUTOS_RESERVA * 60_000).toISOString();
+    const { data: config } = await supabase
+      .from("configuracion")
+      .select("minutos_reserva")
+      .maybeSingle();
+    const minutos = config?.minutos_reserva ?? MINUTOS_RESERVA_POR_DEFECTO;
+    const expira = new Date(Date.now() + minutos * 60_000).toISOString();
     const { data: nuevo, error: errPago } = await supabase
       .from("pagos")
       .insert({

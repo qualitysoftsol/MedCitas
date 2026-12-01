@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formatDuracion } from "../_shared/formato.ts";
+import { cargarPlantilla, fechaLarga, horaCorta, rellenar, sitio } from "../_shared/plantillas.ts";
 
 serve(async (req) => {
   const payload = await req.json();
@@ -92,18 +93,39 @@ serve(async (req) => {
     </div>
   `;
 
+  // Al paciente (particular o empleado) le llega la plantilla "Cita confirmada"
+  // de Configuración; si el admin quitó el correo de sus canales, no se le envía.
+  const plantilla = isCancel ? null : await cargarPlantilla(supabase, "cita_confirmada");
+  const textoPaciente = plantilla
+    ? rellenar(plantilla.texto, {
+        paciente: record.empleado_nombre,
+        fecha: fechaLarga(record.fecha),
+        hora: horaCorta(record.hora),
+        ips: ips?.nombre ?? "",
+        direccion: ips?.direccion ?? "",
+        pruebas: record.servicio,
+        preparacion: indicaciones.join(". "),
+        enlace: `${sitio()}/app/${solicitante?.role === "particular" ? "particular" : "empresa"}/citas`,
+      })
+    : null;
+  const correoAlPaciente = isCancel || !!plantilla?.canales.includes("correo");
+
   const empleadoBody = isCancel
     ? `Tu cita del ${record.fecha} a las ${record.hora} en ${ips?.nombre} fue cancelada.`
-    : `Tienes una cita de evaluación médica ocupacional (${record.tipo_examen}) el ${record.fecha} a las ${record.hora} en ${ips?.nombre}${ips?.direccion ? `, ${ips.direccion}` : ""}. Pruebas: ${record.servicio}. Lleva tu documento de identidad.`;
+    : textoPaciente!;
+  const esParticular = solicitante?.role === "particular";
 
   const testEmail = Deno.env.get("RESEND_TEST_EMAIL");
   const realEmails = [
     { to: ipsUser?.email, html: renderHtml(ipsBody) },
     {
-      to: solUser?.email,
-      html: renderHtml(body, solicitante?.role === "particular" ? preparacion : ""),
+      to: esParticular && !correoAlPaciente ? null : solUser?.email,
+      html:
+        esParticular && textoPaciente
+          ? renderHtml(textoPaciente, preparacion)
+          : renderHtml(body, esParticular ? preparacion : ""),
     },
-    { to: correoEmpleado, html: renderHtml(empleadoBody, preparacion) },
+    { to: correoAlPaciente ? correoEmpleado : null, html: renderHtml(empleadoBody, preparacion) },
   ].filter((e): e is { to: string; html: string } => !!e.to);
   // In test mode every email (one per party) goes to RESEND_TEST_EMAIL; in production to real recipients
   const emails = testEmail ? realEmails.map((e) => ({ ...e, to: testEmail })) : realEmails;

@@ -50,6 +50,7 @@ import { iniciales } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MENU_CUENTA, type NavItem } from "@/lib/menus";
 import { useMenu } from "@/lib/hooks/useMenus";
+import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Role = Profile["role"];
@@ -201,6 +202,7 @@ function AppSidebar({ role, profileId }: { role: Role; profileId: string }) {
   // "Principal" sale de Menús por rol (lo configura el admin); "Cuenta" es fijo.
   const { opciones, cargando } = useMenu(role);
   const items = opciones.filter((o) => o.visible);
+  const { config } = useConfiguracion();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const currentPath = normalize(useRouterState({ select: (r) => r.location.pathname }));
@@ -300,9 +302,7 @@ function AppSidebar({ role, profileId }: { role: Role; profileId: string }) {
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-accent-foreground" aria-hidden />
             <div className="text-xs">
               <p className="font-semibold text-accent-foreground">Tu información está protegida</p>
-              <p className="mt-0.5 text-muted-foreground">
-                Solo las personas autorizadas pueden ver tus datos médicos.
-              </p>
+              <p className="mt-0.5 text-muted-foreground">{config.texto_privacidad}</p>
             </div>
           </div>
         </SidebarFooter>

@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   Percent,
   Receipt,
+  Settings2,
   ShieldCheck,
   UserRound,
   Users,
@@ -145,6 +146,7 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
       mensajes: true,
     },
     { to: "/app/admin/menus", title: "Menús por rol", descripcion: "", icon: ShieldCheck },
+    { to: "/app/admin/configuracion", title: "Configuración", descripcion: "", icon: Settings2 },
   ],
 };
 

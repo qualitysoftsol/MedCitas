@@ -6,6 +6,7 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useRouterState,
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import WhatsAppButton from "../components/WhatsAppButton";
@@ -14,6 +15,18 @@ import { StoreProvider } from "@/lib/store";
 import { AuthProvider } from "@/lib/auth-context";
 import { Toaster } from "@/components/ui/sonner";
 import { errorMessage } from "@/lib/utils";
+import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
+import { RUTAS_DE_PAGO, useWhatsAppOcultoPorPantalla } from "@/lib/whatsapp";
+
+/** Botón "Escríbenos": número, mensaje y si se oculta al pagar vienen de Configuración. */
+function WhatsAppFlotante() {
+  const { config } = useConfiguracion();
+  const ruta = useRouterState({ select: (r) => r.location.pathname });
+  const pedidoPorPantalla = useWhatsAppOcultoPorPantalla();
+  const enPago = pedidoPorPantalla || RUTAS_DE_PAGO.some((r) => ruta.startsWith(r));
+  if (config.whatsapp_ocultar_pago && enPago) return null;
+  return <WhatsAppButton phoneNumber={config.whatsapp_numero} message={config.whatsapp_mensaje} />;
+}
 
 function NotFoundComponent() {
   return (
@@ -107,7 +120,7 @@ function RootComponent() {
         <StoreProvider>
           <Outlet />
           <Toaster richColors position="top-center" />
-          <WhatsAppButton phoneNumber="573203744639" />
+          <WhatsAppFlotante />
         </StoreProvider>
       </AuthProvider>
     </QueryClientProvider>

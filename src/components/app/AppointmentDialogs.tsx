@@ -60,10 +60,17 @@ export function horasHasta(a: Pick<AppointmentWithNames, "fecha" | "hora">) {
   return (d.getTime() - Date.now()) / 3_600_000;
 }
 
-/** El particular puede cancelar una cita agendada hasta 12 horas antes (la base de datos aplica la misma regla). */
-export const HORAS_MIN_CANCELACION = 12;
-export function puedeCancelar(a: Pick<AppointmentWithNames, "estado" | "fecha" | "hora">) {
-  return a.estado === "agendada" && horasHasta(a) >= HORAS_MIN_CANCELACION;
+/**
+ * Horas antes de la cita hasta las que el particular puede cancelar. Cada cita
+ * guarda la regla vigente al crearla (migración 028); las anteriores usan 12.
+ * La base de datos aplica la misma regla.
+ */
+const horasCancelacion = (a: Pick<AppointmentWithNames, "horas_cancelacion">) =>
+  a.horas_cancelacion ?? 12;
+export function puedeCancelar(
+  a: Pick<AppointmentWithNames, "estado" | "fecha" | "hora" | "horas_cancelacion">,
+) {
+  return a.estado === "agendada" && horasHasta(a) >= horasCancelacion(a);
 }
 
 /** Botón para pagar una reserva pendiente: crea una nueva página de pago de Rapyd. */
@@ -223,7 +230,7 @@ export function AppointmentDetailDialog({
                 Llega 15 minutos antes y lleva tu documento de identidad.
                 {!puedeCancelar(a) &&
                   pago &&
-                  ` Ya no se puede cancelar: faltan menos de ${HORAS_MIN_CANCELACION} horas.`}
+                  ` Ya no se puede cancelar: faltan menos de ${horasCancelacion(a)} horas.`}
               </p>
             )}
             {a.estado === "pendiente_pago" && pago && (

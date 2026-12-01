@@ -149,7 +149,8 @@ function leerCsv(contenido: string): unknown[][] {
 
 export class ArchivoError extends Error {}
 
-export async function leerArchivo(file: File): Promise<ArchivoLeido> {
+/** `maxFilas`: máximo de empleados por archivo (Configuración → Agendamiento masivo). */
+export async function leerArchivo(file: File, maxFilas = Infinity): Promise<ArchivoLeido> {
   let filas: unknown[][];
   if (/\.xlsx$/i.test(file.name)) {
     try {
@@ -201,6 +202,10 @@ export async function leerArchivo(file: File): Promise<ArchivoLeido> {
   });
   if (leidas.length === 0)
     throw new ArchivoError("El archivo no tiene empleados debajo del encabezado.");
+  if (leidas.length > maxFilas)
+    throw new ArchivoError(
+      `El archivo tiene ${leidas.length} empleados y el máximo es ${maxFilas}. Divídelo en varios archivos.`,
+    );
 
   return {
     nombre: file.name,

@@ -140,7 +140,7 @@ function ResultadoPago() {
         icon={TimerOff}
         tone="neutral"
         titulo="La reserva venció"
-        texto="Pasaron más de 30 minutos sin confirmar el pago y el horario quedó libre. No se hizo ningún cobro."
+        texto="Se acabó el tiempo para confirmar el pago y el horario quedó libre. No se hizo ningún cobro."
       >
         <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
           <CalendarPlus /> Elegir otro horario

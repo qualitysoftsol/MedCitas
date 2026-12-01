@@ -112,6 +112,7 @@ import {
 import { EmpleadoForm } from "@/components/empresa/EmpleadoForm";
 import { CargoForm } from "@/components/empresa/CargoForm";
 import { cn } from "@/lib/utils";
+import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
 
 export const Route = createFileRoute("/app/empresa/solicitar")({
   component: EmpresaSolicitar,
@@ -189,7 +190,13 @@ function EmpresaSolicitar() {
   const [verTodas, setVerTodas] = useState(false);
   const [desde, setDesde] = useState("");
   const [primerTurno, setPrimerTurno] = useState("");
-  const [maxDia, setMaxDia] = useState(6);
+  const { config } = useConfiguracion();
+  // Valor inicial de Configuración hasta que la empresa elija otro.
+  const [maxDiaElegido, setMaxDia] = useState<number | null>(null);
+  const maxDia = maxDiaElegido ?? config.empleados_por_dia;
+  const opcionesMaxDia = [...new Set([...MAX_POR_DIA, config.empleados_por_dia])].sort(
+    (a, b) => a - b,
+  );
   const [orden, setOrden] = useState<Orden>("archivo");
   const [manual, setManual] = useState<Record<string, string>>({});
   const [moviendo, setMoviendo] = useState<string | null>(null);
@@ -478,7 +485,7 @@ function EmpresaSolicitar() {
     setLeyendo(true);
     setArchivoError(null);
     try {
-      const leido = await leerArchivo(file);
+      const leido = await leerArchivo(file, config.max_filas_archivo);
       setArchivo(leido);
       setQuitadas(new Set());
       setMapeo({});
@@ -1153,7 +1160,7 @@ function EmpresaSolicitar() {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {MAX_POR_DIA.map((n) => (
+                              {opcionesMaxDia.map((n) => (
                                 <SelectItem key={n} value={String(n)}>
                                   {n} empleados
                                 </SelectItem>

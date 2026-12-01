@@ -65,6 +65,8 @@ import {
   PasoNav,
 } from "@/components/evaluacion/Piezas";
 import { cn } from "@/lib/utils";
+import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
+import { useOcultarWhatsApp } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/app/particular/solicitar")({
   component: ParticularSolicitar,
@@ -105,6 +107,9 @@ function ParticularSolicitar() {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const [step, setStep] = useState(1);
+  const { config } = useConfiguracion();
+  // Paso 4 = "Confirmar y pagar".
+  useOcultarWhatsApp(step === TOTAL);
   const [maxStep, setMaxStep] = useState(1);
   const [codigo, setCodigo] = useState("");
   const [datos, setDatos] = useState<DatosEvaluacion>({});
@@ -246,7 +251,7 @@ function ParticularSolicitar() {
     setMaxStep(2);
   };
 
-  // Aparta el horario 30 minutos y lleva a la página de pago de Rapyd.
+  // Aparta el horario (minutos de Configuración) y lleva a la página de pago de Rapyd.
   // La confirmación se muestra al volver, en /app/particular/pago.
   const pagar = () => {
     setTouched4(true);
@@ -315,7 +320,7 @@ function ParticularSolicitar() {
       <PageHeader
         icon={CalendarPlus}
         title="Solicitar cita"
-        description="Agenda tu evaluación médica ocupacional en 4 pasos. Puedes volver atrás cuando quieras."
+        description={config.subtitulo_solicitar}
       />
       <Stepper
         steps={STEPS}
@@ -686,7 +691,8 @@ function ParticularSolicitar() {
                     aria-invalid={touched4 && !aceptaCancelacion}
                   />
                   <span>
-                    Entiendo que puedo cancelar con reembolso total hasta 12 horas antes de la cita.
+                    Entiendo que puedo cancelar con reembolso total hasta {config.horas_cancelacion}{" "}
+                    horas antes de la cita.
                   </span>
                 </label>
                 {touched4 && !canNext[4] && (
@@ -698,8 +704,8 @@ function ParticularSolicitar() {
 
               <p className="flex items-start gap-2 rounded-lg bg-info-soft px-3 py-2 text-[13px] text-info-foreground">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> Al pagar te llevamos a la
-                página segura de pago. Apartamos el horario por 30 minutos; la cita queda confirmada
-                cuando se apruebe el pago.
+                página segura de pago. Apartamos el horario por {config.minutos_reserva} minutos; la
+                cita queda confirmada cuando se apruebe el pago.
               </p>
               {bookError && (
                 <p

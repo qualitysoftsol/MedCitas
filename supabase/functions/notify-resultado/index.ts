@@ -1,5 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  cargarPlantilla,
+  enviarCorreo,
+  escapar,
+  htmlCorreo,
+  rellenar,
+  sitio,
+} from "../_shared/plantillas.ts";
 
 serve(async (req) => {
   const payload = await req.json();
@@ -25,32 +33,30 @@ serve(async (req) => {
         ? "Apto con restricciones"
         : "No apto";
 
-  const html = `
-    <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-      <h2 style="color:#0891b2">MedCitas — Resultado disponible</h2>
-      <p>${ips?.nombre} ha cargado el resultado del examen de <strong>${record.empleado_nombre}</strong>.</p>
+  // Texto de la plantilla "Resultado disponible" (Configuración) + aptitud y diagnóstico.
+  const { data: solicitante } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", record.solicitante_id)
+    .single();
+  const plantilla = await cargarPlantilla(supabase, "resultado_disponible");
+  const enlace = `${sitio()}/app/${solicitante?.role === "particular" ? "particular" : "empresa"}/resultados`;
+  const texto = rellenar(plantilla.texto, {
+    paciente: record.empleado_nombre,
+    ips: ips?.nombre ?? "La IPS",
+    enlace,
+  });
+  const extra = `
       <p>Aptitud: <strong>${aptoLabel}</strong></p>
-      <p>Diagnóstico: ${record.diagnostico}</p>
-      <a href="${Deno.env.get("SITE_URL") ?? "https://medcitas.co"}" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#0891b2;color:white;border-radius:6px;text-decoration:none">
-        Ver resultado completo
-      </a>
-    </div>
-  `;
+      <p>Diagnóstico: ${escapar(record.diagnostico ?? "")}</p>`;
 
-  if (solUser?.email) {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "MedCitas <notificaciones@tudominio.co>",
-        to: solUser.email,
-        subject: `Resultado disponible — ${record.empleado_nombre}`,
-        html,
-      }),
-    });
+  if (solUser?.email && plantilla.canales.includes("correo")) {
+    await enviarCorreo(
+      solUser.email,
+      `Resultado disponible — ${record.empleado_nombre}`,
+      htmlCorreo(texto, extra, "Ver resultado completo", enlace),
+      "notify-resultado",
+    );
   }
 
   // Insert in-app notification for solicitante

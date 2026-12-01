@@ -90,6 +90,10 @@ export type Database = {
           /** Empresas: empleado del directorio y si se le avisa por correo (migración 022). */
           empleado_id: string | null;
           avisar_empleado: boolean;
+          /** Horas antes de la cita hasta las que el particular puede cancelar, vigentes al crearla (migración 028). null = 12. */
+          horas_cancelacion: number | null;
+          /** Cuándo se envió el recordatorio de 24 h (migración 028). */
+          recordatorio_enviado_at: string | null;
           created_at: string;
         };
         // Se crean con las funciones agendar_cita_empresa, agendar_lote_empresa y crear_cita_interna.
@@ -208,6 +212,42 @@ export type Database = {
         Row: { ips_id: string; servicio_id: string; precio: number; updated_at: string };
         Insert: { ips_id: string; servicio_id: string; precio: number; updated_at?: string };
         Update: Partial<{ precio: number; updated_at: string }>;
+      };
+      configuracion: {
+        // Migración 028: una sola fila (id = true) con reglas y textos editables.
+        Row: {
+          id: boolean;
+          minutos_reserva: number;
+          horas_cancelacion: number;
+          max_filas_archivo: number;
+          empleados_por_dia: number;
+          whatsapp_numero: string;
+          whatsapp_mensaje: string;
+          whatsapp_ocultar_pago: boolean;
+          texto_privacidad: string;
+          subtitulo_solicitar: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: never;
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["configuracion"]["Row"],
+            "id" | "updated_at" | "updated_by"
+          >
+        >;
+      };
+      plantillas_mensaje: {
+        // Migración 028: texto y canales de los mensajes a pacientes y empresas.
+        Row: {
+          clave: ClavePlantilla;
+          texto: string;
+          canales: CanalMensaje[];
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: never;
+        Update: { texto?: string; canales?: CanalMensaje[] };
       };
       menus_rol: {
         // Migración 027: cambios del admin al menú lateral de cada rol.
@@ -417,6 +457,12 @@ export type LineaServicio = Database["public"]["Tables"]["lineas_servicio"]["Row
 export type TipoEvaluacion = Database["public"]["Tables"]["tipos_evaluacion"]["Row"];
 
 export type TipoServicio = "evaluacion_medica" | "prueba_complementaria" | "imagen" | "terapia";
+
+export type ClavePlantilla =
+  "cita_confirmada" | "recordatorio_24h" | "resultado_disponible" | "factura_emitida";
+export type CanalMensaje = "whatsapp" | "sms" | "correo";
+export type Configuracion = Database["public"]["Tables"]["configuracion"]["Row"];
+export type PlantillaMensaje = Database["public"]["Tables"]["plantillas_mensaje"]["Row"];
 
 /** Servicio con sus líneas (useServicios). */
 export type Servicio = Database["public"]["Tables"]["servicios"]["Row"] & {
