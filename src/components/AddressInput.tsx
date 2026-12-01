@@ -20,7 +20,7 @@ export function AddressInput({
   const [suggestions, setSuggestions] = useState<Array<{ text: string; placeId: string }>>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const tokenRef = useRef<any>(null);
+  const tokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function AddressInput({
         setLoading(true);
         await loadGoogleMaps();
         const { AutocompleteSuggestion, AutocompleteSessionToken } =
-          (await window.google.maps.importLibrary("places")) as any;
+          (await google.maps.importLibrary("places")) as google.maps.PlacesLibrary;
         tokenRef.current = tokenRef.current ?? new AutocompleteSessionToken();
         const { suggestions: res } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
           input: city ? `${input}, ${city}, Colombia` : `${input}, Colombia`,
@@ -50,11 +50,11 @@ export function AddressInput({
         });
         const list = (res ?? [])
           .slice(0, 5)
-          .map((s: any) => ({
+          .map((s) => ({
             text: s.placePrediction?.text?.toString() ?? "",
             placeId: s.placePrediction?.placeId ?? "",
           }))
-          .filter((s: any) => s.placeId);
+          .filter((s) => s.placeId);
         setSuggestions(list);
         setOpen(list.length > 0);
       } catch {
@@ -71,7 +71,7 @@ export function AddressInput({
     onChange(s.text);
     try {
       await loadGoogleMaps();
-      const { Place } = (await window.google.maps.importLibrary("places")) as any;
+      const { Place } = (await google.maps.importLibrary("places")) as google.maps.PlacesLibrary;
       const place = new Place({ id: s.placeId });
       await place.fetchFields({ fields: ["location", "formattedAddress"] });
       const loc = place.location;

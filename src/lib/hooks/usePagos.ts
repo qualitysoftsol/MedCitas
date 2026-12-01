@@ -107,8 +107,8 @@ export function usePagosDeCitas(enabled: boolean) {
           "id, appointment_id, estado, monto, expira_at, metodo, reembolsos(estado, motivo, detalle)",
         );
       if (error) throw error;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return new Map(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (data as any[]).map((p) => [
           p.appointment_id as string,
           { ...p, reembolso: p.reembolsos?.[0] ?? p.reembolsos ?? null } as PagoDeCita,

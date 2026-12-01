@@ -218,7 +218,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE);
       if (raw) setState(JSON.parse(raw));
-    } catch {}
+    } catch {
+      // Storage unavailable or corrupted: keep the default state.
+    }
     setHydrated(true);
   }, []);
 

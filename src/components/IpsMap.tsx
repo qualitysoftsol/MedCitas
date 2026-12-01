@@ -9,7 +9,7 @@ const ORIGIN = "#e11d48";
 
 declare global {
   interface Window {
-    google?: any;
+    google?: typeof google;
     __medMapsCbs?: Array<() => void>;
     __medMapsInit?: () => void;
   }
@@ -55,7 +55,7 @@ export interface MapMarker {
 function markerIcon(selected: boolean) {
   if (!selected) return null;
   return {
-    path: window.google.maps.SymbolPath.CIRCLE,
+    path: google.maps.SymbolPath.CIRCLE,
     scale: 10,
     fillColor: "#0891b2",
     fillOpacity: 1,
@@ -84,9 +84,9 @@ export function IpsMap({
   label?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const markersRef = useRef<Map<string, any>>(new Map());
-  const originRef = useRef<any>(null);
+  const mapRef = useRef<google.maps.Map | null>(null);
+  const markersRef = useRef<Map<string, google.maps.Marker>>(new Map());
+  const originRef = useRef<google.maps.Marker | null>(null);
   const boundsKeyRef = useRef<string>("");
   const [ready, setReady] = useState(false);
   const onSelectRef = useRef(onSelect);
@@ -98,7 +98,7 @@ export function IpsMap({
     loadGoogleMaps()
       .then(() => {
         if (cancelled || !ref.current) return;
-        mapRef.current = new window.google.maps.Map(ref.current, {
+        mapRef.current = new google.maps.Map(ref.current, {
           center,
           zoom: 12,
           mapTypeControl: false,
@@ -107,8 +107,8 @@ export function IpsMap({
           clickableIcons: false,
         });
         if (onMapClick) {
-          mapRef.current.addListener("click", (e: any) => {
-            onMapClick(e.latLng.lat(), e.latLng.lng());
+          mapRef.current.addListener("click", (e: google.maps.MapMouseEvent) => {
+            if (e.latLng) onMapClick(e.latLng.lat(), e.latLng.lng());
           });
         }
         setReady(true);
@@ -135,11 +135,7 @@ export function IpsMap({
     markers.forEach((m) => {
       let mk = current.get(m.id);
       if (!mk) {
-        mk = new window.google.maps.Marker({
-          position: { lat: m.lat, lng: m.lng },
-          map,
-          title: m.title,
-        });
+        mk = new google.maps.Marker({ position: { lat: m.lat, lng: m.lng }, map, title: m.title });
         mk.addListener("click", () => onSelectRef.current?.(m.id));
         current.set(m.id, mk);
       }
@@ -157,13 +153,13 @@ export function IpsMap({
       originRef.current = null;
     }
     if (origin) {
-      originRef.current = new window.google.maps.Marker({
+      originRef.current = new google.maps.Marker({
         position: origin,
         map,
         title: "Tu ubicación",
         zIndex: 999,
         icon: {
-          path: window.google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+          path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
           scale: 6,
           fillColor: ORIGIN,
           fillOpacity: 1,
@@ -178,7 +174,7 @@ export function IpsMap({
     if (boundsKey !== boundsKeyRef.current) {
       boundsKeyRef.current = boundsKey;
       if (markers.length > 0) {
-        const bounds = new window.google.maps.LatLngBounds();
+        const bounds = new google.maps.LatLngBounds();
         markers.forEach((m) => bounds.extend({ lat: m.lat, lng: m.lng }));
         bounds.extend(origin ?? center);
         map.fitBounds(bounds, 60);

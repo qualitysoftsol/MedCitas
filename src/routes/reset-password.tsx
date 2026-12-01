@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Stethoscope } from "lucide-react";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/utils";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -57,8 +58,8 @@ function ResetPasswordPage() {
       await logout();
       toast.success("Contraseña actualizada. Inicia sesión con la nueva.");
       navigate({ to: "/auth" });
-    } catch (err: any) {
-      toast.error(err.message ?? "No se pudo actualizar la contraseña");
+    } catch (err) {
+      toast.error(errorMessage(err) ?? "No se pudo actualizar la contraseña");
     } finally {
       setSaving(false);
     }

@@ -87,7 +87,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ciudad: data.ciudad ?? null,
           lat: data.lat ?? null,
           lng: data.lng ?? null,
-          servicios: data.servicios ?? null,
+          // Omitir la clave cuando no hay servicios: un `null` llega al trigger
+          // handle_new_user como jsonb 'null' y rompe el registro.
+          ...(data.servicios?.length ? { servicios: data.servicios } : {}),
         },
       },
     });

@@ -18,7 +18,7 @@ export function IpsFotosSection({ ipsId }: { ipsId: string }) {
       { ipsId, file, orden: fotos.length },
       {
         onSuccess: () => toast.success("Foto subida"),
-        onError: (err: any) => toast.error(err.message),
+        onError: (err) => toast.error(err.message),
       },
     );
     e.target.value = "";

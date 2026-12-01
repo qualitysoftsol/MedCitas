@@ -9,48 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PoliticaDatosRouteImport } from './routes/politica-datos'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PoliticaDatosRouteImport } from './routes/politica-datos'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppPerfilRouteImport } from './routes/app.perfil'
-import { Route as AppParticularIndexRouteImport } from './routes/app.particular.index'
 import { Route as AppAdminIndexRouteImport } from './routes/app.admin.index'
-import { Route as AppParticularSolicitarRouteImport } from './routes/app.particular.solicitar'
-import { Route as AppParticularResultadosRouteImport } from './routes/app.particular.resultados'
-import { Route as AppParticularPagoRouteImport } from './routes/app.particular.pago'
-import { Route as AppParticularCitasRouteImport } from './routes/app.particular.citas'
-import { Route as AppIpsResultadosRouteImport } from './routes/app.ips.resultados'
-import { Route as AppIpsMensajesRouteImport } from './routes/app.ips.mensajes'
-import { Route as AppIpsCitasRouteImport } from './routes/app.ips.citas'
-import { Route as AppIpsCalendarioRouteImport } from './routes/app.ips.calendario'
-import { Route as AppEmpresaSolicitarRouteImport } from './routes/app.empresa.solicitar'
-import { Route as AppEmpresaResultadosRouteImport } from './routes/app.empresa.resultados'
-import { Route as AppEmpresaFacturasRouteImport } from './routes/app.empresa.facturas'
-import { Route as AppEmpresaEmpleadosRouteImport } from './routes/app.empresa.empleados'
-import { Route as AppEmpresaCitasRouteImport } from './routes/app.empresa.citas'
-import { Route as AppEmpresaCargosRouteImport } from './routes/app.empresa.cargos'
-import { Route as AppAdminRegistrarRouteImport } from './routes/app.admin.registrar'
-import { Route as AppAdminMenusRouteImport } from './routes/app.admin.menus'
-import { Route as AppAdminMensajesRouteImport } from './routes/app.admin.mensajes'
-import { Route as AppAdminFacturacionRouteImport } from './routes/app.admin.facturacion'
-import { Route as AppAdminComisionesRouteImport } from './routes/app.admin.comisiones'
 import { Route as AppAdminCatalogosRouteImport } from './routes/app.admin.catalogos'
+import { Route as AppAdminComisionesRouteImport } from './routes/app.admin.comisiones'
+import { Route as AppAdminFacturacionRouteImport } from './routes/app.admin.facturacion'
+import { Route as AppAdminMensajesRouteImport } from './routes/app.admin.mensajes'
+import { Route as AppAdminMenusRouteImport } from './routes/app.admin.menus'
+import { Route as AppAdminRegistrarRouteImport } from './routes/app.admin.registrar'
+import { Route as AppEmpresaCargosRouteImport } from './routes/app.empresa.cargos'
+import { Route as AppEmpresaCitasRouteImport } from './routes/app.empresa.citas'
+import { Route as AppEmpresaEmpleadosRouteImport } from './routes/app.empresa.empleados'
+import { Route as AppEmpresaFacturasRouteImport } from './routes/app.empresa.facturas'
+import { Route as AppEmpresaResultadosRouteImport } from './routes/app.empresa.resultados'
+import { Route as AppEmpresaSolicitarRouteImport } from './routes/app.empresa.solicitar'
+import { Route as AppIpsCalendarioRouteImport } from './routes/app.ips.calendario'
+import { Route as AppIpsCitasRouteImport } from './routes/app.ips.citas'
+import { Route as AppIpsMensajesRouteImport } from './routes/app.ips.mensajes'
+import { Route as AppIpsResultadosRouteImport } from './routes/app.ips.resultados'
+import { Route as AppParticularIndexRouteImport } from './routes/app.particular.index'
+import { Route as AppParticularCitasRouteImport } from './routes/app.particular.citas'
+import { Route as AppParticularPagoRouteImport } from './routes/app.particular.pago'
+import { Route as AppParticularResultadosRouteImport } from './routes/app.particular.resultados'
+import { Route as AppParticularSolicitarRouteImport } from './routes/app.particular.solicitar'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PoliticaDatosRoute = PoliticaDatosRouteImport.update({
-  id: '/politica-datos',
-  path: '/politica-datos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -58,9 +48,19 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaDatosRoute = PoliticaDatosRouteImport.update({
+  id: '/politica-datos',
+  path: '/politica-datos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppPerfilRoute = AppPerfilRouteImport.update({
@@ -68,104 +68,14 @@ const AppPerfilRoute = AppPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AppRoute,
 } as any)
-const AppParticularIndexRoute = AppParticularIndexRouteImport.update({
-  id: '/particular/',
-  path: '/particular/',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppParticularSolicitarRoute = AppParticularSolicitarRouteImport.update({
-  id: '/particular/solicitar',
-  path: '/particular/solicitar',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppParticularResultadosRoute = AppParticularResultadosRouteImport.update({
-  id: '/particular/resultados',
-  path: '/particular/resultados',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppParticularPagoRoute = AppParticularPagoRouteImport.update({
-  id: '/particular/pago',
-  path: '/particular/pago',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppParticularCitasRoute = AppParticularCitasRouteImport.update({
-  id: '/particular/citas',
-  path: '/particular/citas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIpsResultadosRoute = AppIpsResultadosRouteImport.update({
-  id: '/ips/resultados',
-  path: '/ips/resultados',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIpsMensajesRoute = AppIpsMensajesRouteImport.update({
-  id: '/ips/mensajes',
-  path: '/ips/mensajes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIpsCitasRoute = AppIpsCitasRouteImport.update({
-  id: '/ips/citas',
-  path: '/ips/citas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppIpsCalendarioRoute = AppIpsCalendarioRouteImport.update({
-  id: '/ips/calendario',
-  path: '/ips/calendario',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaSolicitarRoute = AppEmpresaSolicitarRouteImport.update({
-  id: '/empresa/solicitar',
-  path: '/empresa/solicitar',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaResultadosRoute = AppEmpresaResultadosRouteImport.update({
-  id: '/empresa/resultados',
-  path: '/empresa/resultados',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaFacturasRoute = AppEmpresaFacturasRouteImport.update({
-  id: '/empresa/facturas',
-  path: '/empresa/facturas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaEmpleadosRoute = AppEmpresaEmpleadosRouteImport.update({
-  id: '/empresa/empleados',
-  path: '/empresa/empleados',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaCitasRoute = AppEmpresaCitasRouteImport.update({
-  id: '/empresa/citas',
-  path: '/empresa/citas',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmpresaCargosRoute = AppEmpresaCargosRouteImport.update({
-  id: '/empresa/cargos',
-  path: '/empresa/cargos',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminRegistrarRoute = AppAdminRegistrarRouteImport.update({
-  id: '/admin/registrar',
-  path: '/admin/registrar',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminMenusRoute = AppAdminMenusRouteImport.update({
-  id: '/admin/menus',
-  path: '/admin/menus',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminMensajesRoute = AppAdminMensajesRouteImport.update({
-  id: '/admin/mensajes',
-  path: '/admin/mensajes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminFacturacionRoute = AppAdminFacturacionRouteImport.update({
-  id: '/admin/facturacion',
-  path: '/admin/facturacion',
+const AppAdminCatalogosRoute = AppAdminCatalogosRouteImport.update({
+  id: '/admin/catalogos',
+  path: '/admin/catalogos',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminComisionesRoute = AppAdminComisionesRouteImport.update({
@@ -173,9 +83,99 @@ const AppAdminComisionesRoute = AppAdminComisionesRouteImport.update({
   path: '/admin/comisiones',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminCatalogosRoute = AppAdminCatalogosRouteImport.update({
-  id: '/admin/catalogos',
-  path: '/admin/catalogos',
+const AppAdminFacturacionRoute = AppAdminFacturacionRouteImport.update({
+  id: '/admin/facturacion',
+  path: '/admin/facturacion',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminMensajesRoute = AppAdminMensajesRouteImport.update({
+  id: '/admin/mensajes',
+  path: '/admin/mensajes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminMenusRoute = AppAdminMenusRouteImport.update({
+  id: '/admin/menus',
+  path: '/admin/menus',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRegistrarRoute = AppAdminRegistrarRouteImport.update({
+  id: '/admin/registrar',
+  path: '/admin/registrar',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaCargosRoute = AppEmpresaCargosRouteImport.update({
+  id: '/empresa/cargos',
+  path: '/empresa/cargos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaCitasRoute = AppEmpresaCitasRouteImport.update({
+  id: '/empresa/citas',
+  path: '/empresa/citas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaEmpleadosRoute = AppEmpresaEmpleadosRouteImport.update({
+  id: '/empresa/empleados',
+  path: '/empresa/empleados',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaFacturasRoute = AppEmpresaFacturasRouteImport.update({
+  id: '/empresa/facturas',
+  path: '/empresa/facturas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaResultadosRoute = AppEmpresaResultadosRouteImport.update({
+  id: '/empresa/resultados',
+  path: '/empresa/resultados',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEmpresaSolicitarRoute = AppEmpresaSolicitarRouteImport.update({
+  id: '/empresa/solicitar',
+  path: '/empresa/solicitar',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIpsCalendarioRoute = AppIpsCalendarioRouteImport.update({
+  id: '/ips/calendario',
+  path: '/ips/calendario',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIpsCitasRoute = AppIpsCitasRouteImport.update({
+  id: '/ips/citas',
+  path: '/ips/citas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIpsMensajesRoute = AppIpsMensajesRouteImport.update({
+  id: '/ips/mensajes',
+  path: '/ips/mensajes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIpsResultadosRoute = AppIpsResultadosRouteImport.update({
+  id: '/ips/resultados',
+  path: '/ips/resultados',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppParticularIndexRoute = AppParticularIndexRouteImport.update({
+  id: '/particular/',
+  path: '/particular/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppParticularCitasRoute = AppParticularCitasRouteImport.update({
+  id: '/particular/citas',
+  path: '/particular/citas',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppParticularPagoRoute = AppParticularPagoRouteImport.update({
+  id: '/particular/pago',
+  path: '/particular/pago',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppParticularResultadosRoute = AppParticularResultadosRouteImport.update({
+  id: '/particular/resultados',
+  path: '/particular/resultados',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppParticularSolicitarRoute = AppParticularSolicitarRouteImport.update({
+  id: '/particular/solicitar',
+  path: '/particular/solicitar',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -373,25 +373,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/politica-datos': {
-      id: '/politica-datos'
-      path: '/politica-datos'
-      fullPath: '/politica-datos'
-      preLoaderRoute: typeof PoliticaDatosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -401,11 +387,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-datos': {
+      id: '/politica-datos'
+      path: '/politica-datos'
+      fullPath: '/politica-datos'
+      preLoaderRoute: typeof PoliticaDatosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/perfil': {
@@ -415,13 +415,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPerfilRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/particular/': {
-      id: '/app/particular/'
-      path: '/particular'
-      fullPath: '/app/particular/'
-      preLoaderRoute: typeof AppParticularIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/admin/': {
       id: '/app/admin/'
       path: '/admin'
@@ -429,130 +422,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/particular/solicitar': {
-      id: '/app/particular/solicitar'
-      path: '/particular/solicitar'
-      fullPath: '/app/particular/solicitar'
-      preLoaderRoute: typeof AppParticularSolicitarRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/particular/resultados': {
-      id: '/app/particular/resultados'
-      path: '/particular/resultados'
-      fullPath: '/app/particular/resultados'
-      preLoaderRoute: typeof AppParticularResultadosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/particular/pago': {
-      id: '/app/particular/pago'
-      path: '/particular/pago'
-      fullPath: '/app/particular/pago'
-      preLoaderRoute: typeof AppParticularPagoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/particular/citas': {
-      id: '/app/particular/citas'
-      path: '/particular/citas'
-      fullPath: '/app/particular/citas'
-      preLoaderRoute: typeof AppParticularCitasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/ips/resultados': {
-      id: '/app/ips/resultados'
-      path: '/ips/resultados'
-      fullPath: '/app/ips/resultados'
-      preLoaderRoute: typeof AppIpsResultadosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/ips/mensajes': {
-      id: '/app/ips/mensajes'
-      path: '/ips/mensajes'
-      fullPath: '/app/ips/mensajes'
-      preLoaderRoute: typeof AppIpsMensajesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/ips/citas': {
-      id: '/app/ips/citas'
-      path: '/ips/citas'
-      fullPath: '/app/ips/citas'
-      preLoaderRoute: typeof AppIpsCitasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/ips/calendario': {
-      id: '/app/ips/calendario'
-      path: '/ips/calendario'
-      fullPath: '/app/ips/calendario'
-      preLoaderRoute: typeof AppIpsCalendarioRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/solicitar': {
-      id: '/app/empresa/solicitar'
-      path: '/empresa/solicitar'
-      fullPath: '/app/empresa/solicitar'
-      preLoaderRoute: typeof AppEmpresaSolicitarRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/resultados': {
-      id: '/app/empresa/resultados'
-      path: '/empresa/resultados'
-      fullPath: '/app/empresa/resultados'
-      preLoaderRoute: typeof AppEmpresaResultadosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/facturas': {
-      id: '/app/empresa/facturas'
-      path: '/empresa/facturas'
-      fullPath: '/app/empresa/facturas'
-      preLoaderRoute: typeof AppEmpresaFacturasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/empleados': {
-      id: '/app/empresa/empleados'
-      path: '/empresa/empleados'
-      fullPath: '/app/empresa/empleados'
-      preLoaderRoute: typeof AppEmpresaEmpleadosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/citas': {
-      id: '/app/empresa/citas'
-      path: '/empresa/citas'
-      fullPath: '/app/empresa/citas'
-      preLoaderRoute: typeof AppEmpresaCitasRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/empresa/cargos': {
-      id: '/app/empresa/cargos'
-      path: '/empresa/cargos'
-      fullPath: '/app/empresa/cargos'
-      preLoaderRoute: typeof AppEmpresaCargosRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/registrar': {
-      id: '/app/admin/registrar'
-      path: '/admin/registrar'
-      fullPath: '/app/admin/registrar'
-      preLoaderRoute: typeof AppAdminRegistrarRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/menus': {
-      id: '/app/admin/menus'
-      path: '/admin/menus'
-      fullPath: '/app/admin/menus'
-      preLoaderRoute: typeof AppAdminMenusRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/mensajes': {
-      id: '/app/admin/mensajes'
-      path: '/admin/mensajes'
-      fullPath: '/app/admin/mensajes'
-      preLoaderRoute: typeof AppAdminMensajesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/facturacion': {
-      id: '/app/admin/facturacion'
-      path: '/admin/facturacion'
-      fullPath: '/app/admin/facturacion'
-      preLoaderRoute: typeof AppAdminFacturacionRouteImport
+    '/app/admin/catalogos': {
+      id: '/app/admin/catalogos'
+      path: '/admin/catalogos'
+      fullPath: '/app/admin/catalogos'
+      preLoaderRoute: typeof AppAdminCatalogosRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/comisiones': {
@@ -562,11 +436,137 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminComisionesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/catalogos': {
-      id: '/app/admin/catalogos'
-      path: '/admin/catalogos'
-      fullPath: '/app/admin/catalogos'
-      preLoaderRoute: typeof AppAdminCatalogosRouteImport
+    '/app/admin/facturacion': {
+      id: '/app/admin/facturacion'
+      path: '/admin/facturacion'
+      fullPath: '/app/admin/facturacion'
+      preLoaderRoute: typeof AppAdminFacturacionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/mensajes': {
+      id: '/app/admin/mensajes'
+      path: '/admin/mensajes'
+      fullPath: '/app/admin/mensajes'
+      preLoaderRoute: typeof AppAdminMensajesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/menus': {
+      id: '/app/admin/menus'
+      path: '/admin/menus'
+      fullPath: '/app/admin/menus'
+      preLoaderRoute: typeof AppAdminMenusRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/registrar': {
+      id: '/app/admin/registrar'
+      path: '/admin/registrar'
+      fullPath: '/app/admin/registrar'
+      preLoaderRoute: typeof AppAdminRegistrarRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/cargos': {
+      id: '/app/empresa/cargos'
+      path: '/empresa/cargos'
+      fullPath: '/app/empresa/cargos'
+      preLoaderRoute: typeof AppEmpresaCargosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/citas': {
+      id: '/app/empresa/citas'
+      path: '/empresa/citas'
+      fullPath: '/app/empresa/citas'
+      preLoaderRoute: typeof AppEmpresaCitasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/empleados': {
+      id: '/app/empresa/empleados'
+      path: '/empresa/empleados'
+      fullPath: '/app/empresa/empleados'
+      preLoaderRoute: typeof AppEmpresaEmpleadosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/facturas': {
+      id: '/app/empresa/facturas'
+      path: '/empresa/facturas'
+      fullPath: '/app/empresa/facturas'
+      preLoaderRoute: typeof AppEmpresaFacturasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/resultados': {
+      id: '/app/empresa/resultados'
+      path: '/empresa/resultados'
+      fullPath: '/app/empresa/resultados'
+      preLoaderRoute: typeof AppEmpresaResultadosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/empresa/solicitar': {
+      id: '/app/empresa/solicitar'
+      path: '/empresa/solicitar'
+      fullPath: '/app/empresa/solicitar'
+      preLoaderRoute: typeof AppEmpresaSolicitarRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ips/calendario': {
+      id: '/app/ips/calendario'
+      path: '/ips/calendario'
+      fullPath: '/app/ips/calendario'
+      preLoaderRoute: typeof AppIpsCalendarioRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ips/citas': {
+      id: '/app/ips/citas'
+      path: '/ips/citas'
+      fullPath: '/app/ips/citas'
+      preLoaderRoute: typeof AppIpsCitasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ips/mensajes': {
+      id: '/app/ips/mensajes'
+      path: '/ips/mensajes'
+      fullPath: '/app/ips/mensajes'
+      preLoaderRoute: typeof AppIpsMensajesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ips/resultados': {
+      id: '/app/ips/resultados'
+      path: '/ips/resultados'
+      fullPath: '/app/ips/resultados'
+      preLoaderRoute: typeof AppIpsResultadosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/particular/': {
+      id: '/app/particular/'
+      path: '/particular'
+      fullPath: '/app/particular/'
+      preLoaderRoute: typeof AppParticularIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/particular/citas': {
+      id: '/app/particular/citas'
+      path: '/particular/citas'
+      fullPath: '/app/particular/citas'
+      preLoaderRoute: typeof AppParticularCitasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/particular/pago': {
+      id: '/app/particular/pago'
+      path: '/particular/pago'
+      fullPath: '/app/particular/pago'
+      preLoaderRoute: typeof AppParticularPagoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/particular/resultados': {
+      id: '/app/particular/resultados'
+      path: '/particular/resultados'
+      fullPath: '/app/particular/resultados'
+      preLoaderRoute: typeof AppParticularResultadosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/particular/solicitar': {
+      id: '/app/particular/solicitar'
+      path: '/particular/solicitar'
+      fullPath: '/app/particular/solicitar'
+      preLoaderRoute: typeof AppParticularSolicitarRouteImport
       parentRoute: typeof AppRoute
     }
   }

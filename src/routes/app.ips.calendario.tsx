@@ -165,9 +165,9 @@ function IpsCalendario() {
         toast.success("Horario eliminado");
         setEliminando(null);
       },
-      onError: (err: any) => {
+      onError: (err) => {
         if (err instanceof SlotTakenError) toast.error(err.message);
-        else if (err?.code === "23503")
+        else if ("code" in err && err.code === "23503")
           toast.error("No se puede eliminar", {
             description: "Este horario tiene citas canceladas en su historial. Puedes editarlo.",
           });

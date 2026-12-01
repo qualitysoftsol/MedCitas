@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Stethoscope } from "lucide-react";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -67,8 +68,8 @@ function AuthPage() {
     try {
       await login(lEmail.trim(), lPass);
       navigate({ to: "/" });
-    } catch (err: any) {
-      toast.error(err.message ?? "Credenciales inválidas");
+    } catch (err) {
+      toast.error(errorMessage(err) ?? "Credenciales inválidas");
     }
   };
 
@@ -127,8 +128,8 @@ function AuthPage() {
           : {}),
       });
       toast.success("Cuenta creada. Revisa tu email para confirmar.");
-    } catch (err: any) {
-      toast.error(err.message ?? "Error al registrar");
+    } catch (err) {
+      toast.error(errorMessage(err) ?? "Error al registrar");
     }
   };
 

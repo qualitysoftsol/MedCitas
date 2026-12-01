@@ -156,7 +156,7 @@ function IpsCitas() {
                                 { id: a.id, slotId: a.slot_id },
                                 {
                                   onSuccess: () => toast.success("Cita cancelada"),
-                                  onError: (err: any) => toast.error(err.message),
+                                  onError: (err) => toast.error(err.message),
                                 },
                               );
                             }}

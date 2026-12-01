@@ -37,6 +37,7 @@ export function useUploadFoto() {
         data: { publicUrl },
       } = supabase.storage.from("ips-fotos").getPublicUrl(path);
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error: dbError } = await (supabase.from("ips_fotos") as any).insert({
         ips_id: ipsId,
         url: publicUrl,

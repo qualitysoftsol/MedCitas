@@ -102,7 +102,7 @@ function IpsResultados() {
           setOpen(false);
           resetForm();
         },
-        onError: (err: any) => toast.error(err.message),
+        onError: (err) => toast.error(err.message),
       },
     );
   };

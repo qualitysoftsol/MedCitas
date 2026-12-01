@@ -42,7 +42,7 @@ import {
 import { useServicios } from "@/lib/hooks/useCatalogos";
 import { useGuardarPrecios, useMisPrecios } from "@/lib/hooks/usePrecios";
 import { formatMiles, iniciales } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { cn, errorMessage } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/perfil")({
   component: Perfil,
@@ -296,6 +296,7 @@ function Perfil() {
       setUploading(false);
       return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error: updateError } = await (supabase.from("profiles") as any)
       .update({ [storageKey]: path })
       .eq("id", profile!.id);
@@ -357,8 +358,8 @@ function Perfil() {
       setSavedAt(Date.now());
       setSubmitted(false);
       void refreshProfile();
-    } catch (err: any) {
-      const msg = err?.message?.includes("Failed to fetch")
+    } catch (err) {
+      const msg = errorMessage(err)?.includes("Failed to fetch")
         ? "Sin conexión. Revisa tu internet e inténtalo de nuevo."
         : "No pudimos guardar los cambios. Inténtalo de nuevo.";
       setSaveError(msg);
@@ -383,8 +384,8 @@ function Perfil() {
         setPassTouched(false);
         setPassSavedAt(Date.now());
       },
-      onError: (err: any) => {
-        const msg = err?.message?.toLowerCase().includes("different")
+      onError: (err) => {
+        const msg = err.message.toLowerCase().includes("different")
           ? "La nueva contraseña debe ser distinta de la actual."
           : "No pudimos actualizar la contraseña. Inténtalo de nuevo.";
         setPassError(msg);
