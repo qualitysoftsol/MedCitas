@@ -72,6 +72,7 @@ export function useIpsSearch({
         .from("profiles")
         .select("*")
         .eq("role", "ips")
+        .eq("activa", true)
         .eq("ciudad", ciudad);
       if (error) throw error;
       return data as Profile[];

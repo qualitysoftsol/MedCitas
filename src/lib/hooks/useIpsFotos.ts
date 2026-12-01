@@ -47,6 +47,7 @@ export function useUploadFoto() {
     },
     onSuccess: (_data, { ipsId }) => {
       qc.invalidateQueries({ queryKey: ["ips-fotos", ipsId] });
+      qc.invalidateQueries({ queryKey: ["admin", "fotos-conteo"] });
     },
   });
 }
@@ -69,6 +70,7 @@ export function useDeleteFoto() {
     },
     onSuccess: (_data, { ipsId }) => {
       qc.invalidateQueries({ queryKey: ["ips-fotos", ipsId] });
+      qc.invalidateQueries({ queryKey: ["admin", "fotos-conteo"] });
     },
   });
 }

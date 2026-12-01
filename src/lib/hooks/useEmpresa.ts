@@ -145,19 +145,3 @@ export function useDeleteEmpleado() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["empleados"] }),
   });
 }
-
-// ─── Admin ────────────────────────────────────────────────────────────────────
-
-export function useActualizarDiasCredito() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ empresaId, dias }: { empresaId: string; dias: number }) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase.from("profiles") as any)
-        .update({ dias_credito: dias })
-        .eq("id", empresaId);
-      if (error) throw error;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "users"] }),
-  });
-}

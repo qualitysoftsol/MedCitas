@@ -38,6 +38,7 @@ import {
   ClipboardList,
   FileUp,
   Users,
+  BookUser,
   Building2,
   ShieldCheck,
   LogOut,
@@ -100,7 +101,7 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   admin: [
     { to: "/app/admin", title: "Panel", icon: LayoutDashboard },
-    { to: "/app/admin/registrar", title: "Registrar IPS/Empresa", icon: Users },
+    { to: "/app/admin/directorio", title: "Directorio", icon: BookUser },
     { to: "/app/admin/catalogos", title: "Catálogos", icon: BookOpen },
     { to: "/app/admin/comisiones", title: "Comisiones", icon: Percent },
     { to: "/app/admin/facturacion", title: "Facturación", icon: Receipt },

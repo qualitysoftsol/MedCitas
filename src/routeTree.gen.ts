@@ -18,10 +18,10 @@ import { Route as AppPerfilRouteImport } from './routes/app.perfil'
 import { Route as AppAdminIndexRouteImport } from './routes/app.admin.index'
 import { Route as AppAdminCatalogosRouteImport } from './routes/app.admin.catalogos'
 import { Route as AppAdminComisionesRouteImport } from './routes/app.admin.comisiones'
+import { Route as AppAdminDirectorioRouteImport } from './routes/app.admin.directorio'
 import { Route as AppAdminFacturacionRouteImport } from './routes/app.admin.facturacion'
 import { Route as AppAdminMensajesRouteImport } from './routes/app.admin.mensajes'
 import { Route as AppAdminMenusRouteImport } from './routes/app.admin.menus'
-import { Route as AppAdminRegistrarRouteImport } from './routes/app.admin.registrar'
 import { Route as AppEmpresaCargosRouteImport } from './routes/app.empresa.cargos'
 import { Route as AppEmpresaCitasRouteImport } from './routes/app.empresa.citas'
 import { Route as AppEmpresaEmpleadosRouteImport } from './routes/app.empresa.empleados'
@@ -83,6 +83,11 @@ const AppAdminComisionesRoute = AppAdminComisionesRouteImport.update({
   path: '/admin/comisiones',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminDirectorioRoute = AppAdminDirectorioRouteImport.update({
+  id: '/admin/directorio',
+  path: '/admin/directorio',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminFacturacionRoute = AppAdminFacturacionRouteImport.update({
   id: '/admin/facturacion',
   path: '/admin/facturacion',
@@ -96,11 +101,6 @@ const AppAdminMensajesRoute = AppAdminMensajesRouteImport.update({
 const AppAdminMenusRoute = AppAdminMenusRouteImport.update({
   id: '/admin/menus',
   path: '/admin/menus',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminRegistrarRoute = AppAdminRegistrarRouteImport.update({
-  id: '/admin/registrar',
-  path: '/admin/registrar',
   getParentRoute: () => AppRoute,
 } as any)
 const AppEmpresaCargosRoute = AppEmpresaCargosRouteImport.update({
@@ -188,10 +188,10 @@ export interface FileRoutesByFullPath {
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
+  '/app/admin/directorio': typeof AppAdminDirectorioRoute
   '/app/admin/facturacion': typeof AppAdminFacturacionRoute
   '/app/admin/mensajes': typeof AppAdminMensajesRoute
   '/app/admin/menus': typeof AppAdminMenusRoute
-  '/app/admin/registrar': typeof AppAdminRegistrarRoute
   '/app/empresa/cargos': typeof AppEmpresaCargosRoute
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
@@ -218,10 +218,10 @@ export interface FileRoutesByTo {
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
+  '/app/admin/directorio': typeof AppAdminDirectorioRoute
   '/app/admin/facturacion': typeof AppAdminFacturacionRoute
   '/app/admin/mensajes': typeof AppAdminMensajesRoute
   '/app/admin/menus': typeof AppAdminMenusRoute
-  '/app/admin/registrar': typeof AppAdminRegistrarRoute
   '/app/empresa/cargos': typeof AppEmpresaCargosRoute
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
@@ -249,10 +249,10 @@ export interface FileRoutesById {
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
+  '/app/admin/directorio': typeof AppAdminDirectorioRoute
   '/app/admin/facturacion': typeof AppAdminFacturacionRoute
   '/app/admin/mensajes': typeof AppAdminMensajesRoute
   '/app/admin/menus': typeof AppAdminMenusRoute
-  '/app/admin/registrar': typeof AppAdminRegistrarRoute
   '/app/empresa/cargos': typeof AppEmpresaCargosRoute
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
@@ -281,10 +281,10 @@ export interface FileRouteTypes {
     | '/app/perfil'
     | '/app/admin/catalogos'
     | '/app/admin/comisiones'
+    | '/app/admin/directorio'
     | '/app/admin/facturacion'
     | '/app/admin/mensajes'
     | '/app/admin/menus'
-    | '/app/admin/registrar'
     | '/app/empresa/cargos'
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
@@ -311,10 +311,10 @@ export interface FileRouteTypes {
     | '/app/perfil'
     | '/app/admin/catalogos'
     | '/app/admin/comisiones'
+    | '/app/admin/directorio'
     | '/app/admin/facturacion'
     | '/app/admin/mensajes'
     | '/app/admin/menus'
-    | '/app/admin/registrar'
     | '/app/empresa/cargos'
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
@@ -341,10 +341,10 @@ export interface FileRouteTypes {
     | '/app/perfil'
     | '/app/admin/catalogos'
     | '/app/admin/comisiones'
+    | '/app/admin/directorio'
     | '/app/admin/facturacion'
     | '/app/admin/mensajes'
     | '/app/admin/menus'
-    | '/app/admin/registrar'
     | '/app/empresa/cargos'
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
@@ -436,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminComisionesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/admin/directorio': {
+      id: '/app/admin/directorio'
+      path: '/admin/directorio'
+      fullPath: '/app/admin/directorio'
+      preLoaderRoute: typeof AppAdminDirectorioRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/admin/facturacion': {
       id: '/app/admin/facturacion'
       path: '/admin/facturacion'
@@ -455,13 +462,6 @@ declare module '@tanstack/react-router' {
       path: '/admin/menus'
       fullPath: '/app/admin/menus'
       preLoaderRoute: typeof AppAdminMenusRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/registrar': {
-      id: '/app/admin/registrar'
-      path: '/admin/registrar'
-      fullPath: '/app/admin/registrar'
-      preLoaderRoute: typeof AppAdminRegistrarRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/empresa/cargos': {
@@ -576,10 +576,10 @@ interface AppRouteChildren {
   AppPerfilRoute: typeof AppPerfilRoute
   AppAdminCatalogosRoute: typeof AppAdminCatalogosRoute
   AppAdminComisionesRoute: typeof AppAdminComisionesRoute
+  AppAdminDirectorioRoute: typeof AppAdminDirectorioRoute
   AppAdminFacturacionRoute: typeof AppAdminFacturacionRoute
   AppAdminMensajesRoute: typeof AppAdminMensajesRoute
   AppAdminMenusRoute: typeof AppAdminMenusRoute
-  AppAdminRegistrarRoute: typeof AppAdminRegistrarRoute
   AppEmpresaCargosRoute: typeof AppEmpresaCargosRoute
   AppEmpresaCitasRoute: typeof AppEmpresaCitasRoute
   AppEmpresaEmpleadosRoute: typeof AppEmpresaEmpleadosRoute
@@ -602,10 +602,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppPerfilRoute: AppPerfilRoute,
   AppAdminCatalogosRoute: AppAdminCatalogosRoute,
   AppAdminComisionesRoute: AppAdminComisionesRoute,
+  AppAdminDirectorioRoute: AppAdminDirectorioRoute,
   AppAdminFacturacionRoute: AppAdminFacturacionRoute,
   AppAdminMensajesRoute: AppAdminMensajesRoute,
   AppAdminMenusRoute: AppAdminMenusRoute,
-  AppAdminRegistrarRoute: AppAdminRegistrarRoute,
   AppEmpresaCargosRoute: AppEmpresaCargosRoute,
   AppEmpresaCitasRoute: AppEmpresaCitasRoute,
   AppEmpresaEmpleadosRoute: AppEmpresaEmpleadosRoute,

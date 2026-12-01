@@ -24,11 +24,16 @@ export type Database = {
           servicios: string[] | null;
           /** Empresas: días para pagar cada factura (migración 022). Solo el admin lo cambia. */
           dias_credito: number;
+          /** IPS: false = no aparece en Solicitar cita ni recibe citas nuevas (migración 026). Solo el admin lo cambia. */
+          activa: boolean;
+          /** Última edición del perfil y quién la hizo (migración 026). */
+          editado_at: string | null;
+          editado_por: string | null;
           created_at: string;
         };
         Insert: Omit<
           Database["public"]["Tables"]["profiles"]["Row"],
-          "created_at" | "dias_credito"
+          "created_at" | "dias_credito" | "activa" | "editado_at" | "editado_por"
         >;
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
       };
