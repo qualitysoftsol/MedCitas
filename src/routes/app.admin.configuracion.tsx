@@ -89,7 +89,7 @@ function AdminConfiguracion() {
       <PageHeader
         icon={Settings2}
         title="Configuración"
-        description="Reglas y textos que antes estaban fijos en el código, para cambiarlos sin programar."
+        description="Reglas y textos configurables en la plataforma."
       />
       {(error || plantillasQ.error) && (
         <div
@@ -280,7 +280,7 @@ function Editor({
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Contacto</CardTitle>
-            <CardDescription>Botón flotante "Escríbenos" de WhatsApp.</CardDescription>
+            <CardDescription>Botón flotante de WhatsApp.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -472,8 +472,7 @@ function PlantillasCard({
       <CardHeader>
         <CardTitle className="text-lg">Plantillas de mensajes</CardTitle>
         <CardDescription>
-          Lo que reciben pacientes y empresas. Las palabras entre corchetes se reemplazan solas. Por
-          ahora solo se envía por correo: WhatsApp y SMS se activan cuando exista el proveedor.
+          Lo que reciben pacientes y empresas. Las palabras entre corchetes se reemplazan solas.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">

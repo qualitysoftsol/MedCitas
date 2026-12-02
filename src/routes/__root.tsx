@@ -18,7 +18,7 @@ import { errorMessage } from "@/lib/utils";
 import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
 import { RUTAS_DE_PAGO, useWhatsAppOcultoPorPantalla } from "@/lib/whatsapp";
 
-/** Botón "Escríbenos": número, mensaje y si se oculta al pagar vienen de Configuración. */
+/** Botón de WhatsApp: número, mensaje y si se oculta al pagar vienen de Configuración. */
 function WhatsAppFlotante() {
   const { config } = useConfiguracion();
   const ruta = useRouterState({ select: (r) => r.location.pathname });
