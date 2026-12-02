@@ -462,7 +462,7 @@ function Perfil() {
                     />
                   </FormField>
                 )}
-                {profile.role === "empresa" && profile.nit && (
+                {(profile.role === "empresa" || profile.role === "ips") && profile.nit && (
                   <FormField
                     id="perfil-nit"
                     label="NIT"

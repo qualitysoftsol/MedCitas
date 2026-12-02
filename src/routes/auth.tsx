@@ -112,7 +112,7 @@ function AuthPage() {
         role,
         nombre: nombre.trim(),
         telefono: telefono || undefined,
-        ...(role === "empresa" ? { nit } : {}),
+        ...(role === "empresa" || role === "ips" ? { nit } : {}),
         ...(role === "particular" ? { cedula } : {}),
         ...(role === "ips"
           ? {
@@ -257,7 +257,7 @@ function AuthPage() {
                       autoComplete="off"
                     />
                   </div>
-                  {role === "empresa" && (
+                  {(role === "empresa" || role === "ips") && (
                     <div>
                       <Label>NIT</Label>
                       <Input

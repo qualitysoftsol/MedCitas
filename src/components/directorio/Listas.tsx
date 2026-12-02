@@ -202,7 +202,7 @@ export function IpsLista({
                 >
                   <NombreCelda
                     nombre={f.p.nombre}
-                    sub={`${f.p.ciudad ?? "Sin ciudad"} · ${f.lineas.join(", ") || "—"}`}
+                    sub={`${f.p.nit ? `NIT ${f.p.nit}` : "Sin NIT"} · ${f.p.ciudad ?? "Sin ciudad"} · ${f.lineas.join(", ") || "—"}`}
                     onAbrir={() => onAbrir(f.p.id)}
                   />
                   <TableCell className="text-right tabular-nums">
