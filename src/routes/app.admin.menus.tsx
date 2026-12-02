@@ -415,8 +415,7 @@ function EditorMenu({
         <p className="text-xs text-muted-foreground">
           La primera opción visible es la página a la que llega al iniciar sesión. Ocultar una
           opción no quita el permiso: la página sigue protegida por rol en el servidor.
-          {rol === "particular" &&
-            " Los accesos rápidos de Inicio usan los mismos nombres, descripciones y orden."}
+          {" Los accesos rápidos de Inicio usan los mismos nombres, descripciones y orden."}
         </p>
       </aside>
 

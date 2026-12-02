@@ -23,12 +23,14 @@ import { Route as AppAdminDirectorioRouteImport } from './routes/app.admin.direc
 import { Route as AppAdminFacturacionRouteImport } from './routes/app.admin.facturacion'
 import { Route as AppAdminMensajesRouteImport } from './routes/app.admin.mensajes'
 import { Route as AppAdminMenusRouteImport } from './routes/app.admin.menus'
+import { Route as AppEmpresaIndexRouteImport } from './routes/app.empresa.index'
 import { Route as AppEmpresaCargosRouteImport } from './routes/app.empresa.cargos'
 import { Route as AppEmpresaCitasRouteImport } from './routes/app.empresa.citas'
 import { Route as AppEmpresaEmpleadosRouteImport } from './routes/app.empresa.empleados'
 import { Route as AppEmpresaFacturasRouteImport } from './routes/app.empresa.facturas'
 import { Route as AppEmpresaResultadosRouteImport } from './routes/app.empresa.resultados'
 import { Route as AppEmpresaSolicitarRouteImport } from './routes/app.empresa.solicitar'
+import { Route as AppIpsIndexRouteImport } from './routes/app.ips.index'
 import { Route as AppIpsCalendarioRouteImport } from './routes/app.ips.calendario'
 import { Route as AppIpsCitasRouteImport } from './routes/app.ips.citas'
 import { Route as AppIpsMensajesRouteImport } from './routes/app.ips.mensajes'
@@ -109,6 +111,11 @@ const AppAdminMenusRoute = AppAdminMenusRouteImport.update({
   path: '/admin/menus',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEmpresaIndexRoute = AppEmpresaIndexRouteImport.update({
+  id: '/empresa/',
+  path: '/empresa/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEmpresaCargosRoute = AppEmpresaCargosRouteImport.update({
   id: '/empresa/cargos',
   path: '/empresa/cargos',
@@ -137,6 +144,11 @@ const AppEmpresaResultadosRoute = AppEmpresaResultadosRouteImport.update({
 const AppEmpresaSolicitarRoute = AppEmpresaSolicitarRouteImport.update({
   id: '/empresa/solicitar',
   path: '/empresa/solicitar',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIpsIndexRoute = AppIpsIndexRouteImport.update({
+  id: '/ips/',
+  path: '/ips/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppIpsCalendarioRoute = AppIpsCalendarioRouteImport.update({
@@ -214,6 +226,8 @@ export interface FileRoutesByFullPath {
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
   '/app/admin/': typeof AppAdminIndexRoute
+  '/app/empresa/': typeof AppEmpresaIndexRoute
+  '/app/ips/': typeof AppIpsIndexRoute
   '/app/particular/': typeof AppParticularIndexRoute
 }
 export interface FileRoutesByTo {
@@ -245,6 +259,8 @@ export interface FileRoutesByTo {
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
   '/app/admin': typeof AppAdminIndexRoute
+  '/app/empresa': typeof AppEmpresaIndexRoute
+  '/app/ips': typeof AppIpsIndexRoute
   '/app/particular': typeof AppParticularIndexRoute
 }
 export interface FileRoutesById {
@@ -277,6 +293,8 @@ export interface FileRoutesById {
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
   '/app/admin/': typeof AppAdminIndexRoute
+  '/app/empresa/': typeof AppEmpresaIndexRoute
+  '/app/ips/': typeof AppIpsIndexRoute
   '/app/particular/': typeof AppParticularIndexRoute
 }
 export interface FileRouteTypes {
@@ -310,6 +328,8 @@ export interface FileRouteTypes {
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
     | '/app/admin/'
+    | '/app/empresa/'
+    | '/app/ips/'
     | '/app/particular/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -341,6 +361,8 @@ export interface FileRouteTypes {
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
     | '/app/admin'
+    | '/app/empresa'
+    | '/app/ips'
     | '/app/particular'
   id:
     | '__root__'
@@ -372,6 +394,8 @@ export interface FileRouteTypes {
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
     | '/app/admin/'
+    | '/app/empresa/'
+    | '/app/ips/'
     | '/app/particular/'
   fileRoutesById: FileRoutesById
 }
@@ -483,6 +507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminMenusRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/empresa/': {
+      id: '/app/empresa/'
+      path: '/empresa'
+      fullPath: '/app/empresa/'
+      preLoaderRoute: typeof AppEmpresaIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/empresa/cargos': {
       id: '/app/empresa/cargos'
       path: '/empresa/cargos'
@@ -523,6 +554,13 @@ declare module '@tanstack/react-router' {
       path: '/empresa/solicitar'
       fullPath: '/app/empresa/solicitar'
       preLoaderRoute: typeof AppEmpresaSolicitarRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ips/': {
+      id: '/app/ips/'
+      path: '/ips'
+      fullPath: '/app/ips/'
+      preLoaderRoute: typeof AppIpsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/ips/calendario': {
@@ -615,6 +653,8 @@ interface AppRouteChildren {
   AppParticularResultadosRoute: typeof AppParticularResultadosRoute
   AppParticularSolicitarRoute: typeof AppParticularSolicitarRoute
   AppAdminIndexRoute: typeof AppAdminIndexRoute
+  AppEmpresaIndexRoute: typeof AppEmpresaIndexRoute
+  AppIpsIndexRoute: typeof AppIpsIndexRoute
   AppParticularIndexRoute: typeof AppParticularIndexRoute
 }
 
@@ -642,6 +682,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppParticularResultadosRoute: AppParticularResultadosRoute,
   AppParticularSolicitarRoute: AppParticularSolicitarRoute,
   AppAdminIndexRoute: AppAdminIndexRoute,
+  AppEmpresaIndexRoute: AppEmpresaIndexRoute,
+  AppIpsIndexRoute: AppIpsIndexRoute,
   AppParticularIndexRoute: AppParticularIndexRoute,
 }
 

@@ -37,10 +37,19 @@ export interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   /** Muestra el número de mensajes sin leer. */
   mensajes?: boolean;
+  /** Página de Inicio del rol: si el admin no la ha ordenado, va de primera. */
+  inicio?: boolean;
 }
 
 export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
   ips: [
+    {
+      to: "/app/ips",
+      title: "Inicio",
+      descripcion: "Agenda del día y pendientes",
+      icon: House,
+      inicio: true,
+    },
     {
       to: "/app/ips/calendario",
       title: "Calendario",
@@ -68,6 +77,13 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
     },
   ],
   empresa: [
+    {
+      to: "/app/empresa",
+      title: "Inicio",
+      descripcion: "Resumen de citas, resultados y facturas",
+      icon: House,
+      inicio: true,
+    },
     {
       to: "/app/empresa/solicitar",
       title: "Solicitar cita",
@@ -111,6 +127,7 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
       title: "Inicio",
       descripcion: "Resumen de tus citas y resultados",
       icon: House,
+      inicio: true,
     },
     {
       to: "/app/particular/solicitar",
@@ -176,7 +193,8 @@ export interface OpcionMenu extends NavItem {
 
 /**
  * Aplica lo guardado por el admin al menú por defecto. Las filas de opciones
- * que ya no existen se ignoran; las opciones sin fila van al final, visibles.
+ * que ya no existen se ignoran; las opciones sin fila van al final, visibles,
+ * salvo la de Inicio, que va de primera.
  */
 export function aplicarMenu(rol: Rol, filas: FilaMenu[] | undefined): OpcionMenu[] {
   const porClave = new Map((filas ?? []).map((f) => [f.clave, f]));
@@ -190,7 +208,7 @@ export function aplicarMenu(rol: Rol, filas: FilaMenu[] | undefined): OpcionMenu
           descripcion: f ? (f.descripcion ?? "") : d.descripcion,
           visible: f?.visible ?? true,
         },
-        orden: f ? f.orden : 10_000 + i,
+        orden: f ? f.orden : d.inicio ? -1 : 10_000 + i,
       };
     })
     .sort((a, b) => a.orden - b.orden)

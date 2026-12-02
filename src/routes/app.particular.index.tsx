@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import {
   CalendarPlus,
   CalendarDays,
-  UserRound,
   CalendarClock,
   FileCheck2,
   ArrowRight,
@@ -14,19 +13,23 @@ import {
   Navigation,
   BellRing,
   Hourglass,
-  Info,
   CalendarCheck,
-  FileX2,
   Stethoscope,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
 import { useResultados } from "@/lib/hooks/useResultados";
-import { useNotifications } from "@/lib/hooks/useNotifications";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StatCard, toneClasses } from "@/components/app/StatCard";
+import { StatCard } from "@/components/app/StatCard";
+import {
+  AccesosRapidos,
+  Avisos,
+  InicioEncabezado,
+  NotificacionesRecientes,
+  type Aviso,
+} from "@/components/app/Inicio";
 import { AppointmentStatusBadge } from "@/components/app/StatusBadge";
 import { EmptyState } from "@/components/app/EmptyState";
 import {
@@ -42,40 +45,17 @@ import {
   formatFecha,
   formatFechaCorta,
   formatHora,
-  formatTimestamp,
-  primerNombre,
   relativoDias,
 } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { useMenu } from "@/lib/hooks/useMenus";
 
 export const Route = createFileRoute("/app/particular/")({
   component: ParticularInicio,
 });
 
-// Accesos rápidos: siguen el menú del particular (nombre, descripción, orden y
-// visibilidad de "Menús por rol"), sin "Inicio", y terminan en Mi perfil.
-const TONOS = ["primary", "success", "info"] as const;
-const ACCESO_PERFIL = {
-  to: "/app/perfil",
-  title: "Mi perfil",
-  descripcion: "Actualiza tus datos personales",
-  icon: UserRound,
-  tone: "neutral" as const,
-};
-
 function ParticularInicio() {
   const { profile } = useAuth();
-  const { opciones } = useMenu("particular");
-  const accesos = [
-    ...opciones
-      .filter((o) => o.visible && o.to !== "/app/particular")
-      .map((o, i) => ({ ...o, tone: TONOS[i % TONOS.length] })),
-    ACCESO_PERFIL,
-  ];
   const citasQ = useAppointments(profile?.id, profile?.role);
   const resultadosQ = useResultados(profile?.id, profile?.role);
-  const { data: notificaciones = [], isLoading: notifLoading } = useNotifications(profile?.id);
   const [detalle, setDetalle] = useState<AppointmentWithNames | null>(null);
   const [cancelar, setCancelar] = useState<AppointmentWithNames | null>(null);
 
@@ -87,12 +67,7 @@ function ParticularInicio() {
   const loading = citasQ.isLoading || resultadosQ.isLoading;
 
   // Avisos derivados de los datos: no requieren backend adicional.
-  const avisos: {
-    icon: React.ComponentType<{ className?: string }>;
-    tone: keyof typeof toneClasses;
-    title: string;
-    text: string;
-  }[] = [];
+  const avisos: Aviso[] = [];
   if (proxima && diasHasta(proxima.fecha) <= 1) {
     avisos.push({
       icon: BellRing,
@@ -115,19 +90,14 @@ function ParticularInicio() {
 
   return (
     <div className="space-y-6 lg:space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-            Hola, {primerNombre(profile?.nombre)} <span aria-hidden>👋</span>
-          </h1>
-          <p className="mt-1 text-muted-foreground md:text-[15px]">
-            Aquí puedes consultar y gestionar tus citas y resultados.
-          </p>
-        </div>
-        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
-          <CalendarPlus /> Solicitar cita
-        </Link>
-      </div>
+      <InicioEncabezado
+        descripcion="Aquí puedes consultar y gestionar tus citas y resultados."
+        accion={
+          <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+            <CalendarPlus /> Solicitar cita
+          </Link>
+        }
+      />
 
       <section aria-label="Resumen" className="grid gap-3 sm:grid-cols-3 md:gap-4">
         <StatCard
@@ -214,128 +184,12 @@ function ParticularInicio() {
             </CardContent>
           </Card>
 
-          <section aria-labelledby="accesos-rapidos">
-            <h2 id="accesos-rapidos" className="mb-3 text-lg font-semibold">
-              Accesos rápidos
-            </h2>
-            <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
-              {accesos.map((a) => (
-                <Link
-                  key={a.to}
-                  to={a.to}
-                  className="group flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-5"
-                >
-                  <span
-                    className={cn(
-                      "flex size-11 items-center justify-center rounded-xl",
-                      toneClasses[a.tone],
-                    )}
-                  >
-                    <a.icon className="size-5" aria-hidden />
-                  </span>
-                  <span>
-                    <span className="flex items-center justify-between gap-1 font-semibold">
-                      {a.title}
-                      <ArrowRight
-                        className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent-foreground"
-                        aria-hidden
-                      />
-                    </span>
-                    <span className="mt-0.5 hidden text-sm text-muted-foreground sm:block">
-                      {a.descripcion}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+          <AccesosRapidos rol="particular" inicio="/app/particular" />
         </div>
 
         <aside className="space-y-6 lg:col-span-4" aria-label="Novedades">
-          {avisos.length > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <Info className="size-5 text-accent-foreground" aria-hidden /> Información
-                  importante
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {avisos.map((a) => (
-                  <div
-                    key={a.title}
-                    className={cn("flex gap-3 rounded-lg p-3", toneClasses[a.tone])}
-                  >
-                    <a.icon className="mt-0.5 size-5 shrink-0" aria-hidden />
-                    <div>
-                      <p className="text-sm font-semibold">{a.title}</p>
-                      <p className="mt-0.5 text-[13px] text-foreground/80">{a.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BellRing className="size-5 text-accent-foreground" aria-hidden /> Notificaciones
-                recientes
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {notifLoading ? (
-                <div className="space-y-3">
-                  {[0, 1, 2].map((i) => (
-                    <Skeleton key={i} className="h-12 w-full" />
-                  ))}
-                </div>
-              ) : notificaciones.length === 0 ? (
-                <p className="py-4 text-center text-sm text-muted-foreground">
-                  No tienes notificaciones por ahora.
-                </p>
-              ) : (
-                <ul className="space-y-1">
-                  {notificaciones.slice(0, 4).map((n) => {
-                    const Icon =
-                      n.tipo === "resultado_cargado"
-                        ? FileCheck2
-                        : n.tipo === "cita_cancelada"
-                          ? FileX2
-                          : CalendarCheck;
-                    return (
-                      <li
-                        key={n.id}
-                        className={cn(
-                          "flex gap-3 rounded-lg p-2.5",
-                          !n.read && "bg-primary-soft/60",
-                        )}
-                      >
-                        <Icon
-                          className={cn(
-                            "mt-0.5 size-4 shrink-0",
-                            n.read ? "text-muted-foreground" : "text-accent-foreground",
-                          )}
-                          aria-hidden
-                        />
-                        <div className="min-w-0">
-                          <p className={cn("text-sm", n.read ? "font-medium" : "font-semibold")}>
-                            {n.titulo}
-                            {!n.read && <span className="sr-only"> (sin leer)</span>}
-                          </p>
-                          <p className="truncate text-[13px] text-muted-foreground">{n.mensaje}</p>
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {formatTimestamp(n.created_at)}
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+          <Avisos avisos={avisos} />
+          <NotificacionesRecientes />
         </aside>
       </div>
 
