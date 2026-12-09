@@ -30,11 +30,13 @@ import { IpsMap, type MapMarker } from "@/components/IpsMap";
 import { AddressInput } from "@/components/AddressInput";
 import { IpsDetailPanel } from "@/components/IpsDetailPanel";
 import { EmptyState } from "@/components/app/EmptyState";
+import { CalificacionResumen } from "@/components/resenas/Estrellas";
+import { useCalificaciones } from "@/lib/hooks/useResenas";
 import { formatDistancia, type IpsSearch, type LatLng } from "@/components/solicitar/useIpsSearch";
 import { fechaPartes, formatHora, formatPesos, hoyISO, parseFecha } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type Orden = "cercania" | "disponibilidad" | "precio";
+type Orden = "cercania" | "disponibilidad" | "precio" | "calificacion";
 
 /** "mar 17 nov, 8:00 a. m." */
 function proxima(fecha: string, hora: string) {
@@ -111,6 +113,8 @@ export function IpsEleccion({
   const [detalle, setDetalle] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const finSemana = enDias(6);
+  // Promedio de reseñas de cada IPS; si no carga, la lista se muestra sin estrellas.
+  const { data: calificaciones } = useCalificaciones();
 
   // Solo las IPS que hacen al menos una prueba de la evaluación.
   const candidatas = useMemo(() => {
@@ -127,8 +131,20 @@ export function IpsEleccion({
       lista.sort(
         (a, b) => (coberturaDe(a.ips.id)?.total ?? 0) - (coberturaDe(b.ips.id)?.total ?? 0),
       );
+    // Mejor promedio primero; con el mismo promedio, la que tiene más reseñas.
+    // Las que no tienen reseñas quedan al final, por cercanía.
+    if (orden === "calificacion")
+      lista.sort((a, b) => {
+        const ca = calificaciones?.get(a.ips.id);
+        const cb = calificaciones?.get(b.ips.id);
+        return (
+          (cb?.promedio ?? 0) - (ca?.promedio ?? 0) ||
+          (cb?.total ?? 0) - (ca?.total ?? 0) ||
+          a.distancia - b.distancia
+        );
+      });
     return lista;
-  }, [ipsConDistancia, coberturaDe, disponibilidad, orden]);
+  }, [ipsConDistancia, coberturaDe, disponibilidad, orden, calificaciones]);
 
   const estaSemana = (id: string) => {
     const p = disponibilidad.get(id)?.primero;
@@ -276,6 +292,7 @@ export function IpsEleccion({
                       <SelectItem value="cercania">Cercanía</SelectItem>
                       <SelectItem value="disponibilidad">Próxima disponibilidad</SelectItem>
                       <SelectItem value="precio">Menor precio</SelectItem>
+                      <SelectItem value="calificacion">Mejor calificación</SelectItem>
                     </SelectContent>
                   </Select>
                 </label>
@@ -317,6 +334,11 @@ export function IpsEleccion({
                           </div>
                           {ips.direccion && (
                             <p className="text-[13px] text-muted-foreground">{ips.direccion}</p>
+                          )}
+                          {calificaciones && (
+                            <p className="mt-0.5">
+                              <CalificacionResumen calificacion={calificaciones.get(ips.id)} />
+                            </p>
                           )}
                           {parcial ? (
                             <p className="mt-2 flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
@@ -362,7 +384,7 @@ export function IpsEleccion({
                       </div>
                       <div className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr]">
                         <Button variant="outline" size="sm" onClick={() => setDetalle(ips.id)}>
-                          Ver fotos y detalles
+                          Ver fotos y opiniones
                         </Button>
                         {elegible && (
                           <Button
@@ -431,7 +453,7 @@ export function IpsEleccion({
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Detalle de la IPS</DialogTitle>
-            <DialogDescription>Fotos, servicios y ubicación.</DialogDescription>
+            <DialogDescription>Fotos, servicios, ubicación y opiniones.</DialogDescription>
           </DialogHeader>
           {ipsDetalle && (
             <IpsDetailPanel

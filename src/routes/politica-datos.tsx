@@ -94,6 +94,10 @@ function PoliticaDatos() {
               <strong>Resultados:</strong> el certificado de aptitud, el concepto (apto, apto con
               restricciones o no apto) y las observaciones que la IPS carga en la plataforma.
             </li>
+            <li>
+              <strong>Calificaciones y comentarios:</strong> las estrellas y el comentario que
+              decidas dejar sobre una IPS después de una cita atendida.
+            </li>
           </ul>
         </Seccion>
 
@@ -122,6 +126,11 @@ function PoliticaDatos() {
             <li>Procesar pagos, reembolsos y facturación.</li>
             <li>
               Entregar los resultados a quien solicitó la evaluación (tú o la empresa que te envía).
+            </li>
+            <li>
+              Publicar, sin tu nombre, las calificaciones y comentarios que dejes sobre las IPS,
+              para orientar a otras personas al elegir. El administrador puede ocultar los que
+              incluyan datos personales o contenido ofensivo.
             </li>
             <li>Atender tus consultas y reclamos, y cumplir obligaciones legales.</li>
             <li>Elaborar estadísticas sin identificar a las personas, para mejorar el servicio.</li>

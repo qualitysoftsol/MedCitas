@@ -435,6 +435,41 @@ export type Database = {
         Insert: never;
         Update: never;
       };
+      // Reseñas de las IPS (migración 029): una por cita atendida. La tabla solo
+      // la leen el autor y el admin; se escribe con calificar_cita y moderar_resena.
+      resenas: {
+        Row: {
+          id: string;
+          appointment_id: string;
+          ips_id: string;
+          autor_id: string;
+          autor_rol: "empresa" | "particular";
+          estrellas: number;
+          comentario: string | null;
+          /** Oculta por el admin: no se muestra ni cuenta en el promedio. */
+          oculta: boolean;
+          oculta_por: string | null;
+          oculta_at: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+      };
+      /** Vista pública: reseñas visibles, sin el autor. */
+      resenas_publicas: {
+        Row: Pick<
+          Database["public"]["Tables"]["resenas"]["Row"],
+          "id" | "ips_id" | "autor_rol" | "estrellas" | "comentario" | "created_at"
+        >;
+        Insert: never;
+        Update: never;
+      };
+      /** Vista pública: promedio (un decimal) y número de reseñas visibles de cada IPS. */
+      ips_calificaciones: {
+        Row: { ips_id: string; promedio: number; total: number };
+        Insert: never;
+        Update: never;
+      };
     };
   };
 };
@@ -453,6 +488,9 @@ export type FacturaEmpresa = Database["public"]["Tables"]["facturas_empresa"]["R
 export type LiquidacionIps = Database["public"]["Tables"]["liquidaciones_ips"]["Row"];
 export type Conversacion = Database["public"]["Tables"]["conversaciones"]["Row"];
 export type Mensaje = Database["public"]["Tables"]["mensajes"]["Row"];
+export type Resena = Database["public"]["Tables"]["resenas"]["Row"];
+export type ResenaPublica = Database["public"]["Tables"]["resenas_publicas"]["Row"];
+export type CalificacionIps = Database["public"]["Tables"]["ips_calificaciones"]["Row"];
 export type LineaServicio = Database["public"]["Tables"]["lineas_servicio"]["Row"];
 export type TipoEvaluacion = Database["public"]["Tables"]["tipos_evaluacion"]["Row"];
 

@@ -28,6 +28,7 @@ import {
   NotificacionesRecientes,
   type Aviso,
 } from "@/components/app/Inicio";
+import { ResenasIpsCard } from "@/components/resenas/ResenasIps";
 import { capitalizar, diasHasta, formatFechaLarga, formatHora, hoyISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/ips/")({
@@ -221,6 +222,7 @@ function IpsInicio() {
 
         <aside className="space-y-6 lg:col-span-4" aria-label="Novedades">
           <Avisos avisos={avisos} />
+          <ResenasIpsCard ipsId={profile?.id} />
           <NotificacionesRecientes />
         </aside>
       </div>

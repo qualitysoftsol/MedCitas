@@ -40,6 +40,7 @@ import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccesoPanel } from "./Acceso";
 import { EMAIL_RE, ROL_LABEL, haceTiempo, soloDigitos } from "./estado";
+import { ResenasPanel } from "./ResenasPanel";
 import { ServiciosPrecios } from "./ServiciosPrecios";
 
 // ─── Datos editables ──────────────────────────────────────────────────────────
@@ -109,8 +110,8 @@ interface Props {
 
 /**
  * Panel lateral para editar una cuenta del Directorio. Datos y Servicios y
- * precios se guardan juntos con "Guardar cambios"; Fotos y Acceso actúan al
- * momento.
+ * precios se guardan juntos con "Guardar cambios"; Fotos, Reseñas y Acceso
+ * actúan al momento.
  */
 export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClose }: Props) {
   const rol = cuenta.role;
@@ -285,6 +286,7 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
             <TabsTrigger value="datos">Datos</TabsTrigger>
             {esIps && <TabsTrigger value="servicios">Servicios y precios</TabsTrigger>}
             {esIps && <TabsTrigger value="fotos">Fotos</TabsTrigger>}
+            {esIps && <TabsTrigger value="resenas">Reseñas</TabsTrigger>}
             <TabsTrigger value="acceso">Acceso</TabsTrigger>
           </TabsList>
 
@@ -508,6 +510,12 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
             {esIps && (
               <TabsContent value="fotos" className="mt-0">
                 <IpsFotosSection ipsId={cuenta.id} />
+              </TabsContent>
+            )}
+
+            {esIps && (
+              <TabsContent value="resenas" className="mt-0">
+                <ResenasPanel ipsId={cuenta.id} />
               </TabsContent>
             )}
 

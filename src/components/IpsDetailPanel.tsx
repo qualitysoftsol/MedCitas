@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Profile } from "@/lib/database.types";
 import { useServicios, derivarLineas } from "@/lib/hooks/useCatalogos";
+import { OpinionesIps } from "@/components/resenas/ResenasIps";
 
 interface Props {
   ips: Profile;
@@ -101,6 +102,13 @@ export function IpsDetailPanel({
           ))}
         </div>
       )}
+
+      <section aria-labelledby="ips-opiniones" className="border-t pt-3">
+        <h3 id="ips-opiniones" className="mb-2 text-sm font-semibold">
+          Opiniones
+        </h3>
+        <OpinionesIps ipsId={ips.id} limite={10} vacio="Esta IPS todavía no tiene reseñas." />
+      </section>
 
       <Button className="w-full" size="lg" onClick={onConfirm}>
         {confirmLabel}

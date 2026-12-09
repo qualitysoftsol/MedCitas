@@ -13,6 +13,8 @@ import {
   SearchX,
   FileWarning,
   Stethoscope,
+  Info,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
@@ -36,6 +38,10 @@ import {
 import { PageHeader } from "./PageHeader";
 import { AptoBadge, ResultadoStatusBadge } from "./StatusBadge";
 import { EmptyState, ErrorState } from "./EmptyState";
+import { CalificarDialog, type CitaPorCalificar } from "@/components/resenas/CalificarDialog";
+import { Estrellas } from "@/components/resenas/Estrellas";
+import { useMisResenas } from "@/lib/hooks/useResenas";
+import type { Resena } from "@/lib/database.types";
 import { construirResultados, type ResultadoItem } from "@/lib/resultados";
 import { capitalizar, formatFecha } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -56,6 +62,52 @@ function nombreArchivo(item: ResultadoItem) {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "");
   return `${base.replace(/[^a-z0-9-]+/g, "-")}.pdf`;
+}
+
+/** Aviso de responsabilidad: el concepto de aptitud lo emite la IPS, no la plataforma. */
+function AvisoResponsabilidad({ className }: { className?: string }) {
+  return (
+    <p
+      role="note"
+      className={cn(
+        "flex items-start gap-2 rounded-lg border bg-muted px-3 py-2.5 text-[13px] leading-relaxed text-muted-foreground",
+        className,
+      )}
+    >
+      <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <span>
+        <strong className="font-semibold text-foreground">Sobre este resultado.</strong> El concepto
+        de aptitud (apto, apto con restricciones o no apto) lo emite el médico de la IPS que realizó
+        el examen. MedCitas solo facilita el agendamiento de la cita y la entrega del resultado: no
+        participa en la evaluación ni es responsable de su contenido. Si tienes dudas o no estás de
+        acuerdo con el resultado, comunícate directamente con la IPS.
+      </span>
+    </p>
+  );
+}
+
+/** La calificación que el usuario dio a la IPS por esta cita, o el botón para darla. */
+function CalificacionPropia({
+  resena,
+  puedeCalificar,
+  onCalificar,
+}: {
+  resena: Resena | null;
+  puedeCalificar: boolean;
+  onCalificar: () => void;
+}) {
+  if (resena)
+    return (
+      <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+        Tu calificación a la IPS: <Estrellas valor={resena.estrellas} />
+      </p>
+    );
+  if (!puedeCalificar) return null;
+  return (
+    <Button variant="ghost" size="sm" className="w-full" onClick={onCalificar}>
+      <Star /> Calificar a la IPS
+    </Button>
+  );
 }
 
 /** Abre o descarga el PDF firmado. La pestaña se abre antes del await para evitar el bloqueo de ventanas emergentes. */
@@ -113,7 +165,21 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
   const [servicio, setServicio] = useState<string>("Todos");
   const [estado, setEstado] = useState<EstadoFiltro>("todos");
   const [abierto, setAbierto] = useState<ResultadoItem | null>(null);
+  const [porCalificar, setPorCalificar] = useState<CitaPorCalificar | null>(null);
   const pdf = usePdfActions();
+  // Reseñas que ya dejó, por cita. Si no cargan, no se ofrece calificar.
+  const misResenasQ = useMisResenas(profile?.id);
+  const resenaDe = (item: ResultadoItem | null) =>
+    item?.resultado ? (misResenasQ.data?.get(item.resultado.appointment_id) ?? null) : null;
+  const calificar = (item: ResultadoItem) => {
+    if (!item.resultado) return;
+    setAbierto(null);
+    setPorCalificar({
+      appointmentId: item.resultado.appointment_id,
+      ipsNombre: item.ipsNombre,
+      detalle: `${item.servicio} · ${capitalizar(formatFecha(item.fecha))}`,
+    });
+  };
 
   const items = useMemo(
     () => construirResultados(resultadosQ.data ?? [], citasQ.data ?? []),
@@ -199,6 +265,8 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
         </Card>
       ) : (
         <>
+          <AvisoResponsabilidad />
+
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="group"
@@ -277,8 +345,11 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
                     item={item}
                     mostrarEmpleado={mostrarEmpleado}
                     busy={pdf.busy}
+                    resena={resenaDe(item)}
+                    puedeCalificar={misResenasQ.isSuccess}
                     onVer={() => setAbierto(item)}
                     onDescargar={() => pdf.descargar(item)}
+                    onCalificar={() => calificar(item)}
                   />
                 </li>
               ))}
@@ -291,10 +362,15 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
         item={abierto}
         mostrarEmpleado={mostrarEmpleado}
         busy={pdf.busy}
+        resena={resenaDe(abierto)}
+        puedeCalificar={misResenasQ.isSuccess}
         onOpenChange={(o) => !o && setAbierto(null)}
         onVerPdf={pdf.ver}
         onDescargar={pdf.descargar}
+        onCalificar={calificar}
       />
+
+      <CalificarDialog cita={porCalificar} onClose={() => setPorCalificar(null)} />
     </div>
   );
 }
@@ -303,14 +379,20 @@ function ResultadoCard({
   item,
   mostrarEmpleado,
   busy,
+  resena,
+  puedeCalificar,
   onVer,
   onDescargar,
+  onCalificar,
 }: {
   item: ResultadoItem;
   mostrarEmpleado?: boolean;
   busy: string | null;
+  resena: Resena | null;
+  puedeCalificar: boolean;
   onVer: () => void;
   onDescargar: () => void;
+  onCalificar: () => void;
 }) {
   const disponible = item.estado === "disponible";
   const tienePdf = !!item.resultado?.pdf_url;
@@ -372,18 +454,25 @@ function ResultadoCard({
 
       <div className="mt-auto pt-4">
         {disponible ? (
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" onClick={onVer}>
-              <Eye /> Ver resultado
-            </Button>
-            <Button
-              onClick={onDescargar}
-              disabled={!tienePdf || busy === `dl-${item.id}`}
-              title={tienePdf ? undefined : "Este resultado no tiene PDF adjunto"}
-            >
-              {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />}{" "}
-              Descargar
-            </Button>
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" onClick={onVer}>
+                <Eye /> Ver resultado
+              </Button>
+              <Button
+                onClick={onDescargar}
+                disabled={!tienePdf || busy === `dl-${item.id}`}
+                title={tienePdf ? undefined : "Este resultado no tiene PDF adjunto"}
+              >
+                {busy === `dl-${item.id}` ? <Loader2 className="animate-spin" /> : <Download />}{" "}
+                Descargar
+              </Button>
+            </div>
+            <CalificacionPropia
+              resena={resena}
+              puedeCalificar={puedeCalificar}
+              onCalificar={onCalificar}
+            />
           </div>
         ) : (
           <p className="rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">
@@ -399,16 +488,22 @@ function ResultadoDialog({
   item,
   mostrarEmpleado,
   busy,
+  resena,
+  puedeCalificar,
   onOpenChange,
   onVerPdf,
   onDescargar,
+  onCalificar,
 }: {
   item: ResultadoItem | null;
   mostrarEmpleado?: boolean;
   busy: string | null;
+  resena: Resena | null;
+  puedeCalificar: boolean;
   onOpenChange: (o: boolean) => void;
   onVerPdf: (i: ResultadoItem) => void;
   onDescargar: (i: ResultadoItem) => void;
+  onCalificar: (i: ResultadoItem) => void;
 }) {
   const r: ResultadoConDetalle | null = item?.resultado ?? null;
   return (
@@ -478,6 +573,14 @@ function ResultadoDialog({
                 </div>
               )}
             </dl>
+
+            <AvisoResponsabilidad />
+
+            <CalificacionPropia
+              resena={resena}
+              puedeCalificar={puedeCalificar}
+              onCalificar={() => onCalificar(item)}
+            />
 
             {!r.pdf_url && (
               <p className="flex items-center gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
