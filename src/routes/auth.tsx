@@ -59,7 +59,6 @@ function AuthPage() {
   const [cedula, setCedula] = useState("");
   const [depto, setDepto] = useState("");
   const [ciudad, setCiudad] = useState("");
-  const [serviciosStr, setServiciosStr] = useState("Medicina General, Optometría");
 
   if (profile) return <Navigate to="/" />;
 
@@ -120,10 +119,6 @@ function AuthPage() {
               ciudad,
               lat: ciudadObj?.lat,
               lng: ciudadObj?.lng,
-              servicios: serviciosStr
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean),
             }
           : {}),
       });
@@ -317,13 +312,6 @@ function AuthPage() {
                           </SelectContent>
                         </Select>
                       </div>
-                    </div>
-                    <div>
-                      <Label>Servicios (separados por coma)</Label>
-                      <Input
-                        value={serviciosStr}
-                        onChange={(e) => setServiciosStr(e.target.value)}
-                      />
                     </div>
                   </>
                 )}
