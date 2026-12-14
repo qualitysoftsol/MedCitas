@@ -215,8 +215,22 @@ export function aplicarMenu(rol: Rol, filas: FilaMenu[] | undefined): OpcionMenu
     .map((x) => x.opcion);
 }
 
-/** Primera página visible del rol: a dónde llega al iniciar sesión. */
+/**
+ * ¿Se puede abrir esta ruta? Una opción oculta en "Menús por rol" queda
+ * bloqueada; las páginas que no son opción del menú (p. ej. el pago) siempre
+ * se pueden abrir. Acepta rutas con parámetros: "/app/ips/mensajes?c=…".
+ */
+export function rutaVisible(opciones: OpcionMenu[], to: string): boolean {
+  const ruta = to.split(/[?#]/)[0].replace(/(.)\/+$/, "$1");
+  const opcion = opciones.find((o) => o.to === ruta);
+  return !opcion || opcion.visible;
+}
+
+/**
+ * Primera página visible del rol: a dónde llega al iniciar sesión. Sin
+ * opciones visibles va a Mi perfil (una oculta está bloqueada y haría un ciclo
+ * de redirecciones).
+ */
 export function paginaInicial(rol: Rol, filas: FilaMenu[] | undefined): string {
-  const opciones = aplicarMenu(rol, filas);
-  return (opciones.find((o) => o.visible) ?? opciones[0])?.to ?? "/app/perfil";
+  return aplicarMenu(rol, filas).find((o) => o.visible)?.to ?? "/app/perfil";
 }

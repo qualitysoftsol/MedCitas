@@ -24,6 +24,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { PageHeader } from "@/components/app/PageHeader";
 import { useAuth } from "@/lib/auth-context";
 import { useAvailableSlots } from "@/lib/hooks/useSlots";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { useAppointments } from "@/lib/hooks/useAppointments";
 import { PagoError, useIniciarPago } from "@/lib/hooks/usePagos";
 import { useTiposEvaluacion } from "@/lib/hooks/useCatalogos";
@@ -102,6 +103,7 @@ const fechaCorta = (fecha: string) => {
 
 function ParticularSolicitar() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const qc = useQueryClient();
   const iniciarPago = useIniciarPago();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -298,7 +300,10 @@ function ParticularSolicitar() {
     <PasoNav
       atras={
         step === 1 ? (
-          <Link to="/app/particular" className={buttonVariants({ variant: "ghost" })}>
+          <Link
+            to={puedeVer("/app/particular") ? "/app/particular" : "/"}
+            className={buttonVariants({ variant: "ghost" })}
+          >
             Cancelar
           </Link>
         ) : (

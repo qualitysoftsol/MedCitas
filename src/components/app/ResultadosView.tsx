@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments } from "@/lib/hooks/useAppointments";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import {
   useResultados,
   getResultadoPdfUrl,
@@ -160,6 +161,7 @@ function usePdfActions() {
 
 export function ResultadosView({ title, description, mostrarEmpleado, citasHref }: Props) {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const resultadosQ = useResultados(profile?.id, profile?.role);
   const citasQ = useAppointments(profile?.id, profile?.role);
   const [servicio, setServicio] = useState<string>("Todos");
@@ -257,9 +259,11 @@ export function ResultadosView({ title, description, mostrarEmpleado, citasHref 
             title="Aún no tienes resultados disponibles"
             description="Cuando la IPS cargue el resultado de un examen lo verás aquí y te enviaremos una notificación."
             action={
-              <Link to={citasHref} className={buttonVariants({ variant: "outline" })}>
-                <CalendarDays /> Ver mis citas
-              </Link>
+              puedeVer(citasHref) && (
+                <Link to={citasHref} className={buttonVariants({ variant: "outline" })}>
+                  <CalendarDays /> Ver mis citas
+                </Link>
+              )
             }
           />
         </Card>

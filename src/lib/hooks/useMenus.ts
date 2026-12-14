@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/lib/auth-context";
 import {
   aplicarMenu,
+  rutaVisible,
   type FilaMenu,
   type OpcionMenu,
   type Rol,
@@ -44,6 +46,17 @@ export function useMenu(rol: Rol | undefined): {
     opciones: aplicarMenu(rol, q.data),
     cargando: rol !== "admin" && q.isLoading,
   };
+}
+
+/**
+ * Función que dice si una ruta del usuario actual se puede abrir: sirve para
+ * no mostrar botones ni enlaces hacia opciones que el admin ocultó (el layout
+ * /app las bloquea de todos modos).
+ */
+export function useRutaVisible(): (to: string) => boolean {
+  const { profile } = useAuth();
+  const { opciones } = useMenu(profile?.role);
+  return (to) => rutaVisible(opciones, to);
 }
 
 /** Guarda el menú completo de un rol (todas las opciones, en orden). */

@@ -48,7 +48,7 @@ import { ladoChat, totalNoLeidos, useMensajesRealtime, useNoLeidos } from "@/lib
 import { Logo } from "@/components/app/Logo";
 import { iniciales } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { MENU_CUENTA, type NavItem } from "@/lib/menus";
+import { MENU_CUENTA, rutaVisible, type NavItem } from "@/lib/menus";
 import { useMenu } from "@/lib/hooks/useMenus";
 import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,10 +71,28 @@ const ROLE_META: Record<
 
 const normalize = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 
+/** Rol dueño de una ruta /app/<rol>/…; null si la ruta es común (p. ej. /app/perfil). */
+function rolDeRuta(pathname: string): Role | null {
+  const segmento = pathname.split("/")[2];
+  return segmento && Object.hasOwn(ROLE_META, segmento) ? (segmento as Role) : null;
+}
+
 function AppLayout() {
   const { profile, loading } = useAuth();
+  const pathname = normalize(useRouterState({ select: (r) => r.location.pathname }));
+  const menu = useMenu(profile?.role);
   if (loading) return <ShellSkeleton />;
   if (!profile) return <Navigate to="/auth" />;
+  // Cada rol solo entra a sus propias páginas, y solo a las que el admin deja
+  // visibles en "Menús por rol". Quien abra otra por URL vuelve a "/", que lo
+  // lleva a su página inicial. No se pinta el Outlet, así la página bloqueada
+  // ni siquiera monta ni lanza consultas.
+  const rolRuta = rolDeRuta(pathname);
+  if (rolRuta && rolRuta !== profile.role) return <Navigate to="/" replace />;
+  if (rolRuta) {
+    if (menu.cargando) return <ShellSkeleton />;
+    if (!rutaVisible(menu.opciones, pathname)) return <Navigate to="/" replace />;
+  }
 
   return (
     <SidebarProvider>

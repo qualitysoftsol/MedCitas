@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { useSlots } from "@/lib/hooks/useSlots";
 import { totalNoLeidos, useNoLeidos } from "@/lib/hooks/useMensajes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,6 +45,7 @@ const porHora = (x: AppointmentWithNames, y: AppointmentWithNames) =>
 
 function IpsInicio() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const citasQ = useAppointments(profile?.id, profile?.role);
   const slotsQ = useSlots(profile?.id);
   const { data: noLeidos, isLoading: mensajesLoading } = useNoLeidos(profile?.id, "ips");
@@ -109,9 +111,11 @@ function IpsInicio() {
       <InicioEncabezado
         descripcion="Aquí puedes revisar la agenda del día y lo que tienes pendiente."
         accion={
-          <Link to="/app/ips/resultados" className={buttonVariants({ size: "lg" })}>
-            <FileUp /> Cargar resultados
-          </Link>
+          puedeVer("/app/ips/resultados") && (
+            <Link to="/app/ips/resultados" className={buttonVariants({ size: "lg" })}>
+              <FileUp /> Cargar resultados
+            </Link>
+          )
         }
       />
 
@@ -164,7 +168,7 @@ function IpsInicio() {
                   · {formatFechaLarga(hoyISO())}
                 </span>
               </CardTitle>
-              {citas.length > 0 && (
+              {citas.length > 0 && puedeVer("/app/ips/citas") && (
                 <Link
                   to="/app/ips/citas"
                   className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent-foreground hover:underline"

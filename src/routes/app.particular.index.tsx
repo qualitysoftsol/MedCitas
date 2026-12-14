@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { useResultados } from "@/lib/hooks/useResultados";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export const Route = createFileRoute("/app/particular/")({
 
 function ParticularInicio() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const citasQ = useAppointments(profile?.id, profile?.role);
   const resultadosQ = useResultados(profile?.id, profile?.role);
   const [detalle, setDetalle] = useState<AppointmentWithNames | null>(null);
@@ -93,9 +95,11 @@ function ParticularInicio() {
       <InicioEncabezado
         descripcion="Aquí puedes consultar y gestionar tus citas y resultados."
         accion={
-          <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
-            <CalendarPlus /> Solicitar cita
-          </Link>
+          puedeVer("/app/particular/solicitar") && (
+            <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+              <CalendarPlus /> Solicitar cita
+            </Link>
+          )
         }
       />
 
@@ -143,7 +147,7 @@ function ParticularInicio() {
               <CardTitle className="flex items-center gap-2 text-lg">
                 <CalendarCheck className="size-5 text-accent-foreground" aria-hidden /> Próxima cita
               </CardTitle>
-              {citas.length > 0 && (
+              {citas.length > 0 && puedeVer("/app/particular/citas") && (
                 <Link
                   to="/app/particular/citas"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-accent-foreground hover:underline"
@@ -175,9 +179,11 @@ function ParticularInicio() {
                   title="No tienes citas próximas"
                   description="Solicita una cita y aparecerá aquí con todos sus detalles."
                   action={
-                    <Link to="/app/particular/solicitar" className={buttonVariants()}>
-                      <CalendarPlus /> Solicitar cita
-                    </Link>
+                    puedeVer("/app/particular/solicitar") && (
+                      <Link to="/app/particular/solicitar" className={buttonVariants()}>
+                        <CalendarPlus /> Solicitar cita
+                      </Link>
+                    )
                   }
                 />
               )}

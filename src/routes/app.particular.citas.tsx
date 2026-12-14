@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { useValoresCitas } from "@/lib/hooks/usePrecios";
 import { usePagosDeCitas } from "@/lib/hooks/usePagos";
 import { Card } from "@/components/ui/card";
@@ -83,6 +84,7 @@ function ordenar(list: AppointmentWithNames[]) {
 
 function ParticularCitas() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const {
     data: citas = [],
     isLoading,
@@ -144,7 +146,7 @@ function ParticularCitas() {
     setPage(1);
   };
 
-  const nuevaCita = (
+  const nuevaCita = puedeVer("/app/particular/solicitar") && (
     <Link to="/app/particular/solicitar" className={buttonVariants()}>
       <Plus /> Nueva cita
     </Link>
@@ -258,9 +260,11 @@ function ParticularCitas() {
             title="No tienes citas agendadas"
             description="Solicita una nueva cita para comenzar. Te guiaremos paso a paso."
             action={
-              <Link to="/app/particular/solicitar" className={buttonVariants()}>
-                <Plus /> Solicitar cita
-              </Link>
+              puedeVer("/app/particular/solicitar") && (
+                <Link to="/app/particular/solicitar" className={buttonVariants()}>
+                  <Plus /> Solicitar cita
+                </Link>
+              )
             }
           />
         ) : filtradas.length === 0 ? (

@@ -17,6 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { SuccessCard } from "@/components/solicitar/WizardParts";
 import { usePago, useIniciarPago, type PagoConCita } from "@/lib/hooks/usePagos";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { capitalizar, formatFecha, formatHora, formatPesos } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +39,7 @@ const horaVence = (iso: string) => {
 
 function ResultadoPago() {
   const { pago: pagoId, cancelado } = Route.useSearch();
+  const puedeVer = useRutaVisible();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { data: pago, isLoading, isError } = usePago(pagoId);
   const reintentar = useIniciarPago();
@@ -59,9 +61,11 @@ function ResultadoPago() {
         titulo="No encontramos este pago"
         texto="Revisa el estado de tus citas o agenda una nueva."
       >
-        <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
-          <CalendarClock /> Ver mis citas
-        </Link>
+        {puedeVer("/app/particular/citas") && (
+          <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
+            <CalendarClock /> Ver mis citas
+          </Link>
+        )}
       </Estado>
     );
   }
@@ -102,9 +106,11 @@ function ResultadoPago() {
           </div>
         </dl>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
-            <CalendarClock /> Ver mis citas
-          </Link>
+          {puedeVer("/app/particular/citas") && (
+            <Link to="/app/particular/citas" className={buttonVariants({ size: "lg" })}>
+              <CalendarClock /> Ver mis citas
+            </Link>
+          )}
           <a
             href={mapa}
             target="_blank"
@@ -127,9 +133,11 @@ function ResultadoPago() {
         titulo="Recibimos tu pago, pero el horario ya no estaba disponible"
         texto={`Tu reserva venció antes de que se aprobara el pago. Te devolveremos ${formatPesos(pago.monto)} y puedes agendar otro horario.`}
       >
-        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
-          <CalendarPlus /> Elegir otro horario
-        </Link>
+        {puedeVer("/app/particular/solicitar") && (
+          <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+            <CalendarPlus /> Elegir otro horario
+          </Link>
+        )}
       </Estado>
     );
   }
@@ -142,9 +150,11 @@ function ResultadoPago() {
         titulo="La reserva venció"
         texto="Se acabó el tiempo para confirmar el pago y el horario quedó libre. No se hizo ningún cobro."
       >
-        <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
-          <CalendarPlus /> Elegir otro horario
-        </Link>
+        {puedeVer("/app/particular/solicitar") && (
+          <Link to="/app/particular/solicitar" className={buttonVariants({ size: "lg" })}>
+            <CalendarPlus /> Elegir otro horario
+          </Link>
+        )}
       </Estado>
     );
   }
@@ -191,12 +201,14 @@ function ResultadoPago() {
       titulo="Esperando la confirmación del pago"
       texto={`Algunos medios de pago tardan unos minutos en confirmarse. Esta página se actualiza sola. ${vence}`}
     >
-      <Link
-        to="/app/particular/citas"
-        className={buttonVariants({ variant: "outline", size: "lg" })}
-      >
-        <CalendarClock /> Ver mis citas
-      </Link>
+      {puedeVer("/app/particular/citas") && (
+        <Link
+          to="/app/particular/citas"
+          className={buttonVariants({ variant: "outline", size: "lg" })}
+        >
+          <CalendarClock /> Ver mis citas
+        </Link>
+      )}
       {accionReintentar}
     </Estado>
   );

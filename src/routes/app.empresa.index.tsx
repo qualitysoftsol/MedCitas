@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import { useResultados } from "@/lib/hooks/useResultados";
 import { useEmpleados } from "@/lib/hooks/useEmpresa";
 import { useFacturas } from "@/lib/hooks/useFacturacion";
@@ -49,6 +50,7 @@ const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : vari
 
 function EmpresaInicio() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const citasQ = useAppointments(profile?.id, profile?.role);
   const resultadosQ = useResultados(profile?.id, profile?.role);
   const empleadosQ = useEmpleados(profile?.id);
@@ -117,9 +119,11 @@ function EmpresaInicio() {
       <InicioEncabezado
         descripcion="Aquí puedes agendar las evaluaciones de tus empleados y seguir sus resultados."
         accion={
-          <Link to="/app/empresa/solicitar" className={buttonVariants({ size: "lg" })}>
-            <CalendarPlus /> Solicitar cita
-          </Link>
+          puedeVer("/app/empresa/solicitar") && (
+            <Link to="/app/empresa/solicitar" className={buttonVariants({ size: "lg" })}>
+              <CalendarPlus /> Solicitar cita
+            </Link>
+          )
         }
       />
 
@@ -169,7 +173,7 @@ function EmpresaInicio() {
                 <CalendarCheck className="size-5 text-accent-foreground" aria-hidden /> Próximas
                 citas de empleados
               </CardTitle>
-              {citas.length > 0 && (
+              {citas.length > 0 && puedeVer("/app/empresa/citas") && (
                 <Link
                   to="/app/empresa/citas"
                   className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent-foreground hover:underline"
@@ -196,9 +200,11 @@ function EmpresaInicio() {
                   title="No hay citas próximas"
                   description="Agenda la evaluación de uno o varios empleados y aparecerán aquí."
                   action={
-                    <Link to="/app/empresa/solicitar" className={buttonVariants()}>
-                      <CalendarPlus /> Solicitar cita
-                    </Link>
+                    puedeVer("/app/empresa/solicitar") && (
+                      <Link to="/app/empresa/solicitar" className={buttonVariants()}>
+                        <CalendarPlus /> Solicitar cita
+                      </Link>
+                    )
                   }
                 />
               ) : (

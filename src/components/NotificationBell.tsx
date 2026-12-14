@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/lib/auth-context";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import {
   useNotifications,
   useNotificationsRealtime,
@@ -68,17 +69,25 @@ export function NotificationBell() {
   const markAll = useMarkNotificationsRead();
   const markOne = useMarkNotificationRead();
   const clear = useClearNotifications();
+  const puedeVer = useRutaVisible();
 
   if (!profile) return null;
   const unread = items.filter((n) => !n.read).length;
 
+  /** Destino del aviso, salvo que el admin haya ocultado esa opción del menú. */
+  const enlace = (n: Notification): URL | null => {
+    const to = destino(profile.role, n);
+    if (!to) return null;
+    const url = new URL(to, window.location.origin);
+    return puedeVer(url.pathname) ? url : null;
+  };
+
   const openItem = (n: Notification) => {
     if (!n.read) markOne.mutate({ id: n.id, userId: profile.id });
-    const to = destino(profile.role, n);
-    if (to) {
+    const url = enlace(n);
+    if (url) {
       setOpen(false);
       // El enlace puede traer parámetros (?c=…): se pasan como search.
-      const url = new URL(to, window.location.origin);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       navigate({ to: url.pathname as any, search: Object.fromEntries(url.searchParams) as any });
     }
@@ -160,7 +169,7 @@ export function NotificationBell() {
               {items.map((n) => {
                 const meta = TIPO_META[n.tipo];
                 const Icon = meta.icon;
-                const hasLink = !!destino(profile.role, n);
+                const hasLink = !!enlace(n);
                 return (
                   <li key={n.id}>
                     <button

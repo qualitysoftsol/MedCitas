@@ -46,6 +46,7 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { FormField, IconInput } from "@/components/app/FormField";
 import { useAuth } from "@/lib/auth-context";
 import { useAvailableSlots, useSlots } from "@/lib/hooks/useSlots";
+import { useRutaVisible } from "@/lib/hooks/useMenus";
 import {
   errorAgendar,
   useAgendarCitaEmpresa,
@@ -159,6 +160,7 @@ type Resultado =
 
 function EmpresaSolicitar() {
   const { profile } = useAuth();
+  const puedeVer = useRutaVisible();
   const qc = useQueryClient();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [done, setDone] = useState<Resultado | null>(null);
@@ -624,7 +626,10 @@ function EmpresaSolicitar() {
     <PasoNav
       atras={
         step === 1 ? (
-          <Link to="/app/empresa/citas" className={buttonVariants({ variant: "ghost" })}>
+          <Link
+            to={puedeVer("/app/empresa/citas") ? "/app/empresa/citas" : "/"}
+            className={buttonVariants({ variant: "ghost" })}
+          >
             Cancelar
           </Link>
         ) : (
@@ -2274,6 +2279,7 @@ function Exito({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   onOtra: () => void;
 }) {
+  const puedeVer = useRutaVisible();
   return (
     <SuccessCard
       headingRef={headingRef}
@@ -2327,20 +2333,24 @@ function Exito({
         Se suma a la factura de este mes.
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Link to="/app/empresa/citas" className={buttonVariants({ size: "lg" })}>
-          <CalendarClock /> Ver citas
-        </Link>
+        {puedeVer("/app/empresa/citas") && (
+          <Link to="/app/empresa/citas" className={buttonVariants({ size: "lg" })}>
+            <CalendarClock /> Ver citas
+          </Link>
+        )}
         <Button variant="outline" size="lg" onClick={onOtra}>
           <CalendarPlus /> Nueva solicitud
         </Button>
       </div>
       <div className="flex justify-center">
-        <Link
-          to="/app/empresa/empleados"
-          className={buttonVariants({ variant: "link", size: "sm" })}
-        >
-          Ir a Mis empleados
-        </Link>
+        {puedeVer("/app/empresa/empleados") && (
+          <Link
+            to="/app/empresa/empleados"
+            className={buttonVariants({ variant: "link", size: "sm" })}
+          >
+            Ir a Mis empleados
+          </Link>
+        )}
       </div>
     </SuccessCard>
   );
