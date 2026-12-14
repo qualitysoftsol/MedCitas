@@ -24,6 +24,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { hoyISO } from "@/lib/format";
 import type { Resultado } from "@/lib/database.types";
 
 export const Route = createFileRoute("/app/ips/resultados")({
@@ -58,7 +59,16 @@ function IpsResultados() {
   };
   const addResultado = useAddResultado();
 
-  const pendientes = appointments.filter((a) => a.estado === "agendada");
+  // Citas del día o anteriores sin resultado: la base de datos no deja cargar el
+  // de una cita futura (migración 030).
+  const hoy = hoyISO();
+  const conResultado = new Set(atendidas.map((r) => r.appointment_id));
+  const pendientes = appointments.filter(
+    (a) =>
+      (a.estado === "agendada" || a.estado === "atendida") &&
+      a.fecha <= hoy &&
+      !conResultado.has(a.id),
+  );
 
   const [open, setOpen] = useState(false);
   const [apptId, setApptId] = useState<string>("");
@@ -86,11 +96,7 @@ function IpsResultados() {
     addResultado.mutate(
       {
         appointment_id: appt.id,
-        solicitante_id: appt.solicitante_id,
         ips_id: appt.ips_id,
-        empleado_nombre: appt.empleado_nombre,
-        empleado_cedula: appt.empleado_cedula,
-        fecha: new Date().toISOString().slice(0, 10),
         diagnostico,
         apto,
         observaciones: obs,

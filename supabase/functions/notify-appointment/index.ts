@@ -3,13 +3,31 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formatDuracion } from "../_shared/formato.ts";
 import { cargarPlantilla, fechaLarga, horaCorta, rellenar, sitio } from "../_shared/plantillas.ts";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// La llama el trigger notify_appointment_on_change (migración 018) con la clave
+// anon, que es pública: cualquiera puede llamarla. Por eso del cuerpo solo se usa
+// el id de la cita; todo lo demás (destinatarios, paciente, fecha, estado) se lee
+// de la base de datos, y solo se avisa si la cita está confirmada o cancelada.
 serve(async (req) => {
-  const payload = await req.json();
-  const record = payload.record;
+  const payload = await req.json().catch(() => null);
+  const id = payload?.record?.id;
+  if (typeof id !== "string" || !UUID.test(id)) return new Response("id", { status: 400 });
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
+
+  const { data: record } = await supabase
+    .from("appointments")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (!record) return new Response("cita", { status: 404 });
+  if (record.estado !== "agendada" && record.estado !== "cancelada") {
+    return new Response("sin aviso");
+  }
 
   const [{ data: ips }, { data: solicitante }] = await Promise.all([
     supabase.from("profiles").select("nombre, direccion").eq("id", record.ips_id).single(),

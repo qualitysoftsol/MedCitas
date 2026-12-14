@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, useCancelAppointment } from "@/lib/hooks/useAppointments";
 import { useValoresCitas } from "@/lib/hooks/usePrecios";
+import { horasHasta, puedeCancelar } from "@/components/app/AppointmentDialogs";
 import { formatValor } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -93,7 +94,7 @@ function EmpresaCitas() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        {a.estado === "agendada" && (
+                        {puedeCancelar(a) ? (
                           <Button
                             size="sm"
                             variant="outline"
@@ -109,6 +110,13 @@ function EmpresaCitas() {
                           >
                             Cancelar
                           </Button>
+                        ) : (
+                          a.estado === "agendada" &&
+                          horasHasta(a) > 0 && (
+                            <span className="text-xs text-muted-foreground">
+                              Faltan menos de {a.horas_cancelacion ?? 12} h: ya no se puede cancelar
+                            </span>
+                          )
                         )}
                       </TableCell>
                     </TableRow>

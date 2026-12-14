@@ -43,32 +43,36 @@ export async function getResultadoPdfUrl(path: string, download?: string): Promi
   return data.signedUrl;
 }
 
-type NewResultado = Omit<Resultado, "id" | "created_at" | "pdf_url"> & { pdfFile: File };
+type NewResultado = Pick<
+  Resultado,
+  "appointment_id" | "ips_id" | "diagnostico" | "apto" | "observaciones"
+> & { pdfFile: File };
 
 export function useAddResultado() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (r: NewResultado) => {
-      const { pdfFile, ...campos } = r;
-      const path = `${campos.ips_id}/${campos.appointment_id}.pdf`;
+      // Nombre único: un PDF subido no se sobrescribe (migración 030), así que
+      // un reintento tras un fallo sube un archivo nuevo en vez de chocar.
+      const path = `${r.ips_id}/${r.appointment_id}-${crypto.randomUUID()}.pdf`;
 
       const { error: uploadError } = await supabase.storage
         .from("resultados-pdfs")
-        .upload(path, pdfFile, { upsert: true, contentType: "application/pdf" });
+        .upload(path, r.pdfFile, { upsert: false, contentType: "application/pdf" });
 
       if (uploadError) throw new Error(`Error al subir el PDF: ${uploadError.message}`);
 
+      // Paciente, solicitante y fecha los toma la base de datos de la cita, y en
+      // la misma transacción la marca como atendida.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error } = await (supabase.from("resultados") as any).insert({
-        ...campos,
-        pdf_url: path,
+      const { error } = await (supabase.rpc as any)("cargar_resultado", {
+        p_appointment_id: r.appointment_id,
+        p_diagnostico: r.diagnostico,
+        p_apto: r.apto,
+        p_observaciones: r.observaciones,
+        p_pdf_path: path,
       });
       if (error) throw error;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase.from("appointments") as any)
-        .update({ estado: "atendida" })
-        .eq("id", r.appointment_id);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["resultados"] });
