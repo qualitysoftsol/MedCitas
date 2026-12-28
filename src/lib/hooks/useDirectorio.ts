@@ -110,6 +110,8 @@ export interface NuevaCuenta {
   nombre: string;
   telefono?: string;
   nit?: string;
+  /** IPS: código de habilitación del REPS. */
+  codigo_reps?: string;
   cedula?: string;
   departamento?: string;
   ciudad?: string;

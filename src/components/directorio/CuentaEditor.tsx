@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { FileText, Loader2, PauseCircle, PlayCircle } from "lucide-react";
+import { FileText, Loader2, PauseCircle, PlayCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AddressInput } from "@/components/AddressInput";
 import { IpsFotosSection } from "@/components/IpsFotosSection";
@@ -48,6 +48,7 @@ import { ServiciosPrecios } from "./ServiciosPrecios";
 interface Datos {
   nombre: string;
   nit: string;
+  reps: string;
   cedula: string;
   telefono: string;
   departamento: string;
@@ -64,6 +65,7 @@ interface Datos {
 const datosDe = (c: Profile): Datos => ({
   nombre: c.nombre ?? "",
   nit: c.nit ?? "",
+  reps: c.codigo_reps ?? "",
   cedula: c.cedula ?? "",
   telefono: c.telefono ?? "",
   departamento: c.departamento ?? "",
@@ -116,6 +118,8 @@ interface Props {
 export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClose }: Props) {
   const rol = cuenta.role;
   const esIps = rol === "ips";
+  // IPS que se registró sola y aún no aprueba el admin (migración 031).
+  const porAprobar = esIps && !cuenta.activa && !cuenta.aprobada_at;
   const qc = useQueryClient();
   const guardarCuenta = useGuardarCuenta();
   const guardarPrecios = useGuardarPrecios();
@@ -193,6 +197,7 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
       patch.dias_credito = Number(datos.diasCredito);
     }
     if (esIps) {
+      patch.codigo_reps = vacioANull(datos.reps);
       patch.departamento = datos.departamento || null;
       patch.ciudad = datos.ciudad || null;
       patch.servicios = seleccion;
@@ -246,7 +251,11 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
       {
         onSuccess: () =>
           toast.success(
-            activa ? `${cuenta.nombre} está activa de nuevo` : `${cuenta.nombre} quedó inactiva`,
+            porAprobar
+              ? `${cuenta.nombre} quedó aprobada`
+              : activa
+                ? `${cuenta.nombre} está activa de nuevo`
+                : `${cuenta.nombre} quedó inactiva`,
           ),
         onError: () => toast.error("No se pudo cambiar el estado de la IPS"),
       },
@@ -277,7 +286,9 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
             {cuenta.editado_at
               ? `Última edición: ${haceTiempo(cuenta.editado_at)}${editor ? ` por ${editor}` : ""}`
               : "Sin ediciones registradas"}
-            {esIps && !cuenta.activa && " · Inactiva: no aparece en Solicitar cita"}
+            {porAprobar
+              ? " · Por aprobar: verifica su NIT y su código REPS"
+              : esIps && !cuenta.activa && " · Inactiva: no aparece en Solicitar cita"}
           </SheetDescription>
         </SheetHeader>
 
@@ -327,6 +338,15 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
                     <Input
                       value={datos.nit}
                       onChange={(e) => set("nit")(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </FormField>
+                )}
+                {esIps && (
+                  <FormField id="ed-reps" label="Código de habilitación REPS">
+                    <Input
+                      value={datos.reps}
+                      onChange={(e) => set("reps")(e.target.value)}
                       autoComplete="off"
                     />
                   </FormField>
@@ -535,8 +555,8 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
               onClick={() => setConfirmarEstado(true)}
               disabled={guardando}
             >
-              {cuenta.activa ? <PauseCircle /> : <PlayCircle />}
-              {cuenta.activa ? "Desactivar IPS" : "Activar IPS"}
+              {cuenta.activa ? <PauseCircle /> : porAprobar ? <ShieldCheck /> : <PlayCircle />}
+              {cuenta.activa ? "Desactivar IPS" : porAprobar ? "Aprobar IPS" : "Activar IPS"}
             </Button>
           )}
           <div className="ml-auto flex flex-wrap items-center gap-3">
@@ -575,7 +595,11 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {cuenta.activa ? `¿Desactivar ${cuenta.nombre}?` : `¿Activar ${cuenta.nombre}?`}
+              {cuenta.activa
+                ? `¿Desactivar ${cuenta.nombre}?`
+                : porAprobar
+                  ? `¿Aprobar ${cuenta.nombre}?`
+                  : `¿Activar ${cuenta.nombre}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {cuenta.activa
@@ -584,13 +608,19 @@ export function CuentaEditor({ cuenta, catalogo, comisiones, nombrePorId, onClos
                       ? `Sus ${proximas} citas próximas se mantienen.`
                       : "No tiene citas próximas."
                   } La IPS puede seguir ingresando para atender sus citas.`
-                : "Volverá a aparecer en Solicitar cita y podrá recibir citas nuevas."}
+                : porAprobar
+                  ? `Antes de aprobarla, verifica en el REPS del Ministerio de Salud su NIT (${
+                      cuenta.nit || "sin NIT"
+                    }) y su código de habilitación (${
+                      cuenta.codigo_reps || "sin código"
+                    }). Al aprobarla aparecerá en Solicitar cita y la IPS recibirá un aviso.`
+                  : "Volverá a aparecer en Solicitar cita y podrá recibir citas nuevas."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={cambiarEstado}>
-              {cuenta.activa ? "Desactivar" : "Activar"}
+              {cuenta.activa ? "Desactivar" : porAprobar ? "Aprobar" : "Activar"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

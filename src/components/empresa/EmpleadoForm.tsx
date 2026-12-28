@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField } from "@/components/app/FormField";
+import { DeclaracionEmpleados, useAutorizacionEmpleados } from "./AutorizacionEmpleados";
 import {
   TIPOS_DOC,
   errorCelular,
@@ -46,6 +47,8 @@ export function EmpleadoForm({
   const [celular, setCelular] = useState(empleado?.celular ?? "");
   const [correo, setCorreo] = useState(empleado?.correo ?? "");
   const [submitted, setSubmitted] = useState(false);
+  const autorizacion = useAutorizacionEmpleados();
+  const [declara, setDeclara] = useState(false);
 
   const errores = {
     numero: errorDocumento(tipoDoc, numero),
@@ -56,10 +59,18 @@ export function EmpleadoForm({
   };
   const hayErrores = Object.values(errores).some(Boolean);
 
-  const enviar = (e: React.FormEvent) => {
+  const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     if (hayErrores) return;
+    if (!autorizacion.declarada) {
+      if (!declara) return toast.error("Marca la declaración de autorización de tus empleados");
+      try {
+        await autorizacion.asegurar();
+      } catch {
+        return toast.error("No se pudo registrar la declaración. Inténtalo de nuevo.");
+      }
+    }
     guardar.mutate(
       {
         id: empleado?.id,
@@ -171,12 +182,13 @@ export function EmpleadoForm({
           <Input type="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
         </FormField>
       </div>
+      <DeclaracionEmpleados fecha={autorizacion.fecha} marcada={declara} onMarcar={setDeclara} />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose} disabled={guardar.isPending}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={guardar.isPending}>
-          {guardar.isPending ? (
+        <Button type="submit" disabled={guardar.isPending || autorizacion.pendiente}>
+          {guardar.isPending || autorizacion.pendiente ? (
             <>
               <Loader2 className="animate-spin" /> Guardando…
             </>

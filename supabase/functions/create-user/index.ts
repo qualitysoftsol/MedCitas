@@ -45,6 +45,7 @@ serve(async (req) => {
     nombre,
     telefono,
     nit,
+    codigo_reps,
     cedula,
     departamento,
     ciudad,
@@ -78,6 +79,7 @@ serve(async (req) => {
       nombre,
       telefono,
       nit,
+      codigo_reps,
       cedula,
       departamento,
       ciudad,
@@ -85,6 +87,8 @@ serve(async (req) => {
       lng,
       direccion,
       servicios,
+      // Sin aviso de "IPS por aprobar" por una cuenta que crea el admin.
+      creada_por_admin: true,
     },
   });
 
@@ -93,6 +97,21 @@ serve(async (req) => {
       status: 400,
       headers: corsHeaders,
     });
+
+  // Toda IPS nace inactiva (por aprobar). La que crea el admin queda aprobada.
+  if (role === "ips") {
+    const { error: errActiva } = await supabase
+      .from("profiles")
+      .update({ activa: true })
+      .eq("id", data.user.id);
+    if (errActiva)
+      return new Response(
+        JSON.stringify({
+          error: "La cuenta se creó, pero la IPS quedó por aprobar. Apruébala desde el Directorio.",
+        }),
+        { status: 500, headers: corsHeaders },
+      );
+  }
 
   return new Response(JSON.stringify({ user: data.user }), {
     headers: { ...corsHeaders, "Content-Type": "application/json" },

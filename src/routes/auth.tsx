@@ -1,9 +1,10 @@
-import { createFileRoute, useNavigate, Navigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Navigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth, DEPARTAMENTOS } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -56,6 +57,8 @@ function AuthPage() {
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [nit, setNit] = useState("");
+  const [reps, setReps] = useState("");
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [cedula, setCedula] = useState("");
   const [depto, setDepto] = useState("");
   const [ciudad, setCiudad] = useState("");
@@ -101,6 +104,9 @@ function AuthPage() {
       return toast.error("Completa los campos requeridos");
     if (role === "ips" && (!depto || !ciudad))
       return toast.error("La IPS debe seleccionar departamento y ciudad");
+    if (role === "ips" && (!nit.trim() || !reps.trim()))
+      return toast.error("La IPS debe ingresar su NIT y su código de habilitación REPS");
+    if (!aceptaPolitica) return toast.error("Debes aceptar la política de tratamiento de datos");
     const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find(
       (c) => c.nombre === ciudad,
     );
@@ -111,7 +117,8 @@ function AuthPage() {
         role,
         nombre: nombre.trim(),
         telefono: telefono || undefined,
-        ...(role === "empresa" || role === "ips" ? { nit } : {}),
+        ...(role === "empresa" || role === "ips" ? { nit: nit.trim() } : {}),
+        ...(role === "ips" ? { codigo_reps: reps.trim() } : {}),
         ...(role === "particular" ? { cedula } : {}),
         ...(role === "ips"
           ? {
@@ -121,8 +128,13 @@ function AuthPage() {
               lng: ciudadObj?.lng,
             }
           : {}),
+        acepta_politica: true,
       });
-      toast.success("Cuenta creada. Revisa tu email para confirmar.");
+      toast.success(
+        role === "ips"
+          ? "Cuenta creada. Revisa tu email para confirmar. Verificaremos tu NIT y tu código REPS antes de que aparezcas en la plataforma."
+          : "Cuenta creada. Revisa tu email para confirmar.",
+      );
     } catch (err) {
       toast.error(errorMessage(err) ?? "Error al registrar");
     }
@@ -254,8 +266,11 @@ function AuthPage() {
                   </div>
                   {(role === "empresa" || role === "ips") && (
                     <div>
-                      <Label>NIT</Label>
+                      <Label htmlFor="registro-nit">
+                        NIT{role === "ips" && <span className="text-destructive"> *</span>}
+                      </Label>
                       <Input
+                        id="registro-nit"
                         value={nit}
                         onChange={(e) => setNit(e.target.value)}
                         autoComplete="off"
@@ -275,6 +290,22 @@ function AuthPage() {
                 </div>
                 {role === "ips" && (
                   <>
+                    <div>
+                      <Label htmlFor="registro-reps">
+                        Código de habilitación REPS <span className="text-destructive">*</span>
+                      </Label>
+                      <Input
+                        id="registro-reps"
+                        value={reps}
+                        onChange={(e) => setReps(e.target.value)}
+                        autoComplete="off"
+                        inputMode="numeric"
+                        aria-describedby="registro-reps-ayuda"
+                      />
+                      <p id="registro-reps-ayuda" className="mt-1 text-xs text-muted-foreground">
+                        Lo verificamos antes de que tu IPS aparezca en la plataforma.
+                      </p>
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <Label>Departamento</Label>
@@ -315,6 +346,27 @@ function AuthPage() {
                     </div>
                   </>
                 )}
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="registro-politica"
+                    checked={aceptaPolitica}
+                    onCheckedChange={(v) => setAceptaPolitica(v === true)}
+                    className="mt-0.5"
+                  />
+                  <Label htmlFor="registro-politica" className="font-normal leading-snug">
+                    <span>
+                      Acepto la{" "}
+                      <Link
+                        to="/politica-datos"
+                        target="_blank"
+                        className="text-primary underline underline-offset-4"
+                      >
+                        política de tratamiento de datos personales
+                      </Link>
+                      .
+                    </span>
+                  </Label>
+                </div>
                 <Button type="submit" className="w-full">
                   Crear cuenta
                 </Button>

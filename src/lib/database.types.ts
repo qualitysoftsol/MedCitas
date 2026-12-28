@@ -26,6 +26,14 @@ export type Database = {
           dias_credito: number;
           /** IPS: false = no aparece en Solicitar cita ni recibe citas nuevas (migración 026). Solo el admin lo cambia. */
           activa: boolean;
+          /** IPS: código de habilitación del REPS (migración 031). Solo el admin lo cambia. */
+          codigo_reps: string | null;
+          /** IPS: cuándo la aprobó el admin; null = por aprobar (migración 031). */
+          aprobada_at: string | null;
+          /** Cuándo aceptó la política de datos al registrarse (migración 031). */
+          politica_aceptada_at: string | null;
+          /** Empresa: cuándo declaró tener la autorización de sus empleados (migración 031). */
+          autorizacion_empleados_at: string | null;
           /** Última edición del perfil y quién la hizo (migración 026). */
           editado_at: string | null;
           editado_por: string | null;
@@ -33,8 +41,16 @@ export type Database = {
         };
         Insert: Omit<
           Database["public"]["Tables"]["profiles"]["Row"],
-          "created_at" | "dias_credito" | "activa" | "editado_at" | "editado_por"
-        >;
+          | "created_at"
+          | "dias_credito"
+          | "activa"
+          | "editado_at"
+          | "editado_por"
+          | "codigo_reps"
+          | "aprobada_at"
+          | "politica_aceptada_at"
+          | "autorizacion_empleados_at"
+        > & { codigo_reps?: string | null };
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
       };
       ips_fotos: {
@@ -109,6 +125,7 @@ export type Database = {
           empleado_nombre: string;
           empleado_cedula: string;
           fecha: string;
+          /** Vacío desde la migración 031: el diagnóstico está en resultados_diagnostico. */
           diagnostico: string;
           apto: "apto" | "apto_restricciones" | "no_apto";
           observaciones: string;
@@ -121,11 +138,27 @@ export type Database = {
         > & { pdf_url?: string };
         Update: Partial<Database["public"]["Tables"]["resultados"]["Row"]>;
       };
+      /** Diagnóstico privado: lo leen la IPS, el admin y el paciente Particular (migración 031). */
+      resultados_diagnostico: {
+        Row: {
+          resultado_id: string;
+          diagnostico: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+      };
       notifications: {
         Row: {
           id: string;
           user_id: string;
-          tipo: "cita_agendada" | "cita_cancelada" | "resultado_cargado" | "mensaje_nuevo";
+          tipo:
+            | "cita_agendada"
+            | "cita_cancelada"
+            | "resultado_cargado"
+            | "mensaje_nuevo"
+            | "ips_por_aprobar"
+            | "ips_aprobada";
           titulo: string;
           mensaje: string;
           read: boolean;

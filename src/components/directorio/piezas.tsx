@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Lock, PauseCircle, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Hourglass, Lock, PauseCircle, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { StatusPill } from "@/components/app/StatusBadge";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,8 @@ import type { UsuarioAuth } from "@/lib/hooks/useDirectorio";
 import type { EstadoIps } from "./estado";
 
 export function EstadoIpsPill({ estado }: { estado: EstadoIps }) {
+  if (estado.tipo === "por_aprobar")
+    return <StatusPill def={{ label: "Por aprobar", tone: "warning", icon: Hourglass }} />;
   if (estado.tipo === "inactiva")
     return <StatusPill def={{ label: "Inactiva", tone: "neutral", icon: PauseCircle }} />;
   if (estado.tipo === "incompleta")

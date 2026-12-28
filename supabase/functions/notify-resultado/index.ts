@@ -3,7 +3,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   cargarPlantilla,
   enviarCorreo,
-  escapar,
   htmlCorreo,
   rellenar,
   sitio,
@@ -43,7 +42,8 @@ serve(async (req) => {
         ? "Apto con restricciones"
         : "No apto";
 
-  // Texto de la plantilla "Resultado disponible" (Configuración) + aptitud y diagnóstico.
+  // Texto de la plantilla "Resultado disponible" (Configuración) + aptitud. El
+  // diagnóstico no va por correo: es privado (migración 031).
   const { data: solicitante } = await supabase
     .from("profiles")
     .select("role")
@@ -57,8 +57,7 @@ serve(async (req) => {
     enlace,
   });
   const extra = `
-      <p>Aptitud: <strong>${aptoLabel}</strong></p>
-      <p>Diagnóstico: ${escapar(record.diagnostico ?? "")}</p>`;
+      <p>Aptitud: <strong>${aptoLabel}</strong></p>`;
 
   if (solUser?.email && plantilla.canales.includes("correo")) {
     await enviarCorreo(

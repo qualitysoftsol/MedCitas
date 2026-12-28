@@ -6,7 +6,10 @@ import type { Comision, Profile, Servicio } from "@/lib/database.types";
 // fotos sigue apareciendo en Solicitar cita.
 
 export type EstadoIps =
-  { tipo: "inactiva" } | { tipo: "incompleta"; faltas: string[] } | { tipo: "activa" };
+  | { tipo: "por_aprobar" }
+  | { tipo: "inactiva" }
+  | { tipo: "incompleta"; faltas: string[] }
+  | { tipo: "activa" };
 
 export function estadoIps(
   ips: Profile,
@@ -14,6 +17,8 @@ export function estadoIps(
   fotos: number,
   catalogo: Servicio[],
 ): EstadoIps {
+  // Se registró sola y el admin aún no la aprueba (migración 031).
+  if (ips.activa === false && !ips.aprobada_at) return { tipo: "por_aprobar" };
   if (ips.activa === false) return { tipo: "inactiva" };
   const faltas: string[] = [];
   const ofrecidos = ips.servicios ?? [];
@@ -31,6 +36,7 @@ export function estadoIps(
 
 export const ESTADO_FILTRO = [
   { value: "todos", label: "Todos los estados" },
+  { value: "por_aprobar", label: "Por aprobar" },
   { value: "activa", label: "Activas" },
   { value: "incompleta", label: "Incompletas" },
   { value: "inactiva", label: "Inactivas" },

@@ -13,12 +13,16 @@ interface RegisterData {
   nombre: string;
   telefono?: string;
   nit?: string;
+  /** IPS: código de habilitación del REPS. */
+  codigo_reps?: string;
   cedula?: string;
   departamento?: string;
   ciudad?: string;
   lat?: number;
   lng?: number;
   servicios?: string[];
+  /** Aceptó la política de tratamiento de datos (queda la fecha en el perfil). */
+  acepta_politica: boolean;
 }
 
 interface AuthCtx {
@@ -82,11 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           nombre: data.nombre,
           telefono: data.telefono ?? null,
           nit: data.nit ?? null,
+          codigo_reps: data.codigo_reps ?? null,
           cedula: data.cedula ?? null,
           departamento: data.departamento ?? null,
           ciudad: data.ciudad ?? null,
           lat: data.lat ?? null,
           lng: data.lng ?? null,
+          acepta_politica: data.acepta_politica,
           // Omitir la clave cuando no hay servicios: un `null` llega al trigger
           // handle_new_user como jsonb 'null' y rompe el registro.
           ...(data.servicios?.length ? { servicios: data.servicios } : {}),

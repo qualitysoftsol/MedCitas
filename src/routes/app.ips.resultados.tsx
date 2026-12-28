@@ -3,7 +3,13 @@ import { useRef, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useAppointments, useSolicitantes } from "@/lib/hooks/useAppointments";
 import { SolicitanteTag } from "@/components/app/SolicitanteTag";
-import { useResultados, useAddResultado, useResultadoPdfUrl } from "@/lib/hooks/useResultados";
+import {
+  useResultados,
+  useAddResultado,
+  useResultadoPdfUrl,
+  diagnosticoDe,
+  type ResultadoConDetalle,
+} from "@/lib/hooks/useResultados";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,7 +31,6 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { hoyISO } from "@/lib/format";
-import type { Resultado } from "@/lib/database.types";
 
 export const Route = createFileRoute("/app/ips/resultados")({
   component: IpsResultados,
@@ -87,10 +92,17 @@ function IpsResultados() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  // En las citas de Empresa, la empresa ve el PDF y las restricciones, no el diagnóstico.
+  const citaElegida = appointments.find((a) => a.id === apptId);
+  const deEmpresa =
+    !!citaElegida && solicitantes?.get(citaElegida.solicitante_id)?.role === "empresa";
+
   const submit = () => {
-    const appt = appointments.find((a) => a.id === apptId);
+    const appt = citaElegida;
     if (!appt) return toast.error("Selecciona una cita");
     if (!diagnostico.trim()) return toast.error("Diagnóstico requerido");
+    if (apto === "apto_restricciones" && !obs.trim())
+      return toast.error("Escribe las restricciones y recomendaciones");
     if (!pdfFile) return toast.error("El PDF del resultado es obligatorio");
 
     addResultado.mutate(
@@ -152,11 +164,18 @@ function IpsResultados() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Diagnóstico</Label>
+                    <Label htmlFor="res-diagnostico">Diagnóstico</Label>
                     <Textarea
+                      id="res-diagnostico"
                       value={diagnostico}
                       onChange={(e) => setDiagnostico(e.target.value)}
+                      aria-describedby="res-diagnostico-ayuda"
                     />
+                    <p id="res-diagnostico-ayuda" className="mt-1 text-xs text-muted-foreground">
+                      {deEmpresa
+                        ? "Reservado: la empresa no lo ve. Solo lo ven tu IPS y MedCitas."
+                        : "Lo ve el paciente."}
+                    </p>
                   </div>
                   <div>
                     <Label>Aptitud</Label>
@@ -172,13 +191,32 @@ function IpsResultados() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Observaciones</Label>
-                    <Textarea value={obs} onChange={(e) => setObs(e.target.value)} />
+                    <Label htmlFor="res-restricciones">
+                      Restricciones y recomendaciones
+                      {apto === "apto_restricciones" && (
+                        <span className="text-destructive"> *</span>
+                      )}
+                    </Label>
+                    <Textarea
+                      id="res-restricciones"
+                      value={obs}
+                      onChange={(e) => setObs(e.target.value)}
+                      aria-describedby="res-restricciones-ayuda"
+                    />
+                    <p id="res-restricciones-ayuda" className="mt-1 text-xs text-muted-foreground">
+                      {deEmpresa ? "La empresa las ve." : "Las ve el paciente."}
+                    </p>
                   </div>
                   <div>
                     <Label>
-                      Resultado PDF <span className="text-destructive">*</span>
+                      {deEmpresa ? "Certificado de aptitud (PDF)" : "Resultado (PDF)"}{" "}
+                      <span className="text-destructive">*</span>
                     </Label>
+                    {deEmpresa && (
+                      <p className="text-xs text-muted-foreground">
+                        La empresa lo ve. Sube solo el certificado, sin la historia clínica.
+                      </p>
+                    )}
                     <div className="mt-1">
                       <input
                         ref={fileInputRef}
@@ -235,7 +273,7 @@ function IpsResultados() {
             <p className="text-sm text-muted-foreground">Sin resultados aún.</p>
           ) : (
             <ul className="divide-y">
-              {atendidas.map((r: Resultado) => (
+              {atendidas.map((r: ResultadoConDetalle) => (
                 <li key={r.id} className="py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">
@@ -250,9 +288,11 @@ function IpsResultados() {
                   <div className="text-xs text-muted-foreground">
                     {r.fecha} — Aptitud: {r.apto.replace("_", " ")}
                   </div>
-                  <div className="text-sm mt-1">{r.diagnostico}</div>
+                  {diagnosticoDe(r) && <div className="text-sm mt-1">{diagnosticoDe(r)}</div>}
                   {r.observaciones && (
-                    <div className="text-xs text-muted-foreground mt-1">Obs: {r.observaciones}</div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      Restricciones y recomendaciones: {r.observaciones}
+                    </div>
                   )}
                   {r.pdf_url && (
                     <div className="mt-1">

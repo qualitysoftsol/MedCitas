@@ -23,6 +23,7 @@ import { useRutaVisible } from "@/lib/hooks/useMenus";
 import {
   useResultados,
   getResultadoPdfUrl,
+  diagnosticoDe,
   type ResultadoConDetalle,
 } from "@/lib/hooks/useResultados";
 import { Card } from "@/components/ui/card";
@@ -562,19 +563,26 @@ function ResultadoDialog({
                   </div>
                 )}
               </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Diagnóstico
-                </dt>
-                <dd className="mt-1 whitespace-pre-line leading-relaxed">{r.diagnostico || "—"}</dd>
-              </div>
-              {r.observaciones && (
+              {diagnosticoDe(r) && (
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Observaciones
+                    Diagnóstico
                   </dt>
-                  <dd className="mt-1 whitespace-pre-line leading-relaxed">{r.observaciones}</dd>
+                  <dd className="mt-1 whitespace-pre-line leading-relaxed">{diagnosticoDe(r)}</dd>
                 </div>
+              )}
+              <div>
+                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Restricciones y recomendaciones
+                </dt>
+                <dd className="mt-1 whitespace-pre-line leading-relaxed">
+                  {r.observaciones || "Ninguna"}
+                </dd>
+              </div>
+              {mostrarEmpleado && (
+                <p className="text-[13px] text-muted-foreground">
+                  El diagnóstico y la historia clínica son reservados entre el empleado y la IPS.
+                </p>
               )}
             </dl>
 

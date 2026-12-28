@@ -138,15 +138,21 @@ export function IpsLista({
   const ciudades = [...new Set(ips.map((p) => p.ciudad).filter(Boolean) as string[])].sort();
   const lineas = [...new Set(filas.flatMap((f) => f.lineas))].sort();
 
-  const visibles = filas.filter(
-    (f) =>
-      (!q ||
-        normalizar(f.p.nombre).includes(normalizar(q)) ||
-        normalizar(f.p.nit).includes(normalizar(q))) &&
-      (ciudad === "todas" || f.p.ciudad === ciudad) &&
-      (linea === "todas" || f.lineas.includes(linea)) &&
-      (estado === "todos" || f.estado.tipo === estado),
-  );
+  // Las IPS por aprobar van primero: son las que esperan al admin.
+  const visibles = filas
+    .filter(
+      (f) =>
+        (!q ||
+          normalizar(f.p.nombre).includes(normalizar(q)) ||
+          normalizar(f.p.nit).includes(normalizar(q)) ||
+          normalizar(f.p.codigo_reps).includes(normalizar(q))) &&
+        (ciudad === "todas" || f.p.ciudad === ciudad) &&
+        (linea === "todas" || f.lineas.includes(linea)) &&
+        (estado === "todos" || f.estado.tipo === estado),
+    )
+    .sort(
+      (a, b) => Number(b.estado.tipo === "por_aprobar") - Number(a.estado.tipo === "por_aprobar"),
+    );
 
   return (
     <div className="space-y-4">
@@ -154,7 +160,7 @@ export function IpsLista({
         <Buscador
           value={q}
           onChange={setQ}
-          placeholder="Buscar por nombre o NIT"
+          placeholder="Buscar por nombre, NIT o REPS"
           label="Buscar IPS"
         />
         <Filtro
@@ -221,9 +227,10 @@ export function IpsLista({
         </Table>
       </div>
       <p className="text-xs text-muted-foreground">
-        "Incompleta" es un aviso para el administrador. Una IPS sin servicios con precio no puede
-        crear horarios; una IPS sin fotos sigue apareciendo en Solicitar cita. Una IPS inactiva no
-        aparece ni recibe citas nuevas.
+        "Por aprobar" es una IPS que se registró sola: ábrela, verifica su NIT y su código REPS, y
+        apruébala. "Incompleta" es un aviso para el administrador. Una IPS sin servicios con precio
+        no puede crear horarios; una IPS sin fotos sigue apareciendo en Solicitar cita. Una IPS
+        inactiva no aparece ni recibe citas nuevas.
       </p>
     </div>
   );

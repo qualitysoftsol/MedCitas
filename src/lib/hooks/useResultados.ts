@@ -2,10 +2,20 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Resultado } from "@/lib/database.types";
 
+type DiagnosticoPrivado = { diagnostico: string };
+
 export type ResultadoConDetalle = Resultado & {
   ips: { nombre: string; direccion: string | null } | null;
   appointment: { servicio: string; tipo_examen: string; hora: string; ciudad: string } | null;
+  /** Solo llega a la IPS, al admin y al paciente Particular (migración 031). */
+  privado: DiagnosticoPrivado | DiagnosticoPrivado[] | null;
 };
+
+/** Diagnóstico privado del resultado, o "" si este usuario no lo puede ver. */
+export function diagnosticoDe(r: Pick<ResultadoConDetalle, "privado">): string {
+  const p = Array.isArray(r.privado) ? r.privado[0] : r.privado;
+  return p?.diagnostico ?? "";
+}
 
 export function useResultados(userId: string | undefined, role: string | undefined) {
   return useQuery({
@@ -15,7 +25,7 @@ export function useResultados(userId: string | undefined, role: string | undefin
       let query = supabase
         .from("resultados")
         .select(
-          "*, ips:profiles!ips_id(nombre, direccion), appointment:appointments(servicio, tipo_examen, hora, ciudad)",
+          "*, ips:profiles!ips_id(nombre, direccion), appointment:appointments(servicio, tipo_examen, hora, ciudad), privado:resultados_diagnostico(diagnostico)",
         )
         .order("created_at", { ascending: false });
       if (role === "ips") {

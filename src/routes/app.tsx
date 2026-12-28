@@ -42,6 +42,8 @@ import {
   UserRound,
   ChevronDown,
   Lock,
+  Hourglass,
+  PauseCircle,
 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ladoChat, totalNoLeidos, useMensajesRealtime, useNoLeidos } from "@/lib/hooks/useMensajes";
@@ -112,11 +114,46 @@ function AppLayout() {
             tabIndex={-1}
             className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus:outline-none md:px-6 lg:px-8 lg:py-8"
           >
+            <AvisoIpsInactiva profile={profile} />
             <Outlet />
           </main>
         </div>
       </div>
     </SidebarProvider>
+  );
+}
+
+/**
+ * IPS por aprobar o desactivada: puede entrar y preparar su perfil, pero no
+ * aparece en Solicitar cita ni recibe citas nuevas (migraciones 026 y 031).
+ */
+function AvisoIpsInactiva({ profile }: { profile: Profile }) {
+  if (profile.role !== "ips" || profile.activa) return null;
+  const porAprobar = !profile.aprobada_at;
+  const Icono = porAprobar ? Hourglass : PauseCircle;
+  return (
+    <div
+      role="status"
+      className="mb-6 flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-soft px-4 py-3 text-sm text-warning-foreground"
+    >
+      <Icono className="mt-0.5 size-5 shrink-0" aria-hidden />
+      <p>
+        {porAprobar ? (
+          <>
+            <strong className="font-semibold">Tu IPS está en revisión.</strong> Estamos verificando
+            tu NIT y tu código de habilitación REPS. Mientras tanto no apareces en Solicitar cita,
+            pero ya puedes completar tus servicios, precios, fotos y horarios. Te avisaremos en las
+            notificaciones cuando quede aprobada.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold">Tu IPS está inactiva.</strong> No apareces en
+            Solicitar cita ni recibes citas nuevas. Tus citas actuales siguen igual. Escríbenos en
+            Mensajes si necesitas ayuda.
+          </>
+        )}
+      </p>
+    </div>
   );
 }
 

@@ -45,6 +45,10 @@ import {
 import { PageHeader } from "@/components/app/PageHeader";
 import { FormField, IconInput } from "@/components/app/FormField";
 import { useAuth } from "@/lib/auth-context";
+import {
+  DeclaracionEmpleados,
+  useAutorizacionEmpleados,
+} from "@/components/empresa/AutorizacionEmpleados";
 import { useAvailableSlots, useSlots } from "@/lib/hooks/useSlots";
 import { useRutaVisible } from "@/lib/hooks/useMenus";
 import {
@@ -538,10 +542,24 @@ function EmpresaSolicitar() {
 
   const agendarCita = useAgendarCitaEmpresa();
   const agendarLote = useAgendarLoteEmpresa();
+  const autorizacion = useAutorizacionEmpleados();
+  const [declara, setDeclara] = useState(false);
 
-  const confirmar = () => {
+  const confirmar = async () => {
     setBookError(null);
     if (!selectedIps || !profile) return;
+    if (!autorizacion.declarada) {
+      if (!declara) {
+        setBookError("Marca la declaración de autorización de tus empleados para continuar.");
+        return;
+      }
+      try {
+        await autorizacion.asegurar();
+      } catch {
+        setBookError("No se pudo registrar la declaración. Inténtalo de nuevo.");
+        return;
+      }
+    }
     if (modo === "individual") {
       if (!empleado || !tipo || !slotSel || !cobertura) return;
       agendarCita.mutate(
@@ -1443,6 +1461,11 @@ function EmpresaSolicitar() {
                 resultados de {modo === "individual" ? "la evaluación" : "cada empleado"}. La
                 historia clínica ocupacional queda en la IPS y es confidencial.
               </p>
+              <DeclaracionEmpleados
+                fecha={autorizacion.fecha}
+                marcada={declara}
+                onMarcar={setDeclara}
+              />
               {bookError && (
                 <p
                   role="alert"
@@ -1460,7 +1483,11 @@ function EmpresaSolicitar() {
                     </Button>
                   }
                   siguiente={
-                    <Button size="lg" onClick={confirmar} disabled={pendiente}>
+                    <Button
+                      size="lg"
+                      onClick={() => void confirmar()}
+                      disabled={pendiente || autorizacion.pendiente}
+                    >
                       {pendiente ? (
                         <>
                           <Loader2 className="animate-spin" /> Agendando…

@@ -10,6 +10,7 @@ import {
   BellOff,
   ChevronRight,
   MessageSquare,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,8 @@ const TIPO_META: Record<
   cita_cancelada: { icon: CalendarX, tone: "danger", accion: "Ver citas" },
   resultado_cargado: { icon: FileCheck2, tone: "info", accion: "Ver resultado" },
   mensaje_nuevo: { icon: MessageSquare, tone: "primary", accion: "Ver mensaje" },
+  ips_por_aprobar: { icon: ShieldCheck, tone: "warning", accion: "Revisar IPS" },
+  ips_aprobada: { icon: ShieldCheck, tone: "success", accion: "Ir al panel" },
 };
 
 /** Ruta relacionada con la notificación: la que trae el aviso o, si no, según el rol. */

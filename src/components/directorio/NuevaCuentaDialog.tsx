@@ -64,6 +64,7 @@ export function NuevaCuentaDialog({
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [documento, setDocumento] = useState("");
+  const [reps, setReps] = useState("");
   const [depto, setDepto] = useState("");
   const [ciudad, setCiudad] = useState("");
   const [direccion, setDireccion] = useState("");
@@ -104,6 +105,7 @@ export function NuevaCuentaDialog({
       ...(rol === "ips"
         ? {
             nit: documento.trim() || undefined,
+            codigo_reps: reps.trim() || undefined,
             departamento: depto,
             ciudad,
             direccion: direccion.trim() || undefined,
@@ -196,6 +198,9 @@ export function NuevaCuentaDialog({
 
           {rol === "ips" && (
             <>
+              <FormField id="nc-reps" label="Código de habilitación REPS" className="sm:col-span-2">
+                <Input value={reps} onChange={(e) => setReps(e.target.value)} autoComplete="off" />
+              </FormField>
               <FormField id="nc-depto" label="Departamento">
                 <Select
                   value={depto}
