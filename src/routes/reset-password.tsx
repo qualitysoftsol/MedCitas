@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
+import { PASSWORD_RULES, PasswordChecklist, PasswordInput } from "@/components/app/FormField";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -19,8 +19,6 @@ export const Route = createFileRoute("/reset-password")({
   }),
   component: ResetPasswordPage,
 });
-
-const MIN_PASSWORD = 6;
 
 function ResetPasswordPage() {
   const { updatePassword, logout } = useAuth();
@@ -47,8 +45,8 @@ function ResetPasswordPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pass.length < MIN_PASSWORD)
-      return toast.error(`La contraseña debe tener al menos ${MIN_PASSWORD} caracteres`);
+    if (!PASSWORD_RULES.every((r) => r.test(pass)))
+      return toast.error("La contraseña no cumple todos los requisitos");
     if (pass !== confirm) return toast.error("Las contraseñas no coinciden");
     setSaving(true);
     try {
@@ -102,18 +100,22 @@ function ResetPasswordPage() {
           {status === "ready" && (
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <Label>Nueva contraseña</Label>
-                <Input
-                  type="password"
+                <Label htmlFor="nueva-password">Nueva contraseña</Label>
+                <PasswordInput
+                  id="nueva-password"
                   value={pass}
                   onChange={(e) => setPass(e.target.value)}
                   autoComplete="new-password"
+                  aria-describedby="nueva-password-requisitos"
                 />
+                <div className="mt-2">
+                  <PasswordChecklist password={pass} id="nueva-password-requisitos" />
+                </div>
               </div>
               <div>
-                <Label>Confirmar contraseña</Label>
-                <Input
-                  type="password"
+                <Label htmlFor="nueva-password2">Confirmar contraseña</Label>
+                <PasswordInput
+                  id="nueva-password2"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   autoComplete="new-password"

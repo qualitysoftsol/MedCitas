@@ -29,6 +29,11 @@ interface AuthCtx {
   profile: Profile | null;
   /** Correo de la sesión (vive en auth.users, no en profiles). */
   email: string | null;
+  /**
+   * La cuenta la creó el admin con una contraseña temporal: hay que cambiarla
+   * antes de usar la plataforma (create-user marca user_metadata).
+   */
+  debeCambiarPassword: boolean;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -45,12 +50,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState<string | null>(null);
+  const [debeCambiarPassword, setDebeCambiarPassword] = useState(false);
 
   useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setEmail(session?.user?.email ?? null);
+      setDebeCambiarPassword(session?.user?.user_metadata?.debe_cambiar_password === true);
       if (session?.user) {
         fetchProfile(session.user.id);
       } else {
@@ -116,8 +123,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (session?.user) await fetchProfile(session.user.id);
   };
 
+  // Cambiar la contraseña también quita el aviso de contraseña temporal.
   const updatePassword = async (password: string) => {
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await supabase.auth.updateUser({
+      password,
+      data: { debe_cambiar_password: false },
+    });
     if (error) throw error;
   };
 
@@ -126,6 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         profile,
         email,
+        debeCambiarPassword,
         loading,
         login,
         logout,

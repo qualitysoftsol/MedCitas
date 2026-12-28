@@ -25,6 +25,7 @@ import {
 import { Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/utils";
+import { PASSWORD_RULES, PasswordChecklist, PasswordInput } from "@/components/app/FormField";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -54,6 +55,7 @@ function AuthPage() {
   const [role, setRole] = useState<"empresa" | "ips" | "particular">("empresa");
   const [rEmail, setREmail] = useState("");
   const [rPass, setRPass] = useState("");
+  const [rPass2, setRPass2] = useState("");
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [nit, setNit] = useState("");
@@ -106,6 +108,9 @@ function AuthPage() {
       return toast.error("La IPS debe seleccionar departamento y ciudad");
     if (role === "ips" && (!nit.trim() || !reps.trim()))
       return toast.error("La IPS debe ingresar su NIT y su código de habilitación REPS");
+    if (!PASSWORD_RULES.every((r) => r.test(rPass)))
+      return toast.error("La contraseña no cumple todos los requisitos");
+    if (rPass !== rPass2) return toast.error("Las contraseñas no coinciden");
     if (!aceptaPolitica) return toast.error("Debes aceptar la política de tratamiento de datos");
     const ciudadObj = DEPARTAMENTOS.find((d) => d.nombre === depto)?.ciudades.find(
       (c) => c.nombre === ciudad,
@@ -166,8 +171,9 @@ function AuthPage() {
             <TabsContent value="login">
               <form onSubmit={handleLogin} className="space-y-3 mt-4">
                 <div>
-                  <Label>Correo electrónico</Label>
+                  <Label htmlFor="login-email">Correo electrónico</Label>
                   <Input
+                    id="login-email"
                     type="email"
                     name="email"
                     value={lEmail}
@@ -176,9 +182,9 @@ function AuthPage() {
                   />
                 </div>
                 <div>
-                  <Label>Contraseña</Label>
-                  <Input
-                    type="password"
+                  <Label htmlFor="login-password">Contraseña</Label>
+                  <PasswordInput
+                    id="login-password"
                     name="password"
                     value={lPass}
                     onChange={(e) => setLPass(e.target.value)}
@@ -203,9 +209,9 @@ function AuthPage() {
             <TabsContent value="register">
               <form onSubmit={handleRegister} className="space-y-3 mt-4" autoComplete="off">
                 <div>
-                  <Label>Tipo de cuenta</Label>
+                  <Label htmlFor="registro-tipo">Tipo de cuenta</Label>
                   <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-                    <SelectTrigger>
+                    <SelectTrigger id="registro-tipo">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -216,8 +222,9 @@ function AuthPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label>Correo electrónico</Label>
+                  <Label htmlFor="registro-email">Correo electrónico</Label>
                   <Input
+                    id="registro-email"
                     type="email"
                     name="registro-email"
                     value={rEmail}
@@ -227,38 +234,64 @@ function AuthPage() {
                     data-lpignore="true"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Contraseña</Label>
-                    <Input
-                      type="password"
-                      name="registro-password"
-                      value={rPass}
-                      onChange={(e) => setRPass(e.target.value)}
-                      autoComplete="new-password"
-                      data-1p-ignore
-                      data-lpignore="true"
-                    />
+                <div>
+                  <Label htmlFor="registro-nombre">
+                    {role === "ips"
+                      ? "Nombre IPS"
+                      : role === "particular"
+                        ? "Nombre completo"
+                        : "Razón social"}
+                  </Label>
+                  <Input
+                    id="registro-nombre"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="registro-password">Contraseña</Label>
+                  <PasswordInput
+                    id="registro-password"
+                    name="registro-password"
+                    value={rPass}
+                    onChange={(e) => setRPass(e.target.value)}
+                    autoComplete="new-password"
+                    aria-describedby="registro-password-requisitos"
+                    data-1p-ignore
+                    data-lpignore="true"
+                  />
+                  <div className="mt-2">
+                    <PasswordChecklist password={rPass} id="registro-password-requisitos" />
                   </div>
-                  <div>
-                    <Label>
-                      {role === "ips"
-                        ? "Nombre IPS"
-                        : role === "particular"
-                          ? "Nombre completo"
-                          : "Razón social"}
-                    </Label>
-                    <Input
-                      value={nombre}
-                      onChange={(e) => setNombre(e.target.value)}
-                      autoComplete="off"
-                    />
-                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="registro-password2">Confirmar contraseña</Label>
+                  <PasswordInput
+                    id="registro-password2"
+                    name="registro-password2"
+                    value={rPass2}
+                    onChange={(e) => setRPass2(e.target.value)}
+                    autoComplete="new-password"
+                    aria-invalid={rPass2 !== "" && rPass2 !== rPass ? true : undefined}
+                    aria-describedby={
+                      rPass2 !== "" && rPass2 !== rPass ? "registro-password2-error" : undefined
+                    }
+                    data-1p-ignore
+                    data-lpignore="true"
+                  />
+                  {rPass2 !== "" && rPass2 !== rPass && (
+                    <p id="registro-password2-error" className="mt-1 text-xs text-destructive">
+                      Las contraseñas no coinciden.
+                    </p>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label>Teléfono</Label>
+                    <Label htmlFor="registro-telefono">Teléfono</Label>
                     <Input
+                      id="registro-telefono"
+                      type="tel"
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       autoComplete="off"
@@ -279,8 +312,10 @@ function AuthPage() {
                   )}
                   {role === "particular" && (
                     <div>
-                      <Label>Cédula</Label>
+                      <Label htmlFor="registro-cedula">Cédula</Label>
                       <Input
+                        id="registro-cedula"
+                        inputMode="numeric"
                         value={cedula}
                         onChange={(e) => setCedula(e.target.value)}
                         autoComplete="off"
@@ -308,7 +343,7 @@ function AuthPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <Label>Departamento</Label>
+                        <Label htmlFor="registro-depto">Departamento</Label>
                         <Select
                           value={depto}
                           onValueChange={(v) => {
@@ -316,7 +351,7 @@ function AuthPage() {
                             setCiudad("");
                           }}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="registro-depto">
                             <SelectValue placeholder="Seleccione" />
                           </SelectTrigger>
                           <SelectContent>
@@ -329,9 +364,9 @@ function AuthPage() {
                         </Select>
                       </div>
                       <div>
-                        <Label>Ciudad</Label>
+                        <Label htmlFor="registro-ciudad">Ciudad</Label>
                         <Select value={ciudad} onValueChange={setCiudad} disabled={!depto}>
-                          <SelectTrigger>
+                          <SelectTrigger id="registro-ciudad">
                             <SelectValue placeholder="Seleccione" />
                           </SelectTrigger>
                           <SelectContent>
@@ -384,8 +419,9 @@ function AuthPage() {
               </DialogHeader>
               <form onSubmit={handleForgot} className="space-y-3">
                 <div>
-                  <Label>Correo electrónico</Label>
+                  <Label htmlFor="recuperar-email">Correo electrónico</Label>
                   <Input
+                    id="recuperar-email"
                     type="email"
                     value={fEmail}
                     onChange={(e) => setFEmail(e.target.value)}

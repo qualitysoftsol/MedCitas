@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { esAdmin } from "../_shared/admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,7 +32,8 @@ serve(async (req) => {
     .select("role")
     .eq("id", user.id)
     .single();
-  if (callerProfile?.role !== "admin")
+  // Con segundo factor activado, la sesión debe haber pasado el código (migración 033).
+  if (callerProfile?.role !== "admin" || !(await esAdmin(authHeader)))
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: corsHeaders,
@@ -89,6 +91,8 @@ serve(async (req) => {
       servicios,
       // Sin aviso de "IPS por aprobar" por una cuenta que crea el admin.
       creada_por_admin: true,
+      // La contraseña la eligió el admin: la app pide cambiarla al primer ingreso.
+      debe_cambiar_password: true,
     },
   });
 

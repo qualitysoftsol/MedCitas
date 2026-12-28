@@ -54,6 +54,8 @@ import { MENU_CUENTA, rutaVisible, type NavItem } from "@/lib/menus";
 import { useMenu } from "@/lib/hooks/useMenus";
 import { useConfiguracion } from "@/lib/hooks/useConfiguracion";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CambioPasswordObligatorio, CodigoSegundoFactor } from "@/components/app/Compuertas";
+import { useNivelMfa } from "@/lib/hooks/useMfa";
 
 type Role = Profile["role"];
 
@@ -80,11 +82,17 @@ function rolDeRuta(pathname: string): Role | null {
 }
 
 function AppLayout() {
-  const { profile, loading } = useAuth();
+  const { profile, loading, debeCambiarPassword } = useAuth();
   const pathname = normalize(useRouterState({ select: (r) => r.location.pathname }));
   const menu = useMenu(profile?.role);
+  const mfa = useNivelMfa(profile?.id);
   if (loading) return <ShellSkeleton />;
   if (!profile) return <Navigate to="/auth" />;
+  // Segundo factor activado: primero el código (migración 033).
+  if (mfa.isLoading) return <ShellSkeleton />;
+  if (mfa.data?.faltaCodigo) return <CodigoSegundoFactor onListo={() => void mfa.refetch()} />;
+  // Contraseña temporal de una cuenta que creó el admin.
+  if (debeCambiarPassword) return <CambioPasswordObligatorio />;
   // Cada rol solo entra a sus propias páginas, y solo a las que el admin deja
   // visibles en "Menús por rol". Quien abra otra por URL vuelve a "/", que lo
   // lleva a su página inicial. No se pinta el Outlet, así la página bloqueada

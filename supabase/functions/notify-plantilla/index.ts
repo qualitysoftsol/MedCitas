@@ -11,6 +11,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { esAdmin } from "../_shared/admin.ts";
 import {
   ASUNTO,
   type ClavePlantilla,
@@ -67,7 +68,8 @@ serve(async (req) => {
     } = await supabase.auth.getUser(token);
     if (!user) return json({ error: "No autorizado" }, 401);
     const { data: yo } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (yo?.role !== "admin") return json({ error: "Solo el administrador" }, 403);
+    if (yo?.role !== "admin" || !(await esAdmin(req.headers.get("Authorization"))))
+      return json({ error: "Solo el administrador" }, 403);
     const clave = body.clave as ClavePlantilla;
     if (!(clave in PLANTILLAS_POR_DEFECTO)) return json({ error: "Plantilla no válida" }, 400);
     if (!user.email) return json({ error: "Tu cuenta no tiene correo" }, 400);

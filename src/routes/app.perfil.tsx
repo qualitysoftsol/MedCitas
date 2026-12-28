@@ -30,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IpsFotosSection } from "@/components/IpsFotosSection";
+import { SegundoFactorCard } from "@/components/app/SegundoFactorCard";
 import { AddressInput } from "@/components/AddressInput";
 import { PageHeader } from "@/components/app/PageHeader";
 import {
@@ -844,6 +845,8 @@ function Perfil() {
               </form>
             </CardContent>
           </Card>
+
+          {profile.role === "admin" && <SegundoFactorCard />}
         </div>
 
         {profile.role === "ips" && <IpsFotosSection ipsId={profile.id} />}

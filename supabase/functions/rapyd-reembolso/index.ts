@@ -4,6 +4,7 @@
 // webhook (REFUND_COMPLETED / REFUND_FAILED / REFUND_REJECTED).
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { esAdmin } from "../_shared/admin.ts";
 import { rapyd, RapydError } from "../_shared/rapyd.ts";
 
 const corsHeaders = {
@@ -35,7 +36,9 @@ serve(async (req) => {
     .select("role")
     .eq("id", user.id)
     .single();
-  if (perfil?.role !== "admin") return responder(403, { error: "Forbidden" });
+  // Con segundo factor activado, la sesión debe haber pasado el código (migración 033).
+  if (perfil?.role !== "admin" || !(await esAdmin(req.headers.get("Authorization"))))
+    return responder(403, { error: "Forbidden" });
 
   const { reembolso_id, accion, nota } = await req.json().catch(() => ({}));
   const { data: reembolso } = await supabase

@@ -15,7 +15,11 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (newPassword: string) => {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      // También quita el aviso de contraseña temporal (cuentas que crea el admin).
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+        data: { debe_cambiar_password: false },
+      });
       if (error) throw error;
     },
   });

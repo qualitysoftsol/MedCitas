@@ -8,6 +8,7 @@
 // Restablecer la contraseña no pasa por aquí: el cliente usa `reset-password`.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { esAdmin } from "../_shared/admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,7 +54,9 @@ serve(async (req) => {
     .select("role")
     .eq("id", user.id)
     .single();
-  if (caller?.role !== "admin") return json({ error: "Solo el administrador" }, 403);
+  // Con segundo factor activado, la sesión debe haber pasado el código (migración 033).
+  if (caller?.role !== "admin" || !(await esAdmin(req.headers.get("Authorization"))))
+    return json({ error: "Solo el administrador" }, 403);
 
   const body = await req.json().catch(() => ({}));
   const accion = body?.accion;
