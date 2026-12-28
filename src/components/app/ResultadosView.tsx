@@ -45,7 +45,7 @@ import { Estrellas } from "@/components/resenas/Estrellas";
 import { useMisResenas } from "@/lib/hooks/useResenas";
 import type { Resena } from "@/lib/database.types";
 import { construirResultados, type ResultadoItem } from "@/lib/resultados";
-import { capitalizar, formatFecha } from "@/lib/format";
+import { capitalizar, formatFecha, formatTimestamp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type EstadoFiltro = "todos" | "disponible" | "procesamiento";
@@ -585,6 +585,15 @@ function ResultadoDialog({
                 </p>
               )}
             </dl>
+
+            {r.corregido_at && (
+              <p className="rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning-foreground">
+                <span className="font-semibold">
+                  La IPS corrigió este resultado el {formatTimestamp(r.corregido_at)}.
+                </span>
+                {r.motivo_correccion && ` Motivo: ${r.motivo_correccion}`}
+              </p>
+            )}
 
             <AvisoResponsabilidad />
 

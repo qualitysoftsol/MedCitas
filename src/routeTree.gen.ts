@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppPerfilRouteImport } from './routes/app.perfil'
 import { Route as AppAdminIndexRouteImport } from './routes/app.admin.index'
 import { Route as AppAdminCatalogosRouteImport } from './routes/app.admin.catalogos'
+import { Route as AppAdminCitasRouteImport } from './routes/app.admin.citas'
 import { Route as AppAdminComisionesRouteImport } from './routes/app.admin.comisiones'
 import { Route as AppAdminConfiguracionRouteImport } from './routes/app.admin.configuracion'
 import { Route as AppAdminDirectorioRouteImport } from './routes/app.admin.directorio'
@@ -34,6 +35,7 @@ import { Route as AppIpsIndexRouteImport } from './routes/app.ips.index'
 import { Route as AppIpsCalendarioRouteImport } from './routes/app.ips.calendario'
 import { Route as AppIpsCitasRouteImport } from './routes/app.ips.citas'
 import { Route as AppIpsMensajesRouteImport } from './routes/app.ips.mensajes'
+import { Route as AppIpsPagosRouteImport } from './routes/app.ips.pagos'
 import { Route as AppIpsResultadosRouteImport } from './routes/app.ips.resultados'
 import { Route as AppParticularIndexRouteImport } from './routes/app.particular.index'
 import { Route as AppParticularCitasRouteImport } from './routes/app.particular.citas'
@@ -79,6 +81,11 @@ const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
 const AppAdminCatalogosRoute = AppAdminCatalogosRouteImport.update({
   id: '/admin/catalogos',
   path: '/admin/catalogos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminCitasRoute = AppAdminCitasRouteImport.update({
+  id: '/admin/citas',
+  path: '/admin/citas',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminComisionesRoute = AppAdminComisionesRouteImport.update({
@@ -166,6 +173,11 @@ const AppIpsMensajesRoute = AppIpsMensajesRouteImport.update({
   path: '/ips/mensajes',
   getParentRoute: () => AppRoute,
 } as any)
+const AppIpsPagosRoute = AppIpsPagosRouteImport.update({
+  id: '/ips/pagos',
+  path: '/ips/pagos',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppIpsResultadosRoute = AppIpsResultadosRouteImport.update({
   id: '/ips/resultados',
   path: '/ips/resultados',
@@ -205,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
+  '/app/admin/citas': typeof AppAdminCitasRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
   '/app/admin/configuracion': typeof AppAdminConfiguracionRoute
   '/app/admin/directorio': typeof AppAdminDirectorioRoute
@@ -220,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
   '/app/ips/citas': typeof AppIpsCitasRoute
   '/app/ips/mensajes': typeof AppIpsMensajesRoute
+  '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
@@ -238,6 +252,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
+  '/app/admin/citas': typeof AppAdminCitasRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
   '/app/admin/configuracion': typeof AppAdminConfiguracionRoute
   '/app/admin/directorio': typeof AppAdminDirectorioRoute
@@ -253,6 +268,7 @@ export interface FileRoutesByTo {
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
   '/app/ips/citas': typeof AppIpsCitasRoute
   '/app/ips/mensajes': typeof AppIpsMensajesRoute
+  '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
@@ -272,6 +288,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/app/perfil': typeof AppPerfilRoute
   '/app/admin/catalogos': typeof AppAdminCatalogosRoute
+  '/app/admin/citas': typeof AppAdminCitasRoute
   '/app/admin/comisiones': typeof AppAdminComisionesRoute
   '/app/admin/configuracion': typeof AppAdminConfiguracionRoute
   '/app/admin/directorio': typeof AppAdminDirectorioRoute
@@ -287,6 +304,7 @@ export interface FileRoutesById {
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
   '/app/ips/citas': typeof AppIpsCitasRoute
   '/app/ips/mensajes': typeof AppIpsMensajesRoute
+  '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
@@ -307,6 +325,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app/perfil'
     | '/app/admin/catalogos'
+    | '/app/admin/citas'
     | '/app/admin/comisiones'
     | '/app/admin/configuracion'
     | '/app/admin/directorio'
@@ -322,6 +341,7 @@ export interface FileRouteTypes {
     | '/app/ips/calendario'
     | '/app/ips/citas'
     | '/app/ips/mensajes'
+    | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
     | '/app/particular/pago'
@@ -340,6 +360,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app/perfil'
     | '/app/admin/catalogos'
+    | '/app/admin/citas'
     | '/app/admin/comisiones'
     | '/app/admin/configuracion'
     | '/app/admin/directorio'
@@ -355,6 +376,7 @@ export interface FileRouteTypes {
     | '/app/ips/calendario'
     | '/app/ips/citas'
     | '/app/ips/mensajes'
+    | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
     | '/app/particular/pago'
@@ -373,6 +395,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/app/perfil'
     | '/app/admin/catalogos'
+    | '/app/admin/citas'
     | '/app/admin/comisiones'
     | '/app/admin/configuracion'
     | '/app/admin/directorio'
@@ -388,6 +411,7 @@ export interface FileRouteTypes {
     | '/app/ips/calendario'
     | '/app/ips/citas'
     | '/app/ips/mensajes'
+    | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
     | '/app/particular/pago'
@@ -463,6 +487,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/catalogos'
       fullPath: '/app/admin/catalogos'
       preLoaderRoute: typeof AppAdminCatalogosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/citas': {
+      id: '/app/admin/citas'
+      path: '/admin/citas'
+      fullPath: '/app/admin/citas'
+      preLoaderRoute: typeof AppAdminCitasRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/comisiones': {
@@ -584,6 +615,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIpsMensajesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/ips/pagos': {
+      id: '/app/ips/pagos'
+      path: '/ips/pagos'
+      fullPath: '/app/ips/pagos'
+      preLoaderRoute: typeof AppIpsPagosRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/ips/resultados': {
       id: '/app/ips/resultados'
       path: '/ips/resultados'
@@ -632,6 +670,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppPerfilRoute: typeof AppPerfilRoute
   AppAdminCatalogosRoute: typeof AppAdminCatalogosRoute
+  AppAdminCitasRoute: typeof AppAdminCitasRoute
   AppAdminComisionesRoute: typeof AppAdminComisionesRoute
   AppAdminConfiguracionRoute: typeof AppAdminConfiguracionRoute
   AppAdminDirectorioRoute: typeof AppAdminDirectorioRoute
@@ -647,6 +686,7 @@ interface AppRouteChildren {
   AppIpsCalendarioRoute: typeof AppIpsCalendarioRoute
   AppIpsCitasRoute: typeof AppIpsCitasRoute
   AppIpsMensajesRoute: typeof AppIpsMensajesRoute
+  AppIpsPagosRoute: typeof AppIpsPagosRoute
   AppIpsResultadosRoute: typeof AppIpsResultadosRoute
   AppParticularCitasRoute: typeof AppParticularCitasRoute
   AppParticularPagoRoute: typeof AppParticularPagoRoute
@@ -661,6 +701,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppPerfilRoute: AppPerfilRoute,
   AppAdminCatalogosRoute: AppAdminCatalogosRoute,
+  AppAdminCitasRoute: AppAdminCitasRoute,
   AppAdminComisionesRoute: AppAdminComisionesRoute,
   AppAdminConfiguracionRoute: AppAdminConfiguracionRoute,
   AppAdminDirectorioRoute: AppAdminDirectorioRoute,
@@ -676,6 +717,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIpsCalendarioRoute: AppIpsCalendarioRoute,
   AppIpsCitasRoute: AppIpsCitasRoute,
   AppIpsMensajesRoute: AppIpsMensajesRoute,
+  AppIpsPagosRoute: AppIpsPagosRoute,
   AppIpsResultadosRoute: AppIpsResultadosRoute,
   AppParticularCitasRoute: AppParticularCitasRoute,
   AppParticularPagoRoute: AppParticularPagoRoute,

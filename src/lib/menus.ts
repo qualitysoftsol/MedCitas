@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   UserRound,
   Users,
+  Wallet,
 } from "lucide-react";
 import type { Profile } from "@/lib/database.types";
 
@@ -67,6 +68,12 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
       title: "Cargar resultados",
       descripcion: "Resultado del examen de cada persona atendida",
       icon: FileUp,
+    },
+    {
+      to: "/app/ips/pagos",
+      title: "Pagos",
+      descripcion: "Lo que la plataforma te paga cada mes",
+      icon: Wallet,
     },
     {
       to: "/app/ips/mensajes",
@@ -152,6 +159,7 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
   admin: [
     { to: "/app/admin", title: "Panel", descripcion: "", icon: LayoutDashboard },
     { to: "/app/admin/directorio", title: "Directorio", descripcion: "", icon: BookUser },
+    { to: "/app/admin/citas", title: "Citas", descripcion: "", icon: ClipboardList },
     { to: "/app/admin/catalogos", title: "Catálogos", descripcion: "", icon: BookOpen },
     { to: "/app/admin/comisiones", title: "Comisiones", descripcion: "", icon: Percent },
     { to: "/app/admin/facturacion", title: "Facturación", descripcion: "", icon: Receipt },

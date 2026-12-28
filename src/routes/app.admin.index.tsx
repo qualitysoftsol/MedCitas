@@ -17,8 +17,26 @@ export const Route = createFileRoute("/app/admin/")({
   component: AdminDashboard,
 });
 
+/** Citas confirmadas, próximas y canceladas (conteo_citas_admin, migración 032). */
+function useConteoCitas() {
+  return useQuery({
+    queryKey: ["admin", "conteo", "citas"],
+    queryFn: async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase.rpc as any)("conteo_citas_admin");
+      if (error) throw error;
+      const fila = (data as { confirmadas: number; proximas: number; canceladas: number }[])[0];
+      return {
+        confirmadas: Number(fila?.confirmadas ?? 0),
+        proximas: Number(fila?.proximas ?? 0),
+        canceladas: Number(fila?.canceladas ?? 0),
+      };
+    },
+  });
+}
+
 /** Número de filas de una tabla sin traerlas (HEAD + count). */
-function useConteo(tabla: "appointments" | "resultados") {
+function useConteo(tabla: "resultados") {
   return useQuery({
     queryKey: ["admin", "conteo", tabla],
     queryFn: async () => {
@@ -34,7 +52,7 @@ function useConteo(tabla: "appointments" | "resultados") {
 /** Panel: solo indicadores. Las listas de cuentas están en Directorio. */
 function AdminDashboard() {
   const { data: cuentas = [], isLoading } = useCuentas();
-  const citas = useConteo("appointments");
+  const citas = useConteoCitas();
   const resultados = useConteo("resultados");
 
   const contar = (rol: string) => cuentas.filter((c) => c.role === rol).length;
@@ -62,11 +80,16 @@ function AdminDashboard() {
           loading={isLoading}
         />
         <StatCard
-          label="Citas agendadas"
-          value={citas.data ?? 0}
+          label="Citas confirmadas"
+          value={citas.data?.confirmadas ?? 0}
           icon={ClipboardList}
           tone="info"
           loading={citas.isLoading}
+          hint={
+            citas.data
+              ? `${citas.data.proximas} próximas · ${citas.data.canceladas} canceladas`
+              : undefined
+          }
         />
         <StatCard
           label="Resultados cargados"

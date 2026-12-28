@@ -30,7 +30,9 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { hoyISO } from "@/lib/format";
+import { FilePenLine } from "lucide-react";
+import { formatTimestamp, hoyISO } from "@/lib/format";
+import { CorregirResultadoDialog } from "@/components/app/CorregirResultadoDialog";
 
 export const Route = createFileRoute("/app/ips/resultados")({
   component: IpsResultados,
@@ -63,6 +65,7 @@ function IpsResultados() {
     return !s ? "" : s.role === "particular" ? "Particular" : s.nombre;
   };
   const addResultado = useAddResultado();
+  const [corregir, setCorregir] = useState<ResultadoConDetalle | null>(null);
 
   // Citas del día o anteriores sin resultado: la base de datos no deja cargar el
   // de una cita futura (migración 030).
@@ -279,15 +282,26 @@ function IpsResultados() {
                     <span className="font-medium">
                       {r.empleado_nombre} · {r.empleado_cedula}
                     </span>
-                    <SolicitanteTag
-                      solicitante={solicitantes?.get(r.solicitante_id)}
-                      loading={solLoading}
-                      className="text-sm"
-                    />
+                    <div className="flex items-center gap-2">
+                      <SolicitanteTag
+                        solicitante={solicitantes?.get(r.solicitante_id)}
+                        loading={solLoading}
+                        className="text-sm"
+                      />
+                      <Button size="sm" variant="outline" onClick={() => setCorregir(r)}>
+                        <FilePenLine /> Corregir
+                      </Button>
+                    </div>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {r.fecha} — Aptitud: {r.apto.replace("_", " ")}
                   </div>
+                  {r.corregido_at && (
+                    <div className="mt-1 text-xs text-warning-foreground">
+                      Corregido el {formatTimestamp(r.corregido_at)} (versión {r.version})
+                      {r.motivo_correccion && `. Motivo: ${r.motivo_correccion}`}
+                    </div>
+                  )}
                   {diagnosticoDe(r) && <div className="text-sm mt-1">{diagnosticoDe(r)}</div>}
                   {r.observaciones && (
                     <div className="text-xs text-muted-foreground mt-1">
@@ -305,6 +319,12 @@ function IpsResultados() {
           )}
         </CardContent>
       </Card>
+
+      <CorregirResultadoDialog
+        resultado={corregir}
+        deEmpresa={!!corregir && solicitantes?.get(corregir.solicitante_id)?.role === "empresa"}
+        onOpenChange={(o) => !o && setCorregir(null)}
+      />
     </div>
   );
 }

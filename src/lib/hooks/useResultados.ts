@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Resultado } from "@/lib/database.types";
+import { traerTodo } from "@/lib/paginar";
 
 type DiagnosticoPrivado = { diagnostico: string };
 
@@ -22,19 +23,16 @@ export function useResultados(userId: string | undefined, role: string | undefin
     queryKey: ["resultados", userId],
     queryFn: async () => {
       if (!userId) return [];
-      let query = supabase
-        .from("resultados")
-        .select(
-          "*, ips:profiles!ips_id(nombre, direccion), appointment:appointments(servicio, tipo_examen, hora, ciudad), privado:resultados_diagnostico(diagnostico)",
-        )
-        .order("created_at", { ascending: false });
-      if (role === "ips") {
-        query = query.eq("ips_id", userId);
-      } else {
-        query = query.eq("solicitante_id", userId);
-      }
-      const { data, error } = await query;
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase
+          .from("resultados")
+          .select(
+            "*, ips:profiles!ips_id(nombre, direccion), appointment:appointments(servicio, tipo_examen, hora, ciudad), privado:resultados_diagnostico(diagnostico)",
+          )
+          .eq(role === "ips" ? "ips_id" : "solicitante_id", userId)
+          .order("created_at", { ascending: false })
+          .order("id"),
+      );
       return data as unknown as ResultadoConDetalle[];
     },
     enabled: !!userId,
@@ -87,6 +85,50 @@ export function useAddResultado() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["resultados"] });
       qc.invalidateQueries({ queryKey: ["appointments"] });
+    },
+  });
+}
+
+export interface CorreccionResultado {
+  resultado: Pick<Resultado, "id" | "ips_id" | "appointment_id">;
+  diagnostico: string;
+  apto: Resultado["apto"];
+  observaciones: string;
+  motivo: string;
+  /** PDF corregido; sin archivo se conserva el actual. */
+  pdfFile: File | null;
+}
+
+/**
+ * Corrige un resultado ya cargado (corregir_resultado, migración 032). La
+ * versión anterior queda guardada y el solicitante recibe un aviso.
+ */
+export function useCorregirResultado() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (c: CorreccionResultado) => {
+      let path: string | null = null;
+      if (c.pdfFile) {
+        path = `${c.resultado.ips_id}/${c.resultado.appointment_id}-${crypto.randomUUID()}.pdf`;
+        const { error: uploadError } = await supabase.storage
+          .from("resultados-pdfs")
+          .upload(path, c.pdfFile, { upsert: false, contentType: "application/pdf" });
+        if (uploadError) throw new Error(`Error al subir el PDF: ${uploadError.message}`);
+      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.rpc as any)("corregir_resultado", {
+        p_resultado_id: c.resultado.id,
+        p_diagnostico: c.diagnostico,
+        p_apto: c.apto,
+        p_observaciones: c.observaciones,
+        p_pdf_path: path,
+        p_motivo: c.motivo,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["resultados"] });
+      qc.invalidateQueries({ queryKey: ["resultado-pdf-url"] });
     },
   });
 }

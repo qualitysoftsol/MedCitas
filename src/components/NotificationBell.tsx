@@ -11,6 +11,9 @@ import {
   ChevronRight,
   MessageSquare,
   ShieldCheck,
+  CalendarClock,
+  UserX,
+  FilePenLine,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -44,12 +47,15 @@ const TIPO_META: Record<
   mensaje_nuevo: { icon: MessageSquare, tone: "primary", accion: "Ver mensaje" },
   ips_por_aprobar: { icon: ShieldCheck, tone: "warning", accion: "Revisar IPS" },
   ips_aprobada: { icon: ShieldCheck, tone: "success", accion: "Ir al panel" },
+  cita_reprogramada: { icon: CalendarClock, tone: "info", accion: "Ver citas" },
+  cita_no_asistio: { icon: UserX, tone: "warning", accion: "Ver citas" },
+  resultado_corregido: { icon: FilePenLine, tone: "warning", accion: "Ver resultado" },
 };
 
 /** Ruta relacionada con la notificación: la que trae el aviso o, si no, según el rol. */
 function destino(role: Profile["role"], n: Notification): string | null {
   if (n.enlace) return n.enlace;
-  const esResultado = n.tipo === "resultado_cargado";
+  const esResultado = n.tipo === "resultado_cargado" || n.tipo === "resultado_corregido";
   switch (role) {
     case "particular":
       return esResultado ? "/app/particular/resultados" : "/app/particular/citas";

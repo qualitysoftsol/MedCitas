@@ -30,6 +30,7 @@ import {
   type Aviso,
 } from "@/components/app/Inicio";
 import { ResenasIpsCard } from "@/components/resenas/ResenasIps";
+import { PasosIps } from "@/components/app/PasosIps";
 import { capitalizar, diasHasta, formatFechaLarga, formatHora, hoyISO } from "@/lib/format";
 
 export const Route = createFileRoute("/app/ips/")({
@@ -83,7 +84,7 @@ function IpsInicio() {
       icon: Hourglass,
       tone: "warning",
       title: `${atrasados} ${plural(atrasados, "resultado atrasado", "resultados atrasados")}`,
-      text: "Hay citas de días anteriores sin resultado. Cárgalos para que el solicitante pueda consultarlos.",
+      text: "Hay citas de días anteriores sin resultado. Cárgalos para que el solicitante pueda consultarlos. Si el paciente no llegó, márcala como “No asistió” en Citas agendadas.",
     });
   }
   if (sinLeer > 0) {
@@ -159,6 +160,7 @@ function IpsInicio() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
+          {profile && <PasosIps profile={profile} slots={slotsQ.data} />}
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
               <CardTitle className="flex items-center gap-2 text-lg">

@@ -18,7 +18,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StatusPill } from "./StatusBadge";
+import { AppointmentStatusBadge, StatusPill } from "./StatusBadge";
+import type { Appointment } from "@/lib/database.types";
 import { abrirPdfFactura, type ItemCita } from "@/lib/hooks/useFacturacion";
 import { capitalizar, formatFechaCorta, formatHora, formatPesos } from "@/lib/format";
 
@@ -66,6 +67,7 @@ export function DetalleCitasDialog({
   loading,
   columnaIps = true,
   columnaEmpleado = true,
+  columnaEstado = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -75,6 +77,8 @@ export function DetalleCitasDialog({
   loading: boolean;
   columnaIps?: boolean;
   columnaEmpleado?: boolean;
+  /** Muestra el estado de cada cita (p. ej. "No asistió"). */
+  columnaEstado?: boolean;
 }) {
   const total = (items ?? []).reduce((s, i) => s + i.valor, 0);
   return (
@@ -97,6 +101,7 @@ export function DetalleCitasDialog({
                   {columnaEmpleado && <TableHead>Paciente</TableHead>}
                   <TableHead>Examen</TableHead>
                   {columnaIps && <TableHead>IPS</TableHead>}
+                  {columnaEstado && <TableHead>Estado</TableHead>}
                   <TableHead className="text-right">Valor</TableHead>
                 </TableRow>
               </TableHeader>
@@ -121,6 +126,13 @@ export function DetalleCitasDialog({
                       <div className="text-xs text-muted-foreground">{i.cita?.servicio}</div>
                     </TableCell>
                     {columnaIps && <TableCell>{i.cita?.ips?.nombre ?? "—"}</TableCell>}
+                    {columnaEstado && (
+                      <TableCell>
+                        {i.cita && (
+                          <AppointmentStatusBadge estado={i.cita.estado as Appointment["estado"]} />
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell className="whitespace-nowrap text-right tabular-nums">
                       {formatPesos(i.valor)}
                     </TableCell>
@@ -130,7 +142,13 @@ export function DetalleCitasDialog({
               <TableFooter>
                 <TableRow>
                   <TableCell
-                    colSpan={1 + (columnaEmpleado ? 1 : 0) + 1 + (columnaIps ? 1 : 0)}
+                    colSpan={
+                      1 +
+                      (columnaEmpleado ? 1 : 0) +
+                      1 +
+                      (columnaIps ? 1 : 0) +
+                      (columnaEstado ? 1 : 0)
+                    }
                     className="font-semibold"
                   >
                     Total · {items?.length ?? 0} {items?.length === 1 ? "cita" : "citas"}

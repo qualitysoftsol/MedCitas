@@ -9,6 +9,7 @@ import {
   ShieldX,
   CreditCard,
   TimerOff,
+  UserX,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Appointment, Resultado } from "@/lib/database.types";
@@ -27,6 +28,7 @@ export const APPOINTMENT_STATUS: Record<Appointment["estado"], StatusDef> = {
   atendida: { label: "Atendida", tone: "info", icon: CheckCircle2 },
   cancelada: { label: "Cancelada", tone: "danger", icon: XCircle },
   expirada: { label: "Reserva vencida", tone: "neutral", icon: TimerOff },
+  no_asistio: { label: "No asistió", tone: "warning", icon: UserX },
 };
 
 export type ResultadoEstado = "disponible" | "procesamiento";

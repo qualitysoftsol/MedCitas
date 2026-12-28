@@ -1,12 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, UserX, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import {
   useAppointments,
-  useCancelAppointment,
   useSolicitantes,
+  type AppointmentWithNames,
 } from "@/lib/hooks/useAppointments";
+import {
+  CancelAppointmentDialog,
+  MotivoCancelacion,
+  NoAsistioDialog,
+  puedeMarcarNoAsistio,
+} from "@/components/app/AppointmentDialogs";
 import { useValoresCitas } from "@/lib/hooks/usePrecios";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,7 +36,6 @@ import { EmptyState } from "@/components/app/EmptyState";
 import { AppointmentStatusBadge } from "@/components/app/StatusBadge";
 import { SolicitanteTag } from "@/components/app/SolicitanteTag";
 import { capitalizar, formatFechaCorta, formatHora, formatValor } from "@/lib/format";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/ips/citas")({
   component: IpsCitas,
@@ -45,8 +50,9 @@ function IpsCitas() {
   const { data: solicitantes, isLoading: solLoading } = useSolicitantes(!!profile);
   // Para la IPS es su precio base (sin la comisión de la plataforma).
   const { data: valores } = useValoresCitas(!!profile);
-  const cancelAppointment = useCancelAppointment();
   const [filtro, setFiltro] = useState(TODOS);
+  const [cancelar, setCancelar] = useState<AppointmentWithNames | null>(null);
+  const [noAsistio, setNoAsistio] = useState<AppointmentWithNames | null>(null);
 
   // Empresas con citas en esta IPS, para el filtro.
   const empresas = useMemo(
@@ -143,26 +149,26 @@ function IpsCitas() {
                       <TableCell className="whitespace-nowrap text-right tabular-nums">
                         {formatValor(valores?.get(a.id))}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="max-w-[16rem]">
                         <AppointmentStatusBadge estado={a.estado} />
+                        <MotivoCancelacion a={a} className="mt-1" />
                       </TableCell>
                       <TableCell className="pr-5 text-right">
                         {a.estado === "agendada" && (
-                          <Button
-                            size="sm"
-                            variant="destructive-outline"
-                            onClick={() => {
-                              cancelAppointment.mutate(
-                                { id: a.id, slotId: a.slot_id },
-                                {
-                                  onSuccess: () => toast.success("Cita cancelada"),
-                                  onError: (err) => toast.error(err.message),
-                                },
-                              );
-                            }}
-                          >
-                            Cancelar
-                          </Button>
+                          <div className="flex justify-end gap-2">
+                            {puedeMarcarNoAsistio(a) && (
+                              <Button size="sm" variant="outline" onClick={() => setNoAsistio(a)}>
+                                <UserX /> No asistió
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="destructive-outline"
+                              onClick={() => setCancelar(a)}
+                            >
+                              <XCircle /> Cancelar
+                            </Button>
+                          </div>
                         )}
                       </TableCell>
                     </TableRow>
@@ -173,6 +179,13 @@ function IpsCitas() {
           )}
         </CardContent>
       </Card>
+
+      <CancelAppointmentDialog
+        appointment={cancelar}
+        quien="ips"
+        onOpenChange={(o) => !o && setCancelar(null)}
+      />
+      <NoAsistioDialog appointment={noAsistio} onOpenChange={(o) => !o && setNoAsistio(null)} />
     </div>
   );
 }

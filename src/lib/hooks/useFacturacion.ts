@@ -159,6 +159,22 @@ export function useLiquidaciones(periodo: string) {
   });
 }
 
+/** IPS: sus pagos de todos los meses (RLS, migración 032), del más reciente al más antiguo. */
+export function useMisLiquidaciones(enabled: boolean) {
+  return useQuery({
+    queryKey: ["liquidaciones", "mias"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("liquidaciones_ips")
+        .select("*")
+        .order("periodo", { ascending: false });
+      if (error) throw error;
+      return data as LiquidacionIps[];
+    },
+    enabled,
+  });
+}
+
 export function useLiquidacionItems(liquidacionId: string | null) {
   return useQuery({
     queryKey: ["liquidacion-items", liquidacionId],

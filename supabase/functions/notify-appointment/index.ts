@@ -84,8 +84,19 @@ serve(async (req) => {
     ? `Cita cancelada — ${record.fecha} ${record.hora}`
     : `Cita confirmada — ${record.empleado_nombre}, ${record.fecha}`;
 
+  // Quién canceló y por qué (cancelar_cita, migración 032).
+  const quien =
+    record.cancelada_por === record.ips_id
+      ? " por la IPS"
+      : record.cancelada_por && record.cancelada_por !== record.solicitante_id
+        ? " por el administrador"
+        : "";
+  const motivo = record.motivo_cancelacion?.trim()
+    ? ` Motivo: ${record.motivo_cancelacion.trim()}`
+    : "";
+
   const body = isCancel
-    ? `La cita de ${record.empleado_nombre} (documento ${record.empleado_cedula}) el ${record.fecha} a las ${record.hora} ha sido cancelada.`
+    ? `La cita de ${record.empleado_nombre} (documento ${record.empleado_cedula}) el ${record.fecha} a las ${record.hora} ha sido cancelada${quien}.${motivo}`
     : `Se ha confirmado la cita de ${record.empleado_nombre} (documento ${record.empleado_cedula}) en ${ips?.nombre} el ${record.fecha} a las ${record.hora}. Evaluación: ${record.tipo_examen}. Pruebas: ${record.servicio}.`;
 
   // La IPS recibe además quién solicitó la cita; el solicitante recibe el mensaje de siempre.
@@ -129,7 +140,7 @@ serve(async (req) => {
   const correoAlPaciente = isCancel || !!plantilla?.canales.includes("correo");
 
   const empleadoBody = isCancel
-    ? `Tu cita del ${record.fecha} a las ${record.hora} en ${ips?.nombre} fue cancelada.`
+    ? `Tu cita del ${record.fecha} a las ${record.hora} en ${ips?.nombre} fue cancelada${quien}.${motivo}`
     : textoPaciente!;
   const esParticular = solicitante?.role === "particular";
 

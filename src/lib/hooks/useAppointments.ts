@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Appointment } from "@/lib/database.types";
+import { traerTodo } from "@/lib/paginar";
 
 export type AppointmentIps = {
   nombre: string;
@@ -20,24 +21,19 @@ export function useAppointments(userId: string | undefined, role: string | undef
     queryKey: ["appointments", userId],
     queryFn: async () => {
       if (!userId) return [];
-      let query = supabase
-        .from("appointments")
-        .select(
-          "*, ips:profiles!ips_id(nombre, direccion, telefono, lat, lng), solicitante:profiles!solicitante_id(nombre)",
-        )
-        // Las reservas que vencieron sin pagar no son citas: no se muestran.
-        .neq("estado", "expirada")
-        .order("fecha", { ascending: false })
-        .order("hora", { ascending: false });
-
-      if (role === "ips") {
-        query = query.eq("ips_id", userId);
-      } else {
-        query = query.eq("solicitante_id", userId);
-      }
-
-      const { data, error } = await query;
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase
+          .from("appointments")
+          .select(
+            "*, ips:profiles!ips_id(nombre, direccion, telefono, lat, lng), solicitante:profiles!solicitante_id(nombre)",
+          )
+          // Las reservas que vencieron sin pagar no son citas: no se muestran.
+          .neq("estado", "expirada")
+          .eq(role === "ips" ? "ips_id" : "solicitante_id", userId)
+          .order("fecha", { ascending: false })
+          .order("hora", { ascending: false })
+          .order("id"),
+      );
       return data as AppointmentWithNames[];
     },
     enabled: !!userId,
@@ -176,26 +172,72 @@ export function useAgendarLoteEmpresa() {
   });
 }
 
+function invalidarTodo(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ["appointments"] });
+  qc.invalidateQueries({ queryKey: ["admin", "citas"] });
+  qc.invalidateQueries({ queryKey: ["valores-citas"] });
+  qc.invalidateQueries({ queryKey: ["pagos-citas"] });
+  qc.invalidateQueries({ queryKey: ["slots"] });
+}
+
+/**
+ * Cancela con motivo (cancelar_cita, migración 032). El motivo es obligatorio
+ * para la IPS y el admin. La base de datos libera el horario y, si el
+ * Particular pagó, pide el reembolso.
+ */
 export function useCancelAppointment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, motivo }: { id: string; motivo?: string }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.rpc as any)("cancelar_cita", {
+        p_appointment_id: id,
+        p_motivo: motivo?.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidarTodo(qc),
+  });
+}
+
+/** Mueve la cita a otro horario libre de la misma IPS (reprogramar_cita, migración 032). */
+export function useReprogramarCita() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, slotId }: { id: string; slotId: string }) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.rpc as any)("reprogramar_cita", {
+        p_appointment_id: id,
+        p_slot_id: slotId,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => invalidarTodo(qc),
+  });
+}
+
+/**
+ * Cambia el estado de una cita. La IPS marca "No asistió" desde la hora de la
+ * cita; el admin corrige cualquier estado. Las reglas están en la base de
+ * datos (validar_cambio_cita, migración 032).
+ */
+export function useCambiarEstadoCita() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, estado }: { id: string; estado: Appointment["estado"] }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase.from("appointments") as any)
-        .update({ estado: "cancelada" })
+        .update({ estado })
         .eq("id", id);
       if (error) throw error;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { error: slotError } = await (supabase.from("slots") as any)
-        .update({ taken: false })
-        .eq("id", slotId);
-      if (slotError) throw slotError;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["appointments"] });
-      qc.invalidateQueries({ queryKey: ["valores-citas"] });
-      qc.invalidateQueries({ queryKey: ["pagos-citas"] });
-      qc.invalidateQueries({ queryKey: ["slots"] });
-    },
+    onSuccess: () => invalidarTodo(qc),
   });
+}
+
+/** Mensaje para los errores de negocio de citas: la base de datos ya los redacta para el usuario. */
+export function mensajeErrorCita(err: unknown): string {
+  const e = err as { hint?: string; message?: string } | null;
+  if (e?.hint === "HORARIO_TOMADO") return "Ese horario ya no está disponible. Elige otro.";
+  return e?.message || "Inténtalo de nuevo en unos segundos.";
 }

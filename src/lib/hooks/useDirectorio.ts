@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { Appointment, Profile } from "@/lib/database.types";
+import type { Profile } from "@/lib/database.types";
+import { traerTodo } from "@/lib/paginar";
 
 // Directorio del administrador (migración 026): cuentas, conteos para los
 // avisos de "Incompleta" y accesos (Edge Function admin-usuarios).
@@ -10,8 +11,9 @@ export function useCuentas() {
   return useQuery({
     queryKey: ["admin", "users"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").order("nombre");
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase.from("profiles").select("*").order("nombre").order("id"),
+      );
       return data as Profile[];
     },
   });
@@ -22,10 +24,13 @@ export function usePreciosTodos() {
   return useQuery({
     queryKey: ["admin", "precios"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("precios_ips")
-        .select("ips_id, servicio_id, precio");
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase
+          .from("precios_ips")
+          .select("ips_id, servicio_id, precio")
+          .order("ips_id")
+          .order("servicio_id"),
+      );
       const porIps = new Map<string, Map<string, number>>();
       for (const p of data as { ips_id: string; servicio_id: string; precio: number }[]) {
         if (!porIps.has(p.ips_id)) porIps.set(p.ips_id, new Map());
@@ -41,8 +46,7 @@ export function useFotosConteo() {
   return useQuery({
     queryKey: ["admin", "fotos-conteo"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("ips_fotos").select("ips_id");
-      if (error) throw error;
+      const data = await traerTodo(() => supabase.from("ips_fotos").select("ips_id").order("id"));
       const conteo = new Map<string, number>();
       for (const f of data as { ips_id: string }[])
         conteo.set(f.ips_id, (conteo.get(f.ips_id) ?? 0) + 1);
@@ -57,31 +61,20 @@ export interface ConteoCitas {
   proximas: number;
 }
 
-/** Citas por cuenta (como IPS o como solicitante). */
+/**
+ * Citas por cuenta (como IPS o como solicitante). Se cuentan en la base de
+ * datos (conteo_citas_por_cuenta, migración 032), sin el límite de 1.000 filas.
+ */
 export function useCitasConteo() {
   return useQuery({
     queryKey: ["admin", "citas-conteo"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("appointments")
-        .select("ips_id, solicitante_id, estado, fecha");
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase.rpc as any)("conteo_citas_por_cuenta");
       if (error) throw error;
-      const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
       const conteo = new Map<string, ConteoCitas>();
-      const sumar = (id: string, proxima: boolean) => {
-        const c = conteo.get(id) ?? { total: 0, proximas: 0 };
-        c.total++;
-        if (proxima) c.proximas++;
-        conteo.set(id, c);
-      };
-      for (const a of data as Pick<
-        Appointment,
-        "ips_id" | "solicitante_id" | "estado" | "fecha"
-      >[]) {
-        const proxima =
-          (a.estado === "agendada" || a.estado === "pendiente_pago") && a.fecha >= hoy;
-        sumar(a.ips_id, proxima);
-        sumar(a.solicitante_id, proxima);
+      for (const f of data as { cuenta_id: string; total: number; proximas: number }[]) {
+        conteo.set(f.cuenta_id, { total: Number(f.total), proximas: Number(f.proximas) });
       }
       return conteo;
     },

@@ -40,6 +40,7 @@ import {
   AppointmentDetailDialog,
   CancelAppointmentDialog,
   PagarReservaButton,
+  ReprogramarDialog,
   puedeCancelar,
 } from "@/components/app/AppointmentDialogs";
 import {
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/app/particular/citas")({
   component: ParticularCitas,
 });
 
-type Filtro = "todas" | "pendiente_pago" | "agendada" | "atendida" | "cancelada";
+type Filtro = "todas" | "pendiente_pago" | "agendada" | "atendida" | "cancelada" | "no_asistio";
 const PAGE_SIZE = 8;
 
 const FILTROS: { id: Filtro; label: string }[] = [
@@ -66,6 +67,7 @@ const FILTROS: { id: Filtro; label: string }[] = [
   { id: "agendada", label: "Agendadas" },
   { id: "atendida", label: "Atendidas" },
   { id: "cancelada", label: "Canceladas" },
+  { id: "no_asistio", label: "No asistió" },
 ];
 
 /** Reservas por pagar y próximas citas primero (la más cercana arriba); el resto, de la más reciente a la más antigua. */
@@ -97,6 +99,7 @@ function ParticularCitas() {
   const [page, setPage] = useState(1);
   const [detalle, setDetalle] = useState<AppointmentWithNames | null>(null);
   const [cancelar, setCancelar] = useState<AppointmentWithNames | null>(null);
+  const [reprogramar, setReprogramar] = useState<AppointmentWithNames | null>(null);
 
   const { data: pagos } = usePagosDeCitas(!!profile);
 
@@ -107,6 +110,7 @@ function ParticularCitas() {
       agendada: citas.filter((a) => a.estado === "agendada").length,
       atendida: citas.filter((a) => a.estado === "atendida").length,
       cancelada: citas.filter((a) => a.estado === "cancelada").length,
+      no_asistio: citas.filter((a) => a.estado === "no_asistio").length,
     }),
     [citas],
   );
@@ -442,10 +446,18 @@ function ParticularCitas() {
           setDetalle(null);
           setCancelar(a);
         }}
+        onRequestReprogramar={(a) => {
+          setDetalle(null);
+          setReprogramar(a);
+        }}
       />
       <CancelAppointmentDialog
         appointment={cancelar}
         onOpenChange={(o) => !o && setCancelar(null)}
+      />
+      <ReprogramarDialog
+        appointment={reprogramar}
+        onOpenChange={(o) => !o && setReprogramar(null)}
       />
     </div>
   );

@@ -1,19 +1,23 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Slot } from "@/lib/database.types";
+import { traerTodo } from "@/lib/paginar";
+import { hoyISO } from "@/lib/format";
 
 export function useSlots(ipsId: string | undefined) {
   return useQuery({
     queryKey: ["slots", ipsId],
     queryFn: async () => {
       if (!ipsId) return [];
-      const { data, error } = await supabase
-        .from("slots")
-        .select("*")
-        .eq("ips_id", ipsId)
-        .order("fecha")
-        .order("hora");
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase
+          .from("slots")
+          .select("*")
+          .eq("ips_id", ipsId)
+          .order("fecha")
+          .order("hora")
+          .order("id"),
+      );
       return data as Slot[];
     },
     enabled: !!ipsId,
@@ -25,14 +29,18 @@ export function useAvailableSlots(ipsId: string | null) {
     queryKey: ["slots", "available", ipsId],
     queryFn: async () => {
       if (!ipsId) return [];
-      const { data, error } = await supabase
-        .from("slots")
-        .select("*")
-        .eq("ips_id", ipsId)
-        .eq("taken", false)
-        .order("fecha")
-        .order("hora");
-      if (error) throw error;
+      const data = await traerTodo(() =>
+        supabase
+          .from("slots")
+          .select("*")
+          .eq("ips_id", ipsId)
+          .eq("taken", false)
+          // Los horarios pasados no se pueden agendar.
+          .gte("fecha", hoyISO())
+          .order("fecha")
+          .order("hora")
+          .order("id"),
+      );
       return data as Slot[];
     },
     enabled: !!ipsId,

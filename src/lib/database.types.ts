@@ -95,7 +95,9 @@ export type Database = {
           ciudad: string;
           /** Resumen de las pruebas de la cita ("Evaluación médica ocupacional, Audiometría"). */
           servicio: string;
-          estado: "pendiente_pago" | "agendada" | "atendida" | "cancelada" | "expirada";
+          /** "no_asistio": la IPS registró que el paciente no fue (migración 032). Se cobra y se paga igual. */
+          estado:
+            "pendiente_pago" | "agendada" | "atendida" | "cancelada" | "expirada" | "no_asistio";
           /** Datos que pide el tipo de evaluación (migración 020). */
           datos_evaluacion: Record<string, unknown>;
           /** Nombres de los énfasis al momento de agendar. */
@@ -110,6 +112,12 @@ export type Database = {
           horas_cancelacion: number | null;
           /** Cuándo se envió el recordatorio de 24 h (migración 028). */
           recordatorio_enviado_at: string | null;
+          /** Cancelación (cancelar_cita, migración 032): motivo, quién y cuándo. */
+          motivo_cancelacion: string | null;
+          cancelada_por: string | null;
+          cancelada_at: string | null;
+          /** Última vez que se reprogramó (reprogramar_cita, migración 032). */
+          reprogramada_at: string | null;
           created_at: string;
         };
         // Se crean con las funciones agendar_cita_empresa, agendar_lote_empresa y crear_cita_interna.
@@ -130,15 +138,37 @@ export type Database = {
           apto: "apto" | "apto_restricciones" | "no_apto";
           observaciones: string;
           pdf_url: string;
+          /** Corrección (corregir_resultado, migración 032): versión actual, cuándo y por qué. */
+          version: number;
+          corregido_at: string | null;
+          motivo_correccion: string | null;
           created_at: string;
         };
         Insert: Omit<
           Database["public"]["Tables"]["resultados"]["Row"],
-          "id" | "created_at" | "pdf_url"
+          "id" | "created_at" | "pdf_url" | "version" | "corregido_at" | "motivo_correccion"
         > & { pdf_url?: string };
         Update: Partial<Database["public"]["Tables"]["resultados"]["Row"]>;
       };
       /** Diagnóstico privado: lo leen la IPS, el admin y el paciente Particular (migración 031). */
+      /** Versiones anteriores de un resultado: solo la IPS y el admin (migración 032). */
+      resultados_versiones: {
+        Row: {
+          id: string;
+          resultado_id: string;
+          version: number;
+          apto: "apto" | "apto_restricciones" | "no_apto";
+          observaciones: string;
+          diagnostico: string;
+          pdf_url: string | null;
+          fecha: string | null;
+          motivo: string;
+          corregido_por: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+      };
       resultados_diagnostico: {
         Row: {
           resultado_id: string;
@@ -158,7 +188,10 @@ export type Database = {
             | "resultado_cargado"
             | "mensaje_nuevo"
             | "ips_por_aprobar"
-            | "ips_aprobada";
+            | "ips_aprobada"
+            | "cita_reprogramada"
+            | "cita_no_asistio"
+            | "resultado_corregido";
           titulo: string;
           mensaje: string;
           read: boolean;

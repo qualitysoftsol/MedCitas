@@ -1,11 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { CalendarClock, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { useAppointments, useCancelAppointment } from "@/lib/hooks/useAppointments";
+import { useAppointments, type AppointmentWithNames } from "@/lib/hooks/useAppointments";
 import { useValoresCitas } from "@/lib/hooks/usePrecios";
-import { horasHasta, puedeCancelar } from "@/components/app/AppointmentDialogs";
-import { formatValor } from "@/lib/format";
+import {
+  CancelAppointmentDialog,
+  MotivoCancelacion,
+  ReprogramarDialog,
+  horasHasta,
+  puedeCancelar,
+} from "@/components/app/AppointmentDialogs";
+import { AppointmentStatusBadge } from "@/components/app/StatusBadge";
+import { capitalizar, formatFechaCorta, formatHora, formatValor } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -15,7 +23,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { toast } from "sonner";
 
 export const Route = createFileRoute("/app/empresa/citas")({
   component: EmpresaCitas,
@@ -25,7 +32,8 @@ function EmpresaCitas() {
   const { profile } = useAuth();
   const { data: mine = [] } = useAppointments(profile?.id, profile?.role);
   const { data: valores } = useValoresCitas(!!profile);
-  const cancelAppointment = useCancelAppointment();
+  const [cancelar, setCancelar] = useState<AppointmentWithNames | null>(null);
+  const [reprogramar, setReprogramar] = useState<AppointmentWithNames | null>(null);
 
   const stats = {
     total: mine.length,
@@ -76,45 +84,43 @@ function EmpresaCitas() {
                 <TableBody>
                   {mine.map((a) => (
                     <TableRow key={a.id}>
-                      <TableCell>{a.fecha}</TableCell>
-                      <TableCell>{a.hora}</TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {formatFechaCorta(a.fecha)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        {formatHora(a.hora)}
+                      </TableCell>
                       <TableCell>{a.empleado_nombre}</TableCell>
-                      <TableCell className="capitalize">{a.tipo_examen}</TableCell>
+                      <TableCell>{capitalizar(a.tipo_examen)}</TableCell>
                       <TableCell>{a.ips?.nombre ?? "—"}</TableCell>
                       <TableCell>{a.ciudad}</TableCell>
                       <TableCell className="whitespace-nowrap text-right tabular-nums">
                         {formatValor(valores?.get(a.id))}
                       </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={a.estado === "atendida" ? "default" : "secondary"}
-                          className="capitalize"
-                        >
-                          {a.estado}
-                        </Badge>
+                      <TableCell className="max-w-[16rem]">
+                        <AppointmentStatusBadge estado={a.estado} />
+                        <MotivoCancelacion a={a} className="mt-1" />
                       </TableCell>
                       <TableCell className="text-right">
                         {puedeCancelar(a) ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              cancelAppointment.mutate(
-                                { id: a.id, slotId: a.slot_id },
-                                {
-                                  onSuccess: () => toast.success("Cita cancelada"),
-                                  onError: (err) => toast.error(err.message),
-                                },
-                              );
-                            }}
-                          >
-                            Cancelar
-                          </Button>
+                          <div className="flex justify-end gap-2">
+                            <Button size="sm" variant="outline" onClick={() => setReprogramar(a)}>
+                              <CalendarClock /> Reprogramar
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive-outline"
+                              onClick={() => setCancelar(a)}
+                            >
+                              <XCircle /> Cancelar
+                            </Button>
+                          </div>
                         ) : (
                           a.estado === "agendada" &&
                           horasHasta(a) > 0 && (
                             <span className="text-xs text-muted-foreground">
                               Faltan menos de {a.horas_cancelacion ?? 12} h: ya no se puede cancelar
+                              ni reprogramar
                             </span>
                           )
                         )}
@@ -127,6 +133,16 @@ function EmpresaCitas() {
           )}
         </CardContent>
       </Card>
+
+      <CancelAppointmentDialog
+        appointment={cancelar}
+        quien="empresa"
+        onOpenChange={(o) => !o && setCancelar(null)}
+      />
+      <ReprogramarDialog
+        appointment={reprogramar}
+        onOpenChange={(o) => !o && setReprogramar(null)}
+      />
     </div>
   );
 }
