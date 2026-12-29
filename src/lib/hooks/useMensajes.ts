@@ -1,19 +1,32 @@
 import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { traerTodo } from "@/lib/paginar";
 import type { Appointment, Conversacion, Mensaje, Profile, Resultado } from "@/lib/database.types";
 
-// Mensajes entre el administrador y las IPS (migración 024). El navegador solo
-// lee las tablas; todo lo que escribe pasa por funciones SQL.
+// Mensajes del administrador con IPS, empresas y particulares (migraciones 024
+// y 034). El navegador solo lee las tablas; todo lo que escribe pasa por
+// funciones SQL.
 
-export type LadoChat = "admin" | "ips";
+/** Lado del chat: el rol de la cuenta, que es también la carpeta de su pantalla. */
+export type LadoChat = Profile["role"];
+/** Tipos de cuenta con los que conversa el admin. */
+export type TipoCuenta = Exclude<Profile["role"], "admin">;
 
-/** Lado del chat de una cuenta, o null si su rol no usa los mensajes. */
+export const TIPO_CUENTA: Record<TipoCuenta, string> = {
+  ips: "IPS",
+  empresa: "Empresa",
+  particular: "Particular",
+};
+
+/** Lado del chat de una cuenta, o null sin sesión. */
 export function ladoChat(role: Profile["role"] | undefined): LadoChat | null {
-  return role === "admin" || role === "ips" ? role : null;
+  return role ?? null;
 }
 
-export type ConversacionConIps = Conversacion & { ips: { nombre: string } | null };
+export type ConversacionConCuenta = Conversacion & {
+  cuenta: { nombre: string; role: TipoCuenta } | null;
+};
 
 export type EnlaceCita = Pick<
   Appointment,
@@ -36,17 +49,17 @@ export type Enlace =
 const CAMPOS_CITA = "id, empleado_nombre, empleado_cedula, fecha, hora, servicio, estado";
 const CAMPOS_RESULTADO = "id, empleado_nombre, empleado_cedula, fecha, apto";
 
-/** Conversaciones visibles para el usuario (el admin ve todas; la IPS, las suyas). */
+/** Conversaciones visibles para el usuario (el admin ve todas; cada cuenta, las suyas). */
 export function useConversaciones(userId: string | undefined) {
   return useQuery({
     queryKey: ["conversaciones", userId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("conversaciones")
-        .select("*, ips:profiles!ips_id(nombre)")
+        .select("*, cuenta:profiles!cuenta_id(nombre, role)")
         .order("ultimo_mensaje_at", { ascending: false });
       if (error) throw error;
-      return data as unknown as ConversacionConIps[];
+      return data as unknown as ConversacionConCuenta[];
     },
     enabled: !!userId,
   });
@@ -61,7 +74,7 @@ export function useNoLeidos(userId: string | undefined, lado: LadoChat | null) {
         .from("mensajes")
         .select("conversacion_id")
         .is("leido_at", null)
-        .eq("de_admin", lado === "ips");
+        .eq("de_admin", lado !== "admin");
       if (error) throw error;
       const porConversacion = new Map<string, number>();
       for (const m of data as { conversacion_id: string }[]) {
@@ -99,16 +112,20 @@ export function useMensajes(conversacionId: string | undefined) {
   });
 }
 
-/** Citas y resultados de una IPS que se pueden enlazar a un mensaje. */
-export function useEnlacesIps(ipsId: string | undefined) {
+/**
+ * Citas y resultados de la cuenta de la conversación que se pueden enlazar:
+ * los de la IPS, o los que solicitó la Empresa o el Particular.
+ */
+export function useEnlacesCuenta(cuentaId: string | undefined) {
   return useQuery({
-    queryKey: ["enlaces-ips", ipsId],
+    queryKey: ["enlaces-cuenta", cuentaId],
     queryFn: async () => {
+      const deLaCuenta = `ips_id.eq.${cuentaId},solicitante_id.eq.${cuentaId}`;
       const [citas, resultados] = await Promise.all([
         supabase
           .from("appointments")
           .select(CAMPOS_CITA)
-          .eq("ips_id", ipsId!)
+          .or(deLaCuenta)
           .neq("estado", "expirada")
           .order("fecha", { ascending: false })
           .order("hora", { ascending: false })
@@ -116,7 +133,7 @@ export function useEnlacesIps(ipsId: string | undefined) {
         supabase
           .from("resultados")
           .select(CAMPOS_RESULTADO)
-          .eq("ips_id", ipsId!)
+          .or(deLaCuenta)
           .order("fecha", { ascending: false })
           .limit(300),
       ]);
@@ -127,24 +144,33 @@ export function useEnlacesIps(ipsId: string | undefined) {
         resultados: resultados.data as unknown as EnlaceResultado[],
       };
     },
-    enabled: !!ipsId,
+    enabled: !!cuentaId,
   });
 }
 
-/** IPS registradas, para que el administrador elija con quién hablar. */
-export function useIpsParaChat(enabled: boolean) {
+export type CuentaChat = {
+  id: string;
+  nombre: string;
+  role: TipoCuenta;
+  ciudad: string | null;
+  nit: string | null;
+  cedula: string | null;
+};
+
+/** Cuentas de un tipo, para que el administrador elija con quién hablar. */
+export function useCuentasParaChat(tipo: TipoCuenta | null) {
   return useQuery({
-    queryKey: ["ips-para-chat"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, nombre, ciudad")
-        .eq("role", "ips")
-        .order("nombre");
-      if (error) throw error;
-      return data as { id: string; nombre: string; ciudad: string | null }[];
-    },
-    enabled,
+    queryKey: ["cuentas-para-chat", tipo],
+    queryFn: async () =>
+      (await traerTodo(() =>
+        supabase
+          .from("profiles")
+          .select("id, nombre, role, ciudad, nit, cedula")
+          .eq("role", tipo!)
+          .order("nombre")
+          .order("id"),
+      )) as unknown as CuentaChat[],
+    enabled: !!tipo,
   });
 }
 
@@ -196,7 +222,7 @@ export function useIniciarConversacion() {
   const refrescar = useRefrescarChat();
   return useMutation({
     mutationFn: async (v: {
-      ipsId?: string;
+      cuentaId?: string;
       asunto: string;
       cuerpo: string;
       enlace: Enlace | null;
@@ -205,7 +231,7 @@ export function useIniciarConversacion() {
       const { data, error } = await (supabase.rpc as any)("iniciar_conversacion", {
         p_asunto: v.asunto,
         p_cuerpo: v.cuerpo,
-        p_ips_id: v.ipsId ?? null,
+        p_cuenta_id: v.cuentaId ?? null,
         ...enlaceParams(v.enlace),
       });
       if (error) throw error;

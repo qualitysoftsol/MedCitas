@@ -29,7 +29,8 @@ serve(async () => {
   const [{ data: convs }, { data: admins }] = await Promise.all([
     supabase
       .from("conversaciones")
-      .select("id, asunto, ips_id, ips:profiles!ips_id(nombre)")
+      // La contraparte del admin puede ser una IPS, una Empresa o un Particular (migración 034).
+      .select("id, asunto, cuenta_id, cuenta:profiles!cuenta_id(nombre, role)")
       .in("id", ids),
     supabase.from("profiles").select("id").eq("role", "admin"),
   ]);
@@ -55,12 +56,13 @@ serve(async () => {
     const conv = conversaciones.get(p.conversacion_id);
     if (!conv) continue;
 
-    // Escribió el administrador → se avisa a la IPS; escribió la IPS → a los administradores.
-    const lado = p.de_admin ? "ips" : "admin";
-    const destinatarios = p.de_admin ? [conv.ips_id] : (admins ?? []).map((a) => a.id);
+    // Escribió el administrador → se avisa a la cuenta; escribió la cuenta → a los administradores.
+    const cuenta = uno(conv.cuenta) as { nombre: string; role: string } | null;
+    const lado = p.de_admin ? (cuenta?.role ?? "ips") : "admin";
+    const destinatarios = p.de_admin ? [conv.cuenta_id] : (admins ?? []).map((a) => a.id);
     const remitente = p.de_admin
       ? "el administrador de MedCitas"
-      : (uno(conv.ips)?.nombre ?? "una IPS");
+      : (cuenta?.nombre ?? "una cuenta de MedCitas");
     const enlace = `${sitio}/app/${lado}/mensajes?c=${conv.id}`;
     const cuantos = p.sin_leer === 1 ? "un mensaje sin leer" : `${p.sin_leer} mensajes sin leer`;
 

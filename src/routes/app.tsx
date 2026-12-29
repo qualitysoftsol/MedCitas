@@ -165,7 +165,7 @@ function AvisoIpsInactiva({ profile }: { profile: Profile }) {
   );
 }
 
-/** Única suscripción en tiempo real a los mensajes (admin e IPS). */
+/** Única suscripción en tiempo real a los mensajes (todas las cuentas). */
 function MensajesRealtime({ profile }: { profile: Profile }) {
   useMensajesRealtime(profile.id, ladoChat(profile.role));
   return null;

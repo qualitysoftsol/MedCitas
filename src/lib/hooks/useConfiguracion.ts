@@ -17,7 +17,7 @@ export const CONFIG_POR_DEFECTO: Configuracion = {
   max_filas_archivo: 200,
   empleados_por_dia: 6,
   whatsapp_numero: "573203744639",
-  whatsapp_mensaje: "Hola, deseo obtener información",
+  whatsapp_mensaje: "Hola, tengo una duda técnica o quiero información sobre MedCitas",
   whatsapp_ocultar_pago: true,
   texto_privacidad: "Solo las personas autorizadas pueden ver tus datos médicos.",
   subtitulo_solicitar:

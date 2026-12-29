@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Loader2, SquarePen } from "lucide-react";
+import { Check, ChevronsUpDown, Loader2, SquarePen } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,41 +21,62 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { EnlaceSelector, EnlaceTarjeta } from "./Enlaces";
 import {
+  TIPO_CUENTA,
+  useCuentasParaChat,
   useIniciarConversacion,
-  useIpsParaChat,
+  type CuentaChat,
   type Enlace,
   type LadoChat,
+  type TipoCuenta,
 } from "@/lib/hooks/useMensajes";
+import { cn } from "@/lib/utils";
 
 export const AVISO_DATOS =
   "No escribas diagnósticos ni datos clínicos: los mensajes no se pueden editar ni borrar.";
 
-/** Botón y formulario para abrir un tema nuevo. El administrador elige la IPS. */
+/** Documento con el que el admin reconoce la cuenta en el buscador. */
+const documento = (c: CuentaChat) =>
+  c.role === "particular" ? c.cedula : c.nit ? `NIT ${c.nit}` : null;
+
+/** Botón y formulario para abrir un tema nuevo. El administrador elige la cuenta. */
 export function NuevaConversacionDialog({
   lado,
-  ipsId: ipsPropia,
+  cuentaId: cuentaPropia,
   onCreada,
 }: {
   lado: LadoChat;
-  /** Para la IPS: su propio id (no elige con quién hablar). */
-  ipsId?: string;
+  /** Para IPS, Empresa y Particular: su propio id (no eligen con quién hablar). */
+  cuentaId?: string;
   onCreada: (conversacionId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [ipsElegida, setIpsElegida] = useState<string>("");
+  const [tipo, setTipo] = useState<TipoCuenta>("ips");
+  const [cuentaElegida, setCuentaElegida] = useState<CuentaChat | null>(null);
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false);
   const [asunto, setAsunto] = useState("");
   const [cuerpo, setCuerpo] = useState("");
   const [enlace, setEnlace] = useState<Enlace | null>(null);
-  const { data: listaIps = [] } = useIpsParaChat(open && lado === "admin");
+  const { data: cuentas = [], isLoading: cargandoCuentas } = useCuentasParaChat(
+    open && lado === "admin" ? tipo : null,
+  );
   const iniciar = useIniciarConversacion();
 
-  const ipsId = lado === "admin" ? ipsElegida || undefined : ipsPropia;
-  const listo = !!ipsId && asunto.trim() !== "" && cuerpo.trim() !== "";
+  const cuentaId = lado === "admin" ? cuentaElegida?.id : cuentaPropia;
+  const listo = !!cuentaId && asunto.trim() !== "" && cuerpo.trim() !== "";
 
   const reiniciar = () => {
-    setIpsElegida("");
+    setTipo("ips");
+    setCuentaElegida(null);
     setAsunto("");
     setCuerpo("");
     setEnlace(null);
@@ -65,7 +86,7 @@ export function NuevaConversacionDialog({
     e.preventDefault();
     if (!listo) return;
     iniciar.mutate(
-      { ipsId: lado === "admin" ? ipsId : undefined, asunto, cuerpo, enlace },
+      { cuentaId: lado === "admin" ? cuentaId : undefined, asunto, cuerpo, enlace },
       {
         onSuccess: (id) => {
           setOpen(false);
@@ -96,33 +117,99 @@ export function NuevaConversacionDialog({
             <DialogTitle>Nueva conversación</DialogTitle>
             <DialogDescription>
               {lado === "admin"
-                ? "Escribe a una IPS sobre un tema."
+                ? "Escribe a una IPS, una empresa o un particular sobre un tema."
                 : "Escribe al administrador de MedCitas sobre un tema."}
             </DialogDescription>
           </DialogHeader>
 
           {lado === "admin" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="nueva-ips">IPS</Label>
-              <Select
-                value={ipsElegida}
-                onValueChange={(v) => {
-                  setIpsElegida(v);
-                  setEnlace(null);
-                }}
-              >
-                <SelectTrigger id="nueva-ips">
-                  <SelectValue placeholder="Elige la IPS" />
-                </SelectTrigger>
-                <SelectContent>
-                  {listaIps.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.nombre}
-                      {i.ciudad ? ` · ${i.ciudad}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+              <div className="space-y-1.5">
+                <Label htmlFor="nueva-tipo">Tipo de cuenta</Label>
+                <Select
+                  value={tipo}
+                  onValueChange={(v) => {
+                    setTipo(v as TipoCuenta);
+                    setCuentaElegida(null);
+                    setEnlace(null);
+                  }}
+                >
+                  <SelectTrigger id="nueva-tipo">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(TIPO_CUENTA) as TipoCuenta[]).map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {TIPO_CUENTA[t]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="nueva-cuenta">{TIPO_CUENTA[tipo]}</Label>
+                <Popover open={buscadorAbierto} onOpenChange={setBuscadorAbierto}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="nueva-cuenta"
+                      type="button"
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={buscadorAbierto}
+                      className="w-full justify-between font-normal"
+                    >
+                      <span className={cn("truncate", !cuentaElegida && "text-muted-foreground")}>
+                        {cuentaElegida?.nombre ?? "Busca por nombre o documento"}
+                      </span>
+                      <ChevronsUpDown className="opacity-50" aria-hidden />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] p-0">
+                    <Command>
+                      <CommandInput placeholder="Nombre, NIT o cédula…" />
+                      <CommandList className="max-h-64">
+                        {cargandoCuentas ? (
+                          <div className="p-4 text-center text-sm text-muted-foreground">
+                            Cargando…
+                          </div>
+                        ) : (
+                          <>
+                            <CommandEmpty>No hay coincidencias.</CommandEmpty>
+                            {cuentas.map((c) => (
+                              <CommandItem
+                                key={c.id}
+                                value={`${c.nombre} ${c.nit ?? ""} ${c.cedula ?? ""} ${c.ciudad ?? ""} ${c.id}`}
+                                onSelect={() => {
+                                  setCuentaElegida(c);
+                                  setEnlace(null);
+                                  setBuscadorAbierto(false);
+                                }}
+                                className="gap-2"
+                              >
+                                <Check
+                                  className={cn(
+                                    "size-4 shrink-0",
+                                    cuentaElegida?.id === c.id ? "opacity-100" : "opacity-0",
+                                  )}
+                                  aria-hidden
+                                />
+                                <span className="flex min-w-0 flex-col">
+                                  <span className="truncate font-medium">{c.nombre}</span>
+                                  {(documento(c) || c.ciudad) && (
+                                    <span className="truncate text-xs text-muted-foreground">
+                                      {[documento(c), c.ciudad].filter(Boolean).join(" · ")}
+                                    </span>
+                                  )}
+                                </span>
+                              </CommandItem>
+                            ))}
+                          </>
+                        )}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
           )}
 
@@ -161,7 +248,7 @@ export function NuevaConversacionDialog({
                 onQuitar={() => setEnlace(null)}
               />
             ) : (
-              <EnlaceSelector ipsId={ipsId} onChange={setEnlace} />
+              <EnlaceSelector cuentaId={cuentaId} onChange={setEnlace} />
             )}
           </div>
 

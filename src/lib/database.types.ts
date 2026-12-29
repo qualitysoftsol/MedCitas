@@ -465,13 +465,15 @@ export type Database = {
         Insert: never;
         Update: never;
       };
-      // Mensajes entre el administrador y las IPS (migración 024): el navegador
-      // solo los lee; se escriben con iniciar_conversacion, enviar_mensaje,
-      // marcar_conversacion_leida y cambiar_estado_conversacion.
+      // Mensajes del administrador con IPS, empresas y particulares (migraciones
+      // 024 y 034): el navegador solo los lee; se escriben con
+      // iniciar_conversacion, enviar_mensaje, marcar_conversacion_leida y
+      // cambiar_estado_conversacion.
       conversaciones: {
         Row: {
           id: string;
-          ips_id: string;
+          /** IPS, Empresa o Particular con quien conversa el admin (antes ips_id, migración 034). */
+          cuenta_id: string;
           asunto: string;
           estado: "abierta" | "cerrada";
           creada_por: string;
@@ -488,7 +490,7 @@ export type Database = {
           id: string;
           conversacion_id: string;
           autor_id: string;
-          /** Lado que escribió: true = administrador, false = IPS. */
+          /** Lado que escribió: true = administrador, false = la cuenta de la conversación. */
           de_admin: boolean;
           cuerpo: string;
           appointment_id: string | null;

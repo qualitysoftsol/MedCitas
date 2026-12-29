@@ -280,7 +280,10 @@ function Editor({
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Contacto</CardTitle>
-            <CardDescription>Botón flotante de WhatsApp.</CardDescription>
+            <CardDescription>
+              Botón flotante de WhatsApp, para soporte técnico e información de la plataforma. Los
+              datos de citas y resultados van por Mensajes.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField

@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   Search,
   SendHorizontal,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
@@ -36,15 +37,25 @@ import {
   useMarcarConversacionLeida,
   useMensajes,
   useNoLeidos,
-  type ConversacionConIps,
+  TIPO_CUENTA,
+  type ConversacionConCuenta,
   type Enlace,
   type LadoChat,
   type MensajeConEnlace,
+  type TipoCuenta,
 } from "@/lib/hooks/useMensajes";
 import { formatFecha, formatHora, formatTimestamp, hoyISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Filtro = "abiertas" | "cerradas" | "todas";
+const TODOS_LOS_TIPOS = "todos";
+
+/** Quién es la otra parte de la conversación, visto desde este lado. */
+function contraparte(conv: ConversacionConCuenta, lado: LadoChat): string {
+  if (lado !== "admin") return "Administrador MedCitas";
+  const tipo = conv.cuenta ? TIPO_CUENTA[conv.cuenta.role] : null;
+  return [conv.cuenta?.nombre, tipo].filter(Boolean).join(" · ") || "Cuenta";
+}
 
 const CERRADA = { label: "Cerrada", tone: "neutral" as const, icon: Lock };
 
@@ -86,17 +97,29 @@ export function PaginaMensajes({
         title="Mensajes"
         description={
           lado === "admin"
-            ? "Conversaciones con las IPS, organizadas por tema."
-            : "Conversaciones con el administrador de MedCitas, organizadas por tema."
+            ? "Conversaciones con IPS, empresas y particulares, organizadas por tema."
+            : lado === "ips"
+              ? "Conversaciones con el administrador de MedCitas, organizadas por tema."
+              : "Escribe al administrador de MedCitas sobre tus citas y resultados: datos de un paciente, cobros, reembolsos o cualquier dato sensible."
         }
         actions={
           <NuevaConversacionDialog
             lado={lado}
-            ipsId={lado === "ips" ? profile?.id : undefined}
+            cuentaId={lado !== "admin" ? profile?.id : undefined}
             onCreada={onSeleccionar}
           />
         }
       />
+      {lado !== "admin" && (
+        <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          <Wrench className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {lado === "ips"
+              ? "Para dudas técnicas o para conocer cómo funciona la plataforma, escríbenos por el botón de WhatsApp."
+              : "Para dudas técnicas, como un error en la página o problemas para entrar, escríbenos por el botón de WhatsApp."}
+          </span>
+        </p>
+      )}
       <Mensajes lado={lado} conversacionId={conversacionId} onSeleccionar={onSeleccionar} />
     </div>
   );
@@ -116,6 +139,7 @@ function Mensajes({
   const { data: noLeidos } = useNoLeidos(profile?.id, lado);
   const [filtro, setFiltro] = useState<Filtro>("abiertas");
   const [busqueda, setBusqueda] = useState("");
+  const [tipo, setTipo] = useState<TipoCuenta | typeof TODOS_LOS_TIPOS>(TODOS_LOS_TIPOS);
 
   const actual = conversaciones.find((c) => c.id === conversacionId);
 
@@ -124,10 +148,13 @@ function Mensajes({
     return conversaciones.filter((c) => {
       if (filtro === "abiertas" && c.estado !== "abierta") return false;
       if (filtro === "cerradas" && c.estado !== "cerrada") return false;
+      if (tipo !== TODOS_LOS_TIPOS && c.cuenta?.role !== tipo) return false;
       if (!q) return true;
-      return c.asunto.toLowerCase().includes(q) || (c.ips?.nombre ?? "").toLowerCase().includes(q);
+      return (
+        c.asunto.toLowerCase().includes(q) || (c.cuenta?.nombre ?? "").toLowerCase().includes(q)
+      );
     });
-  }, [conversaciones, filtro, busqueda]);
+  }, [conversaciones, filtro, busqueda, tipo]);
 
   return (
     <Card className="overflow-hidden p-0">
@@ -142,7 +169,7 @@ function Mensajes({
               icon={Search}
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder={lado === "admin" ? "Buscar por asunto o IPS" : "Buscar por asunto"}
+              placeholder={lado === "admin" ? "Buscar por asunto o cuenta" : "Buscar por asunto"}
               aria-label="Buscar conversaciones"
             />
             <Select value={filtro} onValueChange={(v) => setFiltro(v as Filtro)}>
@@ -155,6 +182,21 @@ function Mensajes({
                 <SelectItem value="todas">Todas</SelectItem>
               </SelectContent>
             </Select>
+            {lado === "admin" && (
+              <Select value={tipo} onValueChange={(v) => setTipo(v as typeof tipo)}>
+                <SelectTrigger aria-label="Filtrar por tipo de cuenta">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={TODOS_LOS_TIPOS}>Todas las cuentas</SelectItem>
+                  {(Object.keys(TIPO_CUENTA) as TipoCuenta[]).map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t === "ips" ? "IPS" : t === "empresa" ? "Empresas" : "Particulares"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {isLoading ? (
@@ -237,7 +279,7 @@ function ItemConversacion({
   activa,
   onClick,
 }: {
-  conv: ConversacionConIps;
+  conv: ConversacionConCuenta;
   lado: LadoChat;
   sinLeer: number;
   activa: boolean;
@@ -265,9 +307,7 @@ function ItemConversacion({
           </span>
         </span>
         <span className="flex items-center justify-between gap-2">
-          <span className="truncate text-xs text-muted-foreground">
-            {lado === "admin" ? conv.ips?.nombre : "Administrador MedCitas"}
-          </span>
+          <span className="truncate text-xs text-muted-foreground">{contraparte(conv, lado)}</span>
           <span className="flex shrink-0 items-center gap-1.5">
             {conv.estado === "cerrada" && <StatusPill def={CERRADA} className="px-2 py-0.5" />}
             {sinLeer > 0 && (
@@ -288,7 +328,7 @@ function Hilo({
   lado,
   onVolver,
 }: {
-  conv: ConversacionConIps;
+  conv: ConversacionConCuenta;
   lado: LadoChat;
   onVolver: () => void;
 }) {
@@ -361,7 +401,7 @@ function Hilo({
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold">{conv.asunto}</h2>
           <p className="truncate text-xs text-muted-foreground">
-            {lado === "admin" ? conv.ips?.nombre : "Administrador MedCitas"}
+            {contraparte(conv, lado)}
             {!abierta && " · Cerrada"}
           </p>
         </div>
@@ -424,7 +464,7 @@ function Hilo({
                         {mio
                           ? "Tú: "
                           : lado === "admin"
-                            ? `${conv.ips?.nombre ?? "IPS"}: `
+                            ? `${conv.cuenta?.nombre ?? "Cuenta"}: `
                             : "Administrador: "}
                       </span>
                       <EnlaceTarjeta
@@ -499,7 +539,7 @@ function Hilo({
             className="min-h-[3.5rem] resize-none"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <EnlaceSelector ipsId={conv.ips_id} onChange={setEnlace} disabled={!!enlace} />
+            <EnlaceSelector cuentaId={conv.cuenta_id} onChange={setEnlace} disabled={!!enlace} />
             <p
               id={`aviso-${conv.id}`}
               className="order-last w-full text-xs text-muted-foreground sm:order-none sm:w-auto sm:flex-1"

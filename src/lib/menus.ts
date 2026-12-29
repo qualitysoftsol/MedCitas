@@ -127,6 +127,13 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
       descripcion: "Facturas mensuales y pagos",
       icon: Receipt,
     },
+    {
+      to: "/app/empresa/mensajes",
+      title: "Mensajes",
+      descripcion: "Datos de citas y resultados con el administrador",
+      icon: MessagesSquare,
+      mensajes: true,
+    },
   ],
   particular: [
     {
@@ -153,6 +160,13 @@ export const MENU_POR_DEFECTO: Record<Rol, NavItem[]> = {
       title: "Mis resultados",
       descripcion: "Revisa y descarga tus exámenes",
       icon: FileText,
+    },
+    {
+      to: "/app/particular/mensajes",
+      title: "Mensajes",
+      descripcion: "Datos de tus citas y resultados con el administrador",
+      icon: MessagesSquare,
+      mensajes: true,
     },
   ],
   // El menú del admin no se configura.

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/command";
 import { AppointmentStatusBadge, AptoBadge } from "@/components/app/StatusBadge";
 import {
-  useEnlacesIps,
+  useEnlacesCuenta,
   type Enlace,
   type EnlaceCita,
   type EnlaceResultado,
@@ -25,18 +25,18 @@ const detalleCita = (c: EnlaceCita) =>
 const detalleResultado = (r: EnlaceResultado) =>
   `${r.empleado_cedula} · ${formatFechaCorta(r.fecha)}`;
 
-/** Botón "Enlazar" que abre un buscador de citas y resultados de la IPS. */
+/** Botón "Enlazar" que abre un buscador de citas y resultados de la cuenta de la conversación. */
 export function EnlaceSelector({
-  ipsId,
+  cuentaId,
   onChange,
   disabled,
 }: {
-  ipsId: string | undefined;
+  cuentaId: string | undefined;
   onChange: (enlace: Enlace) => void;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const { data, isLoading, isError } = useEnlacesIps(open ? ipsId : undefined);
+  const { data, isLoading, isError } = useEnlacesCuenta(open ? cuentaId : undefined);
 
   const elegir = (enlace: Enlace) => {
     onChange(enlace);
@@ -46,7 +46,7 @@ export function EnlaceSelector({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm" disabled={disabled || !ipsId}>
+        <Button type="button" variant="outline" size="sm" disabled={disabled || !cuentaId}>
           <Link2 /> Enlazar cita o resultado
         </Button>
       </PopoverTrigger>

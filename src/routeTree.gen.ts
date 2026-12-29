@@ -29,6 +29,7 @@ import { Route as AppEmpresaCargosRouteImport } from './routes/app.empresa.cargo
 import { Route as AppEmpresaCitasRouteImport } from './routes/app.empresa.citas'
 import { Route as AppEmpresaEmpleadosRouteImport } from './routes/app.empresa.empleados'
 import { Route as AppEmpresaFacturasRouteImport } from './routes/app.empresa.facturas'
+import { Route as AppEmpresaMensajesRouteImport } from './routes/app.empresa.mensajes'
 import { Route as AppEmpresaResultadosRouteImport } from './routes/app.empresa.resultados'
 import { Route as AppEmpresaSolicitarRouteImport } from './routes/app.empresa.solicitar'
 import { Route as AppIpsIndexRouteImport } from './routes/app.ips.index'
@@ -39,6 +40,7 @@ import { Route as AppIpsPagosRouteImport } from './routes/app.ips.pagos'
 import { Route as AppIpsResultadosRouteImport } from './routes/app.ips.resultados'
 import { Route as AppParticularIndexRouteImport } from './routes/app.particular.index'
 import { Route as AppParticularCitasRouteImport } from './routes/app.particular.citas'
+import { Route as AppParticularMensajesRouteImport } from './routes/app.particular.mensajes'
 import { Route as AppParticularPagoRouteImport } from './routes/app.particular.pago'
 import { Route as AppParticularResultadosRouteImport } from './routes/app.particular.resultados'
 import { Route as AppParticularSolicitarRouteImport } from './routes/app.particular.solicitar'
@@ -143,6 +145,11 @@ const AppEmpresaFacturasRoute = AppEmpresaFacturasRouteImport.update({
   path: '/empresa/facturas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEmpresaMensajesRoute = AppEmpresaMensajesRouteImport.update({
+  id: '/empresa/mensajes',
+  path: '/empresa/mensajes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEmpresaResultadosRoute = AppEmpresaResultadosRouteImport.update({
   id: '/empresa/resultados',
   path: '/empresa/resultados',
@@ -193,6 +200,11 @@ const AppParticularCitasRoute = AppParticularCitasRouteImport.update({
   path: '/particular/citas',
   getParentRoute: () => AppRoute,
 } as any)
+const AppParticularMensajesRoute = AppParticularMensajesRouteImport.update({
+  id: '/particular/mensajes',
+  path: '/particular/mensajes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppParticularPagoRoute = AppParticularPagoRouteImport.update({
   id: '/particular/pago',
   path: '/particular/pago',
@@ -228,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
   '/app/empresa/facturas': typeof AppEmpresaFacturasRoute
+  '/app/empresa/mensajes': typeof AppEmpresaMensajesRoute
   '/app/empresa/resultados': typeof AppEmpresaResultadosRoute
   '/app/empresa/solicitar': typeof AppEmpresaSolicitarRoute
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
@@ -236,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
+  '/app/particular/mensajes': typeof AppParticularMensajesRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
@@ -263,6 +277,7 @@ export interface FileRoutesByTo {
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
   '/app/empresa/facturas': typeof AppEmpresaFacturasRoute
+  '/app/empresa/mensajes': typeof AppEmpresaMensajesRoute
   '/app/empresa/resultados': typeof AppEmpresaResultadosRoute
   '/app/empresa/solicitar': typeof AppEmpresaSolicitarRoute
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
@@ -271,6 +286,7 @@ export interface FileRoutesByTo {
   '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
+  '/app/particular/mensajes': typeof AppParticularMensajesRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
@@ -299,6 +315,7 @@ export interface FileRoutesById {
   '/app/empresa/citas': typeof AppEmpresaCitasRoute
   '/app/empresa/empleados': typeof AppEmpresaEmpleadosRoute
   '/app/empresa/facturas': typeof AppEmpresaFacturasRoute
+  '/app/empresa/mensajes': typeof AppEmpresaMensajesRoute
   '/app/empresa/resultados': typeof AppEmpresaResultadosRoute
   '/app/empresa/solicitar': typeof AppEmpresaSolicitarRoute
   '/app/ips/calendario': typeof AppIpsCalendarioRoute
@@ -307,6 +324,7 @@ export interface FileRoutesById {
   '/app/ips/pagos': typeof AppIpsPagosRoute
   '/app/ips/resultados': typeof AppIpsResultadosRoute
   '/app/particular/citas': typeof AppParticularCitasRoute
+  '/app/particular/mensajes': typeof AppParticularMensajesRoute
   '/app/particular/pago': typeof AppParticularPagoRoute
   '/app/particular/resultados': typeof AppParticularResultadosRoute
   '/app/particular/solicitar': typeof AppParticularSolicitarRoute
@@ -336,6 +354,7 @@ export interface FileRouteTypes {
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
     | '/app/empresa/facturas'
+    | '/app/empresa/mensajes'
     | '/app/empresa/resultados'
     | '/app/empresa/solicitar'
     | '/app/ips/calendario'
@@ -344,6 +363,7 @@ export interface FileRouteTypes {
     | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
+    | '/app/particular/mensajes'
     | '/app/particular/pago'
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
@@ -371,6 +391,7 @@ export interface FileRouteTypes {
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
     | '/app/empresa/facturas'
+    | '/app/empresa/mensajes'
     | '/app/empresa/resultados'
     | '/app/empresa/solicitar'
     | '/app/ips/calendario'
@@ -379,6 +400,7 @@ export interface FileRouteTypes {
     | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
+    | '/app/particular/mensajes'
     | '/app/particular/pago'
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
@@ -406,6 +428,7 @@ export interface FileRouteTypes {
     | '/app/empresa/citas'
     | '/app/empresa/empleados'
     | '/app/empresa/facturas'
+    | '/app/empresa/mensajes'
     | '/app/empresa/resultados'
     | '/app/empresa/solicitar'
     | '/app/ips/calendario'
@@ -414,6 +437,7 @@ export interface FileRouteTypes {
     | '/app/ips/pagos'
     | '/app/ips/resultados'
     | '/app/particular/citas'
+    | '/app/particular/mensajes'
     | '/app/particular/pago'
     | '/app/particular/resultados'
     | '/app/particular/solicitar'
@@ -573,6 +597,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEmpresaFacturasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/empresa/mensajes': {
+      id: '/app/empresa/mensajes'
+      path: '/empresa/mensajes'
+      fullPath: '/app/empresa/mensajes'
+      preLoaderRoute: typeof AppEmpresaMensajesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/empresa/resultados': {
       id: '/app/empresa/resultados'
       path: '/empresa/resultados'
@@ -643,6 +674,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppParticularCitasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/particular/mensajes': {
+      id: '/app/particular/mensajes'
+      path: '/particular/mensajes'
+      fullPath: '/app/particular/mensajes'
+      preLoaderRoute: typeof AppParticularMensajesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/particular/pago': {
       id: '/app/particular/pago'
       path: '/particular/pago'
@@ -681,6 +719,7 @@ interface AppRouteChildren {
   AppEmpresaCitasRoute: typeof AppEmpresaCitasRoute
   AppEmpresaEmpleadosRoute: typeof AppEmpresaEmpleadosRoute
   AppEmpresaFacturasRoute: typeof AppEmpresaFacturasRoute
+  AppEmpresaMensajesRoute: typeof AppEmpresaMensajesRoute
   AppEmpresaResultadosRoute: typeof AppEmpresaResultadosRoute
   AppEmpresaSolicitarRoute: typeof AppEmpresaSolicitarRoute
   AppIpsCalendarioRoute: typeof AppIpsCalendarioRoute
@@ -689,6 +728,7 @@ interface AppRouteChildren {
   AppIpsPagosRoute: typeof AppIpsPagosRoute
   AppIpsResultadosRoute: typeof AppIpsResultadosRoute
   AppParticularCitasRoute: typeof AppParticularCitasRoute
+  AppParticularMensajesRoute: typeof AppParticularMensajesRoute
   AppParticularPagoRoute: typeof AppParticularPagoRoute
   AppParticularResultadosRoute: typeof AppParticularResultadosRoute
   AppParticularSolicitarRoute: typeof AppParticularSolicitarRoute
@@ -712,6 +752,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEmpresaCitasRoute: AppEmpresaCitasRoute,
   AppEmpresaEmpleadosRoute: AppEmpresaEmpleadosRoute,
   AppEmpresaFacturasRoute: AppEmpresaFacturasRoute,
+  AppEmpresaMensajesRoute: AppEmpresaMensajesRoute,
   AppEmpresaResultadosRoute: AppEmpresaResultadosRoute,
   AppEmpresaSolicitarRoute: AppEmpresaSolicitarRoute,
   AppIpsCalendarioRoute: AppIpsCalendarioRoute,
@@ -720,6 +761,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIpsPagosRoute: AppIpsPagosRoute,
   AppIpsResultadosRoute: AppIpsResultadosRoute,
   AppParticularCitasRoute: AppParticularCitasRoute,
+  AppParticularMensajesRoute: AppParticularMensajesRoute,
   AppParticularPagoRoute: AppParticularPagoRoute,
   AppParticularResultadosRoute: AppParticularResultadosRoute,
   AppParticularSolicitarRoute: AppParticularSolicitarRoute,
